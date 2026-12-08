@@ -36,7 +36,7 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 | `fragments` | Contagem por tipo, ganhos e comprados separados: `poder`, `poder_pago`, `mundo_espirito`, `mundo_espirito_pago`, `mundo_broca`, `mundo_broca_pago` | Economia / Roleta |
 | `pityCount` | Rolagens desde o último Lendário ou Insano | Roleta de Fragmentos |
 | `potions` | Poções guardadas e poções ativas com hora de fim | Economia |
-| `quests` | Missão atual e missões concluídas | Missões e NPC |
+| `quests` | `active` (id, progresso), `completed`, `rewardCounter`, `contractReadyAt`, `trials` (Provas por `powerId`) | Missões e NPC |
 | `dailyWeekly` | Progresso e data de renovação (Vertical Slice) | Missões diárias e semanais |
 | `receipts` | Ids de compras já entregues (Vertical Slice) | Loja e monetização |
 | `flags` | Tutorial feito, primeira entrada, Fragmento grátis recebido | Tutorial |
