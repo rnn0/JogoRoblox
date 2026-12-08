@@ -17,13 +17,13 @@ Chefes são inimigos grandes com padrões de ataque avisados, duas fases, postur
 
 O chefe vive numa **arena** dentro da Área 1. A luta começa quando um jogador entra na arena e dura de 1 a 2 minutos sozinho. Cada ataque tem aviso vermelho com hachura (Combate, regra 7), e o chefe troca de padrão na metade da vida (Fase 2), ganhando um ataque novo e o **Golpe Supremo**, um ataque gigante com uma faixa segura, feito para a esquiva perfeita virar clipe. A postura acumula o dano do grupo; quando quebra, o chefe cai atordoado por 2 s. A vida escala com o número de jogadores, então ir em grupo é mais rápido, mas nunca trivial. Quem tem crédito ganha a recompensa da Economia; o golpe final toca a câmera lenta (Combate, regra 17).
 
-*Escolhas de enquadramento (modo guided): visão do jogador + números; sem ADR; Player Fantasy não escrito (opcional no nível standard). O nome e o visual do chefe ficam provisórios até decidir qual mundo é a Área 1 (aberto em Área 1 e mundo). Decisões tomadas por mim: duas fases no MVP; mini-chefe = Brutamontes Elite, sem modelo novo.*
+*Escolhas de enquadramento (modo guided): visão do jogador + números; sem ADR; Player Fantasy não escrito (opcional no nível standard). Área 1 = mundo do Espírito (decisão do Renan); nomes provisórios em Área 1 e mundo. Decisões tomadas por mim: duas fases no MVP; mini-chefe = Brutamontes Elite, sem modelo novo.*
 
 ## Detailed Design
 
 ### Core Rules
 
-**O chefe da Área 1** (id `chefe_area1`, nome provisório **"O Colosso"**; arquétipo do vilão principal do mundo inspirado da Área 1)
+**O chefe da Área 1** (id `chefe_area1`, **"O Colosso"**, o Espírito gigante do **Barão Vesper**, vilão da Área 1 Baía Serena ([area-1-e-mundo.md](area-1-e-mundo.md), regra 5); o Barão assiste da sacada e fala no rugido da Fase 2)
 
 | Valor | Número |
 |---|---|
@@ -150,7 +150,7 @@ Usa Combate, fórmula 3, com limite 450 e recuperação 30/s (vida base).
 | Inimigos e IA | Forte | Máquina de estados, ameaça, `areaScale`, Capangas ([inimigos-e-ia.md](inimigos-e-ia.md)) |
 | Economia | Forte | Recompensas ([economia.md](economia.md)) |
 | Treino e Despertar | Suave | Prova do Despertar ([treino-e-despertar.md](treino-e-despertar.md)) |
-| Área 1 e mundo | Forte | Arena, nome e visual (GDD ainda não existe) |
+| Área 1 e mundo | Forte | Arena, nome e visual ([area-1-e-mundo.md](area-1-e-mundo.md)) |
 
 **Dependem deste sistema:** Missões e NPC, Efeitos e sons de combate, HUD e interface, Raides em grupo (Alpha).
 
@@ -219,7 +219,7 @@ Barra do chefe no topo (nome, vida, postura, marcador de 50%); aviso no servidor
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Nome e visual do chefe (depende do mundo da Área 1) | Renan / Área 1 e mundo | GDD da Área 1 |
+| Visual do Colosso (Espírito gigante, forma original) | Arte | Fase de arte |
 | Recuperação da postura sozinho (30/s ou 20/s) | Playtest | Pré-produção |
 | 2º chefe e 3ª fase | Vertical Slice | Vertical Slice |
 | Música de chefe | Áudio | Efeitos e sons |

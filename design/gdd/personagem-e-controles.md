@@ -221,6 +221,6 @@ Aviso "F — Falar / Pegar" no mundo; ícones de recarga de Q/E/R e Shift; botã
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
 | Avatar do jogador ou corpo padrão do jogo | Renan | Antes da arte do Vertical Slice |
-| Corrida (sprint) entra no jogo? | Renan / Área e mundo | Ao escrever o GDD de Área 1 (depende do tamanho do mapa) |
+| ~~Corrida (sprint) entra no jogo?~~ | Resolvido: sem corrida no MVP, mapa compacto ([area-1-e-mundo.md](area-1-e-mundo.md), regra 10) | — |
 | Remapear teclas | Acessibilidade (Alpha) | Alpha |
 | Layout dos botões no celular | Controles de celular | Vertical Slice |

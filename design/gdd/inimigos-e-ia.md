@@ -158,7 +158,7 @@ The enemy_stats_scaled formula is defined as:
 | Sistema | Tipo | Interface |
 |---|---|---|
 | Combate | Forte | Avisos, dano, atordoamento, crédito ([combate.md](combate.md)) |
-| Área 1 e mundo | Forte | Acampamentos, `areaScale` (GDD ainda não existe; provisório) |
+| Área 1 e mundo | Forte | Acampamentos, `areaScale` ([area-1-e-mundo.md](area-1-e-mundo.md)) |
 | Habilidades Q/E/R | Forte | Estados Congelado e Lento ([habilidades-qer.md](habilidades-qer.md)) |
 
 **Dependem deste sistema:** Chefes, Missões e NPC, Economia.
