@@ -104,7 +104,7 @@ The ability_damage formula is defined as:
 | awakenMult | float | 1,00–1,50 (provisório) | data file (Treino e Despertar) | Bônus do Despertar; 1,00 sem despertar |
 
 **Output Range:** 5 a 225 por acerto. Nunca é zero nem negativo, porque os três valores têm mínimo positivo; o servidor recusa ao carregar qualquer valor ≤ 0 (ver Edge Cases).
-**Example:** Soco Distante com baseDamage 20, Insano (1,25), não desperto (1,00) = 25. O mesmo golpe Comum desperto (1,00 × 1,50) = 30. Insano desperto = 37,5, arredondado para 38.
+**Example:** um golpe com baseDamage 20, Insano (1,25), não desperto (1,00) = 25. O mesmo golpe Comum desperto (1,00 × 1,50) = 30. Insano desperto = 37,5, arredondado para 38.
 
 *Arredondamento:* o resultado é arredondado para o inteiro mais próximo só no final.
 

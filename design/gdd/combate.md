@@ -147,7 +147,7 @@ The crit_damage formula is defined as:
 | random() | float | 0–1 | calculated (servidor, gerador injetável para testes) | Sorteio do acerto |
 
 **Output Range:** 5 a 338 por acerto. O dano médio sobe `critChance × (critMult − 1)` = **+2,5%**, então o orçamento de dano do Catálogo (36–44/s) passa a valer para o dano **médio com crítico**.
-**Example:** Soco Distante 25 (Insano) → 25 normal, 38 com crítico (25 × 1,5 = 37,5 → 38).
+**Example:** golpe de base 20, Insano (25) → 25 normal, 38 com crítico (25 × 1,5 = 37,5 → 38).
 *Limites:* com `critChance` 0 o jogo volta a ser sem crítico; nunca passar de 0,15 no MVP, senão a variação começa a decidir lutas de chefe mais que a esquiva (Pilar 3).
 
 **4. Tempo para derrotar (regra de projeto)**
@@ -269,7 +269,7 @@ Barra de vida do jogador; barras de vida dos inimigos (só depois de levarem dan
 
 *Integração:*
 
-- **GIVEN** Guardião de Punho Insano não desperto, **WHEN** o Soco Distante (base 20) acerta, **THEN** o número mostrado é 25 e a vida do inimigo cai 25.
+- **GIVEN** Guardião de Punho Insano não desperto, **WHEN** o Soco Distante (base 30) acerta sem crítico, **THEN** o número mostrado é 38 (30 × 1,25 = 37,5) e a vida do inimigo cai 38.
 - **GIVEN** contra-ataque ativo, **WHEN** um inimigo ataca, **THEN** o golpe é anulado e o inimigo leva o dano do contra-ataque e fica atordoado 0,6 s.
 
 *Visual / playtest (evidência em `production/qa/evidence/`):*
