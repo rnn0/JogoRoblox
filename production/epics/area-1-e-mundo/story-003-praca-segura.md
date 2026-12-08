@@ -79,5 +79,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/area-1-e-mundo/story-001-dados-do-mapa.md`; `production/epics/combate/story-005-dano-e-critico.md`; épico Inimigos e IA, história do `leashRange` (ainda não escrita)
+- Depends on: `production/epics/area-1-e-mundo/story-001-dados-do-mapa.md`; `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/inimigos-e-ia/story-004-cerebro-e-ameaca.md`
 - Unlocks: nenhuma

@@ -80,5 +80,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/combate/story-001-relogio-e-compensacao.md`; `production/epics/combate/story-002-historico-e-formas.md`; `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md` (progresso do aviso); `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`; épico Inimigos e IA, história do primeiro inimigo (ainda não escrita)
+- Depends on: `production/epics/combate/story-001-relogio-e-compensacao.md`; `production/epics/combate/story-002-historico-e-formas.md`; `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md` (progresso do aviso); `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`; `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
 - Unlocks: `production/epics/personagem-e-controles/story-006-sentir-os-controles.md`, `production/epics/rede-e-validacao/story-005-teste-com-ping-alto.md`

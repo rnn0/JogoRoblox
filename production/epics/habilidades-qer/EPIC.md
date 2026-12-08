@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/habilidades-qer.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Habilidades Q/E/R)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories habilidades-qer`
+> **Stories**: 8 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -30,6 +30,19 @@ Cada poder tem um **M1** (combo de 4 golpes) e **3 habilidades** em Q, E e R. Um
 | TR-abil-004 | Escudo reduz dano; contra-ataque usa o tempo da esquiva | ADR-0001 (contra-ataque), ADR-0007 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Ciclo de uma habilidade (preparar, sair, recarregar)](story-001-ciclo-da-habilidade.md) | Logic | Ready | ADR-0003 |
+| 002 | [Números dos 4 poderes e orçamento de dano](story-002-numeros-dos-4-poderes.md) | Logic | Ready | ADR-0006 |
+| 003 | [Golpes, golpes de muitos acertos e área no alvo](story-003-golpes-e-area-no-alvo.md) | Logic | Ready | ADR-0001 |
+| 004 | [Projéteis simulados no servidor](story-004-projeteis.md) | Logic | Ready | ADR-0001 |
+| 005 | [Avanços (Investida e Perfuração Total)](story-005-avancos.md) | Integration | Ready | ADR-0004 |
+| 006 | [Tempo Parado e Lento](story-006-tempo-parado-e-lento.md) | Logic | Ready | ADR-0007 |
+| 007 | [Escudo Giratório e Contra-ataque](story-007-escudo-e-contra-ataque.md) | Integration | Ready | ADR-0007 |
+| 008 | [Áreas visíveis e teste dos 4 poderes](story-008-areas-visiveis-e-teste.md) | Visual/Feel | Ready | ADR-0003 |
 
 ## Definition of Done
 
