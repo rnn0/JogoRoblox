@@ -51,14 +51,14 @@ Dano por acerto antes de raridade, despertar e crítico. `dps` = dano total ÷ r
 
 *\*Contra-ataque conta 50% no orçamento, porque só causa dano se o inimigo atacar na janela.*
 
-*Guardião do Tempo* (`espirito_tempo`, Espírito, M1 a distância: o espírito bate a 7 studs; escolhido pelo Renan em 2026-12-08 no lugar do Atirador, que não existe no anime de referência)
+*Guardião do Tempo* (`espirito_tempo`, Espírito, M1 a distância: o espírito bate a 7 studs; escolhido pelo Renan em 2026-12-08 no lugar do Atirador, que não existe no anime de referência. **Rival do Guardião de Punho:** mesmo dano total, de propósito, decisão do Renan)
 
 | Tecla | Habilidade | Tipo | Área | Windup | Dano × acertos | Recarga | Reação | dps |
 |---|---|---|---|---|---|---|---|---|
 | M1 | Combo do Guardião | golpe | caixa 5×5×6 a 7 studs | 0 | 5, 5, 5, 10 | 0,3 por golpe | leve, final pesado | 20,8 |
-| Q | Lâminas Suspensas | projétil | leque de 5 lâminas em cone de 30°, 25 studs, 100 studs/s | 0,15 | 8 × 3 (num alvo só, ~3 lâminas acertam) | 5 s | leve | 4,8 |
-| E | Soco Temporal | golpe em linha | linha 3 de largura × 10 | 0,2 | 30 × 1 + lento 40% por 2 s | 5 s | pesado | 6,0 |
-| R | Tempo Parado | controle em volta | círculo raio 14 no personagem; congela 2,0 s | 0,5 | 7 × 10 (o espírito soca durante o congelamento) | 16 s | pesado (ao voltar o tempo) | 4,4 |
+| Q | Lâminas Suspensas | projétil | leque de 5 lâminas em cone de 30°, 25 studs, 100 studs/s | 0,15 | 10 × 3 (num alvo só, ~3 lâminas acertam) | 5 s | leve | 6,0 |
+| E | Soco Temporal | golpe em linha | linha 3 de largura × 10 | 0,2 | 35 × 1 + lento 40% por 2 s | 5 s | pesado | 7,0 |
+| R | Tempo Parado | controle em volta | círculo raio 14 no personagem; congela 2,0 s | 0,5 | 8 × 10 (o espírito soca durante o congelamento) | 16 s | pesado (ao voltar o tempo) | 5,0 |
 
 *Broca Espiral* (`broca_espiral`, Broca, M1 de perto: 4 studs)
 
@@ -85,7 +85,7 @@ Dano por acerto antes de raridade, despertar e crítico. `dps` = dano total ÷ r
 | Poder | Soma dps | × 1,025 (crítico) | Dentro de 36–44? |
 |---|---|---|---|
 | Guardião de Punho | 38,8 | 39,8 | Sim |
-| Guardião do Tempo | 36,0 | 36,9 | Sim (no limite de baixo: o valor dele está no controle) |
+| Guardião do Tempo | 38,8 | 39,8 | Sim (igual ao Guardião de Punho, de propósito) |
 | Broca Espiral | 39,0 | 40,0 | Sim |
 | Núcleo Espiral | 38,3 | 39,3 | Sim |
 
@@ -236,12 +236,12 @@ Barra com 3 ícones (Q, E, R) e o da esquiva, com a recarga em contagem regressi
 
 *Testes automáticos (lógica):*
 
-- **GIVEN** os 4 poderes do MVP, **WHEN** o teste de orçamento roda, **THEN** cada um fica entre 36 e 44 de dano médio por segundo com crítico (Punho 39,8; Tempo 36,9; Broca 40,0; Núcleo 39,3).
+- **GIVEN** os 4 poderes do MVP, **WHEN** o teste de orçamento roda, **THEN** cada um fica entre 36 e 44 de dano médio por segundo com crítico (Punho 39,8; Tempo 39,8; Broca 40,0; Núcleo 39,3).
 - **GIVEN** a Rajada usada em 10 s, **WHEN** o jogador pede de novo em 15,9 s, **THEN** é negado; em 16,0 s, aceito.
 - **GIVEN** uma habilidade em preparação, **WHEN** o jogador pede outra habilidade ou M1, **THEN** é negado.
 - **GIVEN** uma habilidade em preparação, **WHEN** o jogador esquiva, **THEN** a habilidade é cancelada sem golpe e a recarga continua contando.
 - **GIVEN** 3 inimigos a 10 studs e 1 chefe a 12 studs, **WHEN** o Tempo Parado é usado, **THEN** os 3 inimigos ficam parados por 2,0 s e o chefe fica 50% mais lento por 2,0 s.
-- **GIVEN** um inimigo congelado que levou 70 de dano, **WHEN** o tempo volta, **THEN** a vida cai 70 de uma vez, aparece um número único de 70 e o inimigo fica imune a congelamento por 4 s.
+- **GIVEN** um inimigo congelado que levou 70 de dano, **WHEN** o tempo volta, **THEN** a vida cai 70 de uma vez (ex.: 7 socos de 10 com raridade e despertar), aparece um número único de 70 e o inimigo fica imune a congelamento por 4 s.
 - **GIVEN** um inimigo congelado no meio de um aviso a 40%, **WHEN** o tempo volta, **THEN** o aviso continua de 40%.
 - **GIVEN** o Escudo Giratório ativo, **WHEN** um golpe de 20 acerta, **THEN** o jogador perde 10.
 - **GIVEN** a Investida contra uma parede a 10 studs, **WHEN** sai, **THEN** o personagem para na parede e a checagem de movimento não gera suspeita.
