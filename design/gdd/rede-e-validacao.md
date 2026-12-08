@@ -57,7 +57,7 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 
 **Movimento**
 
-14. **Checagem de velocidade:** a cada 0,5 s, o servidor compara quanto o personagem andou com o máximo permitido (fórmula 3). Acima do máximo, o personagem volta para a última posição válida e ganha suspeita.
+14. **Checagem de movimento** ([ADR-0004](../../docs/architecture/adr-0004-autoridade-do-movimento.md), `MovementGuard`): o jogador continua movendo o próprio personagem (Server Authority desligado no MVP). A cada 0,5 s, o servidor compara quanto o personagem andou na horizontal com o máximo permitido (fórmula 3), quanto subiu (até a altura do pulo + 3 studs) e há quanto tempo está parado no ar (até 1,5 s); a cada frame confere se ele atravessou parede. Acima do limite, o personagem volta para a última posição válida; excesso pequeno (até 1,5× o limite) volta sem suspeita, acima disso +3. Esquiva, Investida e empurrões aceitos pelo servidor dão folga. Sem escadas, treliças nem água funda no MVP.
 
 **Suspeita e punição**
 
@@ -140,7 +140,7 @@ The max_move formula is defined as:
 | speedTolerance | float | 1,5 | data file | Folga para quedas, empurrões, atraso |
 | dodgeAllowance | float | 0–32 studs | calculated | Se o servidor aceitou uma esquiva ou habilidade de movimento nesse intervalo: a distância dessa ação (Personagem e controles / Catálogo) + 4 studs; senão 0. Esquiva = 13,2 + 4 ≈ 17; Investida da Broca = 28 + 4 = 32 |
 
-**Output Range:** 12 studs por checagem sem esquiva; ~29 com esquiva; 44 com a Investida da Broca. Queda livre é descontada (só a distância horizontal conta).
+**Output Range:** 12 studs por checagem sem esquiva; ~29 com esquiva; 44 com a Investida da Broca. Queda livre é descontada (só a distância horizontal conta). Subida, tempo no ar e parede são checados à parte (ADR-0004).
 **Example:** personagem andou 30 studs em 0,5 s sem esquiva aceita: 30 > 12 → volta para a última posição válida e +3 de suspeita.
 
 **4. Suspeita**
@@ -246,6 +246,6 @@ Só as mensagens "Alguém pegou primeiro!", "Você tirou X enquanto estava fora"
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
 | ~~Compensação de atraso no acerto (voltar posições no tempo ou não)~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Accepted) | — |
-| Usar o recurso "Server Authority" do Roblox para movimento | ADR (roblox-specialist), conferir estado atual do recurso | Fase Technical Setup |
+| ~~Usar o recurso "Server Authority" do Roblox para movimento~~ | Resolvido: desligado no MVP, reavaliar antes da Arena de PvP ([ADR-0004](../../docs/architecture/adr-0004-autoridade-do-movimento.md)) | — |
 | Painel de logs de suspeita para revisão humana | Métricas e analytics | Alpha |
 | ~~Biblioteca pronta de rede ou código próprio~~ | Resolvido: remotes comuns + módulo `RemoteGate` ([ADR-0003](../../docs/architecture/adr-0003-remotes-e-validacao.md)) | — |

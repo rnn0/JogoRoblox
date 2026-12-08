@@ -74,6 +74,16 @@ state_ownership:
       - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
     added: 2026-12-08
     revised: ""
+  - state: player_character_movement
+    status: active
+    owner_system: personagem-e-controles
+    adr: docs/architecture/adr-0004-autoridade-do-movimento.md
+    interface: "Client owns its own character (default physics ownership, AuthorityMode not Server); server MovementGuard samples and corrects via PivotTo + Result(Correct)"
+    write_access: owner-client, server-correction
+    referenced_by:
+      - docs/architecture/adr-0004-autoridade-do-movimento.md
+    added: 2026-12-08
+    revised: ""
   - state: player_save_data
     status: active
     owner_system: dados-do-jogador
@@ -279,6 +289,16 @@ api_decisions:
       - docs/architecture/adr-0003-remotes-e-validacao.md
     added: 2026-12-08
     revised: ""
+  - purpose: movement_authority
+    status: active
+    api: "Default client-owned characters + server MovementGuard (horizontal, rise, hover, wall ray) with server-granted allowances"
+    not: "Workspace.AuthorityMode = Server; SetNetworkOwner on player characters; BodyVelocity"
+    adr: docs/architecture/adr-0004-autoridade-do-movimento.md
+    reason: "Keeps instant movement and fits ADR-0001/0003; Server Authority revisited before PvP"
+    referenced_by:
+      - docs/architecture/adr-0004-autoridade-do-movimento.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -346,6 +366,12 @@ forbidden_patterns:
     description: "No RemoteFunction in either direction."
     why: "A client that never answers can hang the server; results go through Result instead."
     adr: docs/architecture/adr-0003-remotes-e-validacao.md
+    added: 2026-12-08
+  - pattern: ungranted_scripted_movement
+    status: active
+    description: "Any dodge, dash, knockback or launch on a player is paired with MovementGuard:grant; any game teleport/respawn with MovementGuard:reset."
+    why: "Otherwise honest players get pulled back and gain suspicion."
+    adr: docs/architecture/adr-0004-autoridade-do-movimento.md
     added: 2026-12-08
 
 # Example:
