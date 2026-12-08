@@ -41,7 +41,7 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 | `receipts` | Ids de compras já entregues (Vertical Slice) | Loja e monetização |
 | `flags` | Tutorial feito, primeira entrada, Fragmento grátis recebido | Tutorial |
 | `stats` | Tempo de jogo, poderes rolados, chefes vencidos (para métricas) | Métricas |
-| `settings` | Volume e opções | HUD e interface |
+| `settings` | Volumes por grupo, tremor, clarões, números de aliados | HUD e interface, Efeitos e sons |
 | `session` | Trava: `serverId` e `lockedAt` | Este sistema |
 
 **Regras**
