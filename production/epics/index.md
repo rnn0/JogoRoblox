@@ -13,8 +13,8 @@ Engine: Roblox (live)
 | Combate | Core | combat | combate.md | 10 stories | Ready |
 | Habilidades Q/E/R | Core | abil | habilidades-qer.md | 8 stories | Ready |
 | Inimigos e IA | Core | enemy | inimigos-e-ia.md | 8 stories | Ready |
-| Roleta de Fragmentos | Core | roll | roleta-de-fragmentos.md | Not yet created | Ready |
-| Nível do personagem e espaços de poder | Core | level | nivel-e-espacos.md | Not yet created | Ready |
+| Roleta de Fragmentos | Core | roll | roleta-de-fragmentos.md | 6 stories | Ready |
+| Nível do personagem e espaços de poder | Core | level | nivel-e-espacos.md | 5 stories | Ready |
 | Chefes | Feature | boss | chefes.md | Not yet created | Ready |
 | Treino e Despertar | Feature | train | treino-e-despertar.md | Not yet created | Ready |
 | Missões e NPC | Feature | quest | missoes-e-npc.md | Not yet created | Ready |
