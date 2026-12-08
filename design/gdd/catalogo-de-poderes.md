@@ -143,7 +143,7 @@ The power_dps_budget formula is defined as:
 | budgetTarget | float | 40 (provisório) | data file | Dano por segundo alvo de todo poder Comum não desperto |
 | budgetTolerance | float | 0,10 | constant | Desvio aceito em relação ao alvo |
 
-**Regra:** todo poder ativo precisa ter `power_dps` entre `budgetTarget × 0,90` e `budgetTarget × 1,10` (36 a 44 com o alvo provisório). Poderes podem ser diferentes em alcance, área e estilo, mas não em dano total. Isso impede que um poder seja sempre a escolha certa (Pilar 1).
+**Regra:** (o `power_dps` é o dano **médio**, já com o crítico base de +2,5% do GDD de Combate) todo poder ativo precisa ter `power_dps` entre `budgetTarget × 0,90` e `budgetTarget × 1,10` (36 a 44 com o alvo provisório). Poderes podem ser diferentes em alcance, área e estilo, mas não em dano total. Isso impede que um poder seja sempre a escolha certa (Pilar 1).
 **Output Range:** 36 a 44 de dano por segundo por poder Comum não desperto. Cooldown nunca é 0 (mínimo 2 s), então não há divisão por zero.
 **Example:** M1 de 8+8+8+16 = 40 de dano em 1,2 s ≈ 33/s; Q 30 dano/6 s = 5/s; E 20/4 s = 5/s; R 24/8 s = 3/s. Total ≈ 46/s: acima de 44, então o M1 ou uma habilidade precisa cair um pouco. (Valores do protótipo, que nunca foram balanceados.)
 

@@ -15,7 +15,7 @@ O Combate define como golpes acertam, quanto dano causam, como inimigos e jogado
 
 ## Overview
 
-Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com forma e tamanho do Catálogo, na direção da mira. Cada inimigo dentro dela leva dano (fórmula do Catálogo), uma **reação** (atordoamento curto ou empurrão) e um efeito visual. Inimigos atacam com **aviso**: uma área vermelha com hachura que enche como um cronômetro, e o golpe só sai quando ela enche. Quem esquiva durante o aviso não leva dano; quem esquiva no **último instante** faz uma **esquiva perfeita**, um dos "momentos clipáveis" do jogo. Não existe acerto crítico nem dano aleatório: o mesmo golpe sempre dá o mesmo dano (Pilar 3). No MVP jogadores não se machucam entre si; PvP fica na Arena (Vertical Slice).
+Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com forma e tamanho do Catálogo, na direção da mira. Cada inimigo dentro dela leva dano (fórmula do Catálogo), uma **reação** (atordoamento curto ou empurrão) e um efeito visual. Inimigos atacam com **aviso**: uma área vermelha com hachura que enche como um cronômetro, e o golpe só sai quando ela enche. Quem esquiva durante o aviso não leva dano; quem esquiva no **último instante** faz uma **esquiva perfeita**, um dos "momentos clipáveis" do jogo. Todo jogador tem uma **chance base de acerto crítico** (5%, dano ×1,5; decisão do Renan, 2026-12-08), igual para todos e sem depender de raridade, para dar um pico de emoção sem tirar o peso da habilidade (Pilar 3). No MVP jogadores não se machucam entre si; PvP fica na Arena (Vertical Slice).
 
 *Escolhas de enquadramento (modo guided): visão do jogador + regras; a técnica de acerto sob latência é o ADR-0001; Player Fantasy não escrito (opcional no nível standard).*
 
@@ -27,7 +27,7 @@ Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com form
 
 1. **Criação da área:** ao aceitar um golpe (Rede e validação), o servidor espera o `windup` do Catálogo (0 para M1) e então consulta a área (caixa, esfera ou linha) a partir da posição **atual** do personagem no servidor, na direção de mira recebida.
 2. **Um acerto por alvo por golpe:** um mesmo golpe só acerta cada alvo uma vez, exceto habilidades com `hits > 1`, que acertam a cada `hitInterval` (do Catálogo) enquanto durarem.
-3. **Dano:** `ability_damage` do Catálogo (base × raridade × despertar). Inteiro, sem aleatoriedade, sem crítico.
+3. **Dano:** `ability_damage` do Catálogo (base × raridade × despertar), e então o **crítico** (fórmula 5): cada acerto tem `critChance` de multiplicar o dano por `critMult`. O sorteio é feito no servidor, por acerto. Raridade e Despertar **não** mudam a chance nem o multiplicador no MVP (um futuro bônus de crítico precisa passar pela checagem do Pilar 2). Resultado inteiro, arredondado no final.
 4. **Alvos válidos no MVP:** só inimigos (NPC hostis e chefes). Jogadores e NPCs amigáveis nunca são atingidos.
 5. **Reações do alvo**, por golpe (definidas no Catálogo para cada golpe):
    - `leve` (M1 1–3): **atordoamento curto** `hitstunLight` 0,3 s (o inimigo para o ataque que estava preparando se ainda não passou de 50% do aviso) e empurrão de 6 studs/s.
@@ -132,6 +132,24 @@ The poise_break formula is defined as:
 **Output Range:** a postura fica entre 0 e o limite; ao quebrar, zera e o chefe fica atordoado 2 s (janela de dano para o grupo, momento de "abertura").
 **Example:** chefe com 3.000 de vida, limite 20% = 600. Três jogadores causando 120/s juntos (360/s) contra a recuperação de 150/s → acumulam 210/s → quebram a postura em ~2,9 s. Um jogador sozinho a 40/s nunca quebra (40 < 150), então chefes sozinhos são vencidos por esquiva e paciência, e em grupo têm aberturas (Social).
 
+**5. Acerto crítico**
+
+The crit_damage formula is defined as:
+
+`final_damage = round(ability_damage × (isCrit ? critMult : 1))`, com `isCrit = random() < critChance`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| ability_damage | float | 5–225 | Catálogo (fórmula 1) | Dano antes do crítico |
+| critChance | float | 0,05 | data file | Chance base de crítico por acerto (igual para todos) |
+| critMult | float | 1,5 | data file | Multiplicador do crítico |
+| random() | float | 0–1 | calculated (servidor, gerador injetável para testes) | Sorteio do acerto |
+
+**Output Range:** 5 a 338 por acerto. O dano médio sobe `critChance × (critMult − 1)` = **+2,5%**, então o orçamento de dano do Catálogo (36–44/s) passa a valer para o dano **médio com crítico**.
+**Example:** Soco Distante 25 (Insano) → 25 normal, 38 com crítico (25 × 1,5 = 37,5 → 38).
+*Limites:* com `critChance` 0 o jogo volta a ser sem crítico; nunca passar de 0,15 no MVP, senão a variação começa a decidir lutas de chefe mais que a esquiva (Pilar 3).
+
 **4. Tempo para derrotar (regra de projeto)**
 
 The time_to_kill formula is defined as:
@@ -190,6 +208,7 @@ The time_to_kill formula is defined as:
 | creditThreshold | 10% | 5–20% | Ajudante fica sem nada | Jogador "encosta" e ganha |
 | poiseThreshold / poiseDecay | 20% / 5%/s | ver fórmula 3 | Chefe nunca abre | Chefe sempre atordoado |
 | Alvos de ttk | 3 s comum | 2–5 s | Luta arrastada | Inimigo não é ameaça |
+| critChance / critMult | 5% / 1,5 | 0–15% / 1,25–2,0 | A sorte decide lutas (Pilar 3) | Crítico não é notado |
 
 *Interações:* `enemyWindup` e `perfectWindow` com o ping (Rede); `poiseDecay` decide se um jogador sozinho quebra postura; `ttk` depende do orçamento de dano do Catálogo.
 
@@ -200,7 +219,7 @@ The time_to_kill formula is defined as:
 - **Área de acerto do jogador** (art bible, Princípio 2): contorno sólido, preenchimento liso de 20%, **na cor do estilo** (Espírito #22E3D0, Broca #2BE36B), forma do golpe (círculo, cone, retângulo). Aparece no início do golpe (previsão no cliente) e some no impacto.
 - **Aviso inimigo:** vermelho #FF2A2A, **hachura diagonal**, enche de fora para dentro como cronômetro, com som de aviso. Nunca confundir com a área do jogador (cor, padrão e movimento diferentes).
 - **Impacto:** faísca curta na cor do estilo no ponto de acerto; golpe `pesado` com onda maior e tremor leve de câmera.
-- **Números de dano:** brancos (#F2F0EA) sobre o alvo; o dano recebido pelo jogador em vermelho. Sem cor de raridade nos números (a raridade aparece na aura, não no dano).
+- **Números de dano:** brancos (#F2F0EA) sobre o alvo; **crítico** com número 40% maior, contorno na cor do estilo, pequeno salto e som de impacto mais agudo (nunca vermelho nem cor de raridade); o dano recebido pelo jogador em vermelho. Sem cor de raridade nos números (a raridade aparece na aura, não no dano).
 - **Esquiva perfeita / golpe final:** câmera lenta visual de 0,4–0,6 s, leve dessaturação do fundo, texto "PERFEITO!" — feito para clipe de 15 s.
 - **Som:** cada golpe tem som de saída (cliente, na hora) e som de impacto (quando o servidor confirma). O som de aviso inimigo é o mesmo para todos os inimigos (aprendizado rápido).
 
@@ -235,6 +254,8 @@ Barra de vida do jogador; barras de vida dos inimigos (só depois de levarem dan
 
 *Testes automáticos (lógica):*
 
+- **GIVEN** sorteio de crítico injetado como verdadeiro e dano 25, **WHEN** o golpe acerta, **THEN** o dano é 38; **GIVEN** sorteio falso, **THEN** 25.
+- **GIVEN** `critChance` 0,05 e 100.000 acertos simulados com semente fixa, **WHEN** conta os críticos, **THEN** ficam entre 4,8% e 5,2%.
 - **GIVEN** nível 1, **WHEN** calcula a vida máxima, **THEN** é 100; **GIVEN** nível 10, **THEN** 172.
 - **GIVEN** um golpe de 1 acerto e 3 inimigos na área, **WHEN** o golpe sai, **THEN** cada inimigo leva dano exatamente uma vez.
 - **GIVEN** uma habilidade com `hits = 5` e um inimigo que morre no 3º, **WHEN** termina, **THEN** só 3 acertos foram aplicados e nenhum dano foi para outro alvo.
