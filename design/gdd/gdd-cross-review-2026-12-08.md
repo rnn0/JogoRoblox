@@ -63,7 +63,7 @@ Nenhum.
 #### Warnings
 
 ⚠️ D-01 Poção de XP sem limite vira a escolha óbvia (economia.md regra 7; nivel-e-espacos.md fórmula 3; treino-e-despertar.md fórmula 3)
-800 MultiChips por 15 min: manter uma sempre ativa custa ~3.200/h de ~4.740/h ganhos e dobra o XP de nível e de maestria. Todas as metas de tempo (2º espaço em ~2,8 h, Despertar em 3–6 h) caem pela metade para quem faz isso. **Decisão enviada ao Renan** (recomendado: limite de 2 por dia, igual à Poção de sorte).
+800 MultiChips por 15 min: manter uma sempre ativa custa ~3.200/h de ~4.740/h ganhos e dobra o XP de nível e de maestria. Todas as metas de tempo (2º espaço em ~2,8 h, Despertar em 3–6 h) caem pela metade para quem faz isso. **Resolvido:** o Renan escolheu limite de 2 por dia (2026-12-08), aplicado em economia.md.
 
 ⚠️ D-02 Kit parcial no começo (treino-e-despertar.md regra 4 × catalogo-de-poderes.md fórmula 3 × combate.md fórmula 4)
 Se E e R abrem com a maestria (cartão de decisão ainda aberto), um poder novo luta com ~29/s em vez de ~40/s: o Capanga leva ~4 s em vez de 3 s. Não quebra nada, mas o orçamento de dano e o alvo de 3 s precisam dizer se valem para o kit completo ou para o começo. Resolver junto com o cartão.
@@ -117,7 +117,6 @@ Nenhum fica marcado: as inconsistências foram corrigidas nesta revisão (logs e
 
 | GDD | Reason | Type | Priority |
 |-----|--------|------|----------|
-| economia.md | Poção de XP sem limite (D-01), espera decisão | Design Theory | Warning |
 | treino-e-despertar.md, catalogo-de-poderes.md | Kit parcial e orçamento de dano (D-02), espera decisão | Design Theory | Warning |
 
 ---

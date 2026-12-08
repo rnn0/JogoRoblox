@@ -58,7 +58,7 @@ O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPC
 |---|---|---|
 | Fragmento de Poder | 3.000 MultiChips | 3 por dia (renova à meia-noite de Brasília) |
 | Poção de sorte (15 min) | 1.500 MultiChips | 2 por dia |
-| Poção de XP (15 min) | 800 MultiChips | sem limite |
+| Poção de XP (15 min) | 800 MultiChips | 2 por dia (decisão do Renan, 2026-12-08: sem limite ela virava a escolha óbvia e cortava pela metade os tempos de nível e Despertar) |
 
 8. **Despertar** (Treino e Despertar): custo em MultiChips definido lá; alvo de referência **5.000 MultiChips** para o primeiro Despertar de um poder.
 
@@ -136,7 +136,7 @@ The coins_per_hour formula is defined as:
 | liberações/h | float | ~3 | calculated | Jogador libera ~60% do que rola (quase tudo Comum/Raro) |
 
 **Output Range:** jogador médio ≈ 240 × 12 + 4 × 219 + 1 × 500 + 3 × 160 ≈ 2.880 + 876 + 500 + 480 ≈ **4.740 MultiChips/h**. (Por missão: média 175, mas metade das missões paga +50% por não dar Fragmento, então a média real é 175 × 1,25 ≈ 219.)
-**Gastos de referência:** 3 Fragmentos/dia = 9.000; 1º Despertar = 5.000; poções 800–1.500. Um jogador de 1 h por dia junta ~4.700 e precisa escolher entre Fragmento e Despertar (decisão interessante); um jogador de 3 h por dia (~14.200) consegue as duas. Sem troca e sem compra por Robux no MVP, não há inflação de mercado; as MultiChips acumulam só para quem não gasta, o que é aceitável.
+**Gastos de referência:** 3 Fragmentos/dia = 9.000; 1º Despertar = 5.000; poções 800–1.500 (até 2 de cada por dia). Um jogador de 1 h por dia junta ~4.700 e precisa escolher entre Fragmento e Despertar (decisão interessante); um jogador de 3 h por dia (~14.200) consegue as duas. Sem troca e sem compra por Robux no MVP, não há inflação de mercado; as MultiChips acumulam só para quem não gasta, o que é aceitável.
 
 **3. Chance de pegar o Fragmento do mapa**
 

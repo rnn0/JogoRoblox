@@ -9,7 +9,7 @@ Summary: Fontes e gastos fecham com o alvo de ~5 Fragmentos/h e um Lendário+ a 
 Prior verdict resolved: First review
 Findings:
 - [RECOMMENDED] Formulas 2: MultiChips por hora contavam 175 por missão, mas metade das missões paga +50%; real ≈ 219, total ≈ 4.740/h (corrigido nesta revisão)
-- [RECOMMENDED] Core Rules (regra 7): Poção de XP sem limite a 800 MultiChips: manter uma sempre ativa custa ~3.200/h de ~4.700/h ganhos e dobra o XP; vira a escolha óbvia e encurta pela metade os tempos de nível e maestria. Decisão enviada ao Renan
+- [RECOMMENDED] Core Rules (regra 7): Poção de XP sem limite a 800 MultiChips: manter uma sempre ativa custa ~3.200/h de ~4.700/h ganhos e dobra o XP; vira a escolha óbvia e encurta pela metade os tempos de nível e maestria. Resolvido depois da revisão: Renan escolheu 2 por dia (aplicado)
 - [RECOMMENDED] Sinks: Depois de despertar os 4 poderes, MultiChips só têm a loja limitada por dia como saída; ok no MVP, rever no Vertical Slice
 Reviewed-Content-Hash: design/gdd/economia.md 79cb0ee3a99f04cb425e41221e896c3e88a3e6e2
 Reviewed-Content-Hash: design/registry/entities.yaml dfeacb02917f751cb1dfd88cf490c7ec3d8d2d0f
