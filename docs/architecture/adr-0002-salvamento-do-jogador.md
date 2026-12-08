@@ -1,7 +1,9 @@
 # ADR-0002: Salvamento dos dados do jogador
 
 ## Status
-Proposed
+Accepted
+
+> Aceito por Renan em 2026-12-08. O teste de salvamento no Studio e o de troca de servidor no jogo publicado ficam para quando o código existir (ver Validation Criteria).
 
 ## Date
 2026-12-08
