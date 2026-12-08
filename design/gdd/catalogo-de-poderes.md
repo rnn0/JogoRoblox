@@ -108,7 +108,7 @@ The ability_damage formula is defined as:
 
 *Arredondamento:* o resultado é arredondado para o inteiro mais próximo só no final.
 
-*Checagem do Pilar 2 (limites):* Comum desperto (1,50) > Insano não desperto (1,25). Insano desperto (1,875) fica só 25% acima de Comum desperto (1,50), uma diferença que a habilidade do jogador cobre. Com os valores do protótipo (1,8), o Insano não desperto (1,8) passaria o Comum desperto (1,5) e quebraria o pilar. *awakenMult 1,50 é uma suposição até o GDD de Treino e Despertar.*
+*Checagem do Pilar 2 (limites):* Comum desperto (1,50) > Insano não desperto (1,25). Insano desperto (1,875) fica só 25% acima de Comum desperto (1,50), uma diferença que a habilidade do jogador cobre. Com os valores do protótipo (1,8), o Insano não desperto (1,8) passaria o Comum desperto (1,5) e quebraria o pilar. *awakenMult 1,50 confirmado em [treino-e-despertar.md](treino-e-despertar.md).*
 
 **2. Chance de cada poder num Fragmento**
 

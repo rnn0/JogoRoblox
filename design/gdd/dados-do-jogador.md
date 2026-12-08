@@ -28,7 +28,8 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 | Campo | Conteúdo | Dono das regras |
 |---|---|---|
 | `schemaVersion` | Número da versão do formato (começa em 1) | Este sistema |
-| `ownedPowers` | Lista de poderes: `uid` único, `powerId`, `rarityId`, `xp`, `awakenLevel`, `obtainedAt`, `fromPaid` | Catálogo (ids), Treino e Despertar (xp, despertar) |
+| `ownedPowers` | Lista de poderes: `uid` único, `powerId`, `rarityId`, `obtainedAt`, `fromPaid` | Catálogo (ids) |
+| `mastery` | Mapa por `powerId`: `{level, xp, awakened}` (maestria e Despertar valem para todas as cópias do poder) | Treino e Despertar |
 | `equipped` | Até 3 `uid` nos espaços de poder | Nível e espaços de poder |
 | `level`, `levelXp` | Nível do personagem | Nível e espaços de poder |
 | `currency` | MultiChips (moeda do jogo) | Economia |
@@ -139,7 +140,7 @@ The save_size formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | baseSize | int | ~2 KB | calculated | Campos fixos |
-| powerEntrySize | int | ~120 bytes | calculated | Um poder salvo (uid, ids, xp, despertar, data) |
+| powerEntrySize | int | ~120 bytes | calculated | Um poder salvo (uid, ids, data) |
 | ownedPowerCount | int | 0–powerStorageCap | calculated | Poderes do jogador |
 | questEntrySize | int | ~40 bytes | calculated | Uma missão concluída |
 | questCount | int | 0–500 | calculated | Missões concluídas guardadas |
@@ -207,7 +208,7 @@ Tela de carregamento enquanto o estado é "Carregando"; as duas mensagens de err
 *Testes automáticos (lógica, com DataStore falso injetado):*
 
 - **GIVEN** um jogador sem registro, **WHEN** ele entra, **THEN** é criado um registro com nível 1, 0 MultiChips, `fragments.poder = 1`, nenhum poder e `schemaVersion = 1`.
-- **GIVEN** um registro salvo com 3 poderes, **WHEN** o jogador sai e entra de novo, **THEN** os 3 poderes voltam com os mesmos `uid`, `powerId`, `rarityId`, `xp` e `awakenLevel`.
+- **GIVEN** um registro salvo com 3 poderes, **WHEN** o jogador sai e entra de novo, **THEN** os 3 poderes voltam com os mesmos `uid`, `powerId` e `rarityId`, e o mapa `mastery` volta igual.
 - **GIVEN** um DataStore falso que falha 5 vezes no carregamento, **WHEN** o jogador entra, **THEN** ele é desconectado com a mensagem da regra 8 e nenhuma gravação acontece.
 - **GIVEN** um DataStore falso que falha 2 vezes e depois funciona, **WHEN** o jogador entra, **THEN** os dados carregam e as esperas foram de ~1 s e ~2 s (fórmula 1).
 - **GIVEN** a trava de outro servidor com 60 s de idade, **WHEN** o jogador entra e a trava não libera em 5 tentativas, **THEN** ele vê a mensagem da regra 5 e nada é gravado.
