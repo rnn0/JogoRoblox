@@ -244,7 +244,7 @@ Só as mensagens "Alguém pegou primeiro!", "Você tirou X enquanto estava fora"
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| ~~Compensação de atraso no acerto (voltar posições no tempo ou não)~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Proposed) | — |
+| ~~Compensação de atraso no acerto (voltar posições no tempo ou não)~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Accepted) | — |
 | Usar o recurso "Server Authority" do Roblox para movimento | ADR (roblox-specialist), conferir estado atual do recurso | Fase Technical Setup |
 | Painel de logs de suspeita para revisão humana | Métricas e analytics | Alpha |
 | Biblioteca pronta de rede ou código próprio | ADR | Fase Technical Setup |

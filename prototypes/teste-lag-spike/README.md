@@ -4,7 +4,7 @@
 
 # Teste de lag (ADR-0001)
 
-**Status:** em andamento. Falta rodar o teste no Studio e num servidor publicado.
+**Status:** concluído em 2026-12-08 com resultado **parcial** (Renan decidiu parar aqui). Ver Resultados.
 
 ## Hipótese
 
@@ -81,4 +81,22 @@ Os módulos puros são candidatos a virar código de verdade em `src/`, mas pela
 
 ## Resultados
 
-*(preencher depois do teste)*
+**Rodada única, 2026-12-08, Studio (Play), sem atraso simulado.** O ping real era baixo. A estimativa de ping começou em ~690 ms (medição pegando o carregamento) e foi caindo até ~55 ms, então o servidor rebobinou 160–250 ms durante a rodada. Isso foi corrigido depois (primeiros 5 s ignorados).
+
+| Medida | Resultado |
+|---|---|
+| Testes de unidade | 37 ok, 0 falharam (primeira compilação do Luau, no Studio) |
+| Golpes que pegaram na tela, registrados COM compensação | 23 de 23 (100%) |
+| Os mesmos golpes, SEM compensação | 10 de 23 (43%) |
+| Acertos que não pegaram na tela, mas valeram COM compensação | 3 (com o ping inflado; a tolerância de 1 stud e o rebobinar exagerado explicam) |
+| Esquivas perto de um golpe | nenhuma (não testado) |
+
+**O que isso mostra:** mesmo com ping baixo, o inimigo que a tela mostra está atrás do servidor (suavização do Roblox), e conferir só a posição atual erra mais da metade dos golpes. A regra das duas posições do ADR resolveu todos os casos vistos.
+
+**O que NÃO foi validado** (fica para o playtest do Vertical Slice):
+- Atraso alto (150/150 ms) no Studio ou no Team Test.
+- Esquiva e esquiva perfeita com lag (a espera do defensor).
+- Celular.
+- Acertos "de graça" com o ping medido certo: conferir se continuam raros.
+
+**Veredito:** seguir com o ADR-0001. Os números do `Config` são o ponto de ajuste se o playtest mostrar problema.
