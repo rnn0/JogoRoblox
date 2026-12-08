@@ -268,5 +268,6 @@ O protótipo (`prototypes/luta-roleta-concept/`) não é migrado; ele continua c
 - **Trapaça:** um cliente que manda `pressTime` 5 s no passado ganha +1 suspeita e nenhum rebobinar além de 0,25 s; um cliente com 40 ms de ping que manda `pressTime` 0,2 s no passado só volta ~0,07 s (`rtt/2 + rewindMargin`).
 
 ## Related
+- **ADR-0007** altera a seção 3: o aviso do inimigo ganha ritmo (`TelegraphProgress`, `TelegraphAt`, `TelegraphRate`) para Congelar e Lento, e mudar o ritmo reagenda a decisão do golpe. `TelegraphEndsAt` continua sendo o último atributo escrito.
 - GDDs: [rede-e-validacao.md](../../design/gdd/rede-e-validacao.md), [combate.md](../../design/gdd/combate.md), [personagem-e-controles.md](../../design/gdd/personagem-e-controles.md), [habilidades-qer.md](../../design/gdd/habilidades-qer.md), [inimigos-e-ia.md](../../design/gdd/inimigos-e-ia.md)
 - Próximos: ADR-0003 (remotes e validação) usa as assinaturas daqui; ADR-0004 (movimento) reavalia Server Authority.

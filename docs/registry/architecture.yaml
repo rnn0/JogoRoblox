@@ -54,6 +54,16 @@ last_updated: "2026-12-08"
 #   signal, shared resource, etc.) — this is the contract other ADRs depend on.
 
 state_ownership:
+  - state: combat_health_and_state
+    status: active
+    owner_system: combate
+    adr: docs/architecture/adr-0007-vida-dano-e-abate.md
+    interface: "Health (hp/maxHp) and CombatState on the server; only Damage.apply subtracts HP; attributes Hp/MaxHp/CombatState/StunEndsAt mirror to clients; Humanoid.Health is a display mirror, never read"
+    write_access: server-only
+    referenced_by:
+      - docs/architecture/adr-0007-vida-dano-e-abate.md
+    added: 2026-12-08
+    revised: ""
   - state: combat_hit_resolution
     status: active
     owner_system: combate
@@ -122,6 +132,22 @@ state_ownership:
 # pattern options: signal | direct_call | event_bus | shared_resource | rpc | none
 
 interfaces:
+  - contract: combat_events
+    status: active
+    pattern: signal
+    producer: combate
+    consumers:
+      - economia
+      - missoes-e-npc
+      - treino-e-despertar
+      - chefes
+      - hud-e-interface
+    adr: docs/architecture/adr-0007-vida-dano-e-abate.md
+    signal_signature: "CombatEvents.Killed(KillInfo {targetId, targetType, isBoss, position, creditUserIds, killerUserId}), PerfectDodge(player), CounterHit(player), PlayerDied(player); in-memory Luau Signal, listeners never yield"
+    referenced_by:
+      - docs/architecture/adr-0007-vida-dano-e-abate.md
+    added: 2026-12-08
+    revised: ""
   - contract: combat_intents
     status: active
     pattern: rpc
@@ -408,6 +434,24 @@ api_decisions:
 # unknowingly use it (i.e., it's a tempting but wrong approach for this project).
 
 forbidden_patterns:
+  - pattern: direct_hp_write
+    status: active
+    description: "No code writes hp, the Hp attribute or Humanoid.Health except Damage.apply / Health:heal / Health:setMax."
+    why: "Credit, shield, freeze and kill events would be skipped."
+    adr: docs/architecture/adr-0007-vida-dano-e-abate.md
+    added: 2026-12-08
+  - pattern: humanoid_death_detection
+    status: active
+    description: "Systems never detect kills via Humanoid.Died or by watching HP; they subscribe to CombatEvents.Killed."
+    why: "Kill credit and rewards must come from one place."
+    adr: docs/architecture/adr-0007-vida-dano-e-abate.md
+    added: 2026-12-08
+  - pattern: unseeded_math_random
+    status: active
+    description: "No math.random; every roll uses the injected rng."
+    why: "Rolls must be testable with a seed."
+    adr: docs/architecture/adr-0007-vida-dano-e-abate.md
+    added: 2026-12-08
   - pattern: client_reported_hits
     status: active
     description: "The client never says who it hit or how much damage it did."

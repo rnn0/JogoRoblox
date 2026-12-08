@@ -65,7 +65,7 @@ O jogador nasce na **Praça do Coreto**, onde estão o Mercador, o Mestre e os N
 **Regras do mundo** (valem para todas as áreas)
 
 10. **Sem corrida no MVP:** com o mapa de ~600 studs, a pé (16 studs/s) atravessar leva ~37 s (fórmula 1). Isso resolve a pergunta aberta em Personagem e controles. Áreas maiores no futuro ganham corrida ou viagem rápida.
-11. **Mar:** a praia e o porto dão para o mar. Quem cai na água é levado de volta ao ponto seguro mais próximo da orla depois de 2 s, sem dano.
+11. **Mar:** a praia e o porto dão para o mar. Quem cai na água é levado de volta ao ponto seguro mais próximo da orla depois de 2 s, sem dano. O mar é uma **zona de resgate**, não dá para nadar: o mar inteiro é coberto por zonas `SeaZone` e o personagem não nada ([ADR-0007](../../docs/architecture/adr-0007-vida-dano-e-abate.md), seção 5; o ADR-0004 não permite água funda no MVP).
 12. **Paredes invisíveis** só na borda do mapa (penhasco e mar aberto), cobertas por cenário (morro, névoa no mar).
 13. **Luz:** fim de tarde fixo no MVP (sem ciclo de dia e noite). A praça tem o céu colorido; os bairros de luta perdem ~15% de saturação; a Mansão é escurecida com luz de recorte (art bible, Seção 2).
 14. **Ponto de volta:** quem morre renasce na praça (Combate: 5 s).
