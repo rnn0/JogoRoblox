@@ -38,7 +38,7 @@ O jogador nasce na **Praça do Coreto**, onde estão o Mercador, o Mestre e os N
 | **Morro do Farol** | Ladeiras e becos; lutas pesadas | 8–20 | Capangas + Arremessadores + Brutamontes | 200 × 180 |
 | **Mansão Vesper** | Arena do chefe no penhasco | 8+ | Chefe (Chefes) | arena raio 45 |
 
-3. **Praça segura:** inimigos não entram (é fora do `leashRange` de todos os acampamentos, a pelo menos 90 studs do acampamento mais próximo). Jogadores não levam dano nela. O botão ROLAR PODER funciona em qualquer lugar fora de combate, mas a revelação fica mais bonita na praça (holofote no coreto).
+3. **Praça segura:** inimigos não entram (é fora do `leashRange` de todos os acampamentos: a **borda** da praça fica a pelo menos 90 studs de todo acampamento). Jogadores não levam dano nela. O botão ROLAR PODER funciona em qualquer lugar fora de combate, mas a revelação fica mais bonita na praça (holofote no coreto).
 4. **NPCs fixos da praça** (nomes provisórios; falas e missões em Missões e NPC):
    - **Mestre Orvalho** — mentor velho e calmo (arquétipo do veterano que ensina os novatos). Faz o Despertar (Treino e Despertar, regra 6).
    - **Seu Tonico do Empório** — o Mercador (Economia, regra 7).
@@ -103,7 +103,7 @@ The travel_time formula is defined as:
 | distance | float | 0–850 | calculated | Distância a pé entre dois pontos |
 | walkSpeed | float | 16 | Personagem e controles | Velocidade a pé |
 
-**Output Range:** praça até o acampamento mais perto ≈ 90 / 16 ≈ 6 s; praça até a Mansão ≈ 380 / 16 ≈ 24 s; diagonal inteira ≈ 850 / 16 ≈ 53 s.
+**Output Range:** borda da praça até o acampamento mais perto ≈ 90 / 16 ≈ 6 s; praça até a Mansão ≈ 380 / 16 ≈ 24 s; diagonal inteira ≈ 850 / 16 ≈ 53 s.
 **Regra de projeto:** nenhum objetivo comum (acampamento da missão, Mestre, Mercador) a mais de 30 s da praça; se um mapa futuro passar disso, ele precisa de corrida ou viagem rápida.
 
 **2. Densidade de inimigos**
@@ -147,7 +147,7 @@ The enemies_per_player formula is defined as:
 | Inimigos e IA | Forte | Acampamentos e `areaScale` ([inimigos-e-ia.md](inimigos-e-ia.md)) |
 | Chefes | Forte | Arena, nome e visual ([chefes.md](chefes.md)) |
 | Economia | Forte | Pontos de Fragmento, Mercador ([economia.md](economia.md)) |
-| Missões e NPC | Forte | NPCs e zonas (GDD ainda não existe) |
+| Missões e NPC | Forte | NPCs e zonas ([missoes-e-npc.md](missoes-e-npc.md)) |
 | Treino e Despertar | Suave | Lugar do Mestre ([treino-e-despertar.md](treino-e-despertar.md)) |
 | Personagem e controles | Suave | Sem corrida ([personagem-e-controles.md](personagem-e-controles.md)) |
 | Segredos do endgame (Full Vision) | Suave | Lugares escondidos no mapa |
@@ -158,7 +158,7 @@ The enemies_per_player formula is defined as:
 |---|---|---|---|---|
 | Tamanho do mapa | ~600 × 600 | 400–800 sem corrida | Andar vira tédio | Bairros apertados, acampamentos se misturam |
 | Acampamentos por zona | 4 / 4 / 3 | 2–6 | Servidor pesado | Fila por inimigo |
-| Distância praça → acampamento mais perto | 90 | ≥ 85 (leash + margem) | Primeira luta longe | Inimigo chega na praça |
+| Distância borda da praça → acampamento mais perto | 90 | ≥ 85 (leash + margem) | Primeira luta longe | Inimigo chega na praça |
 | Pontos de Fragmento | 12 | 8–20 | Sempre perto de alguém | Sempre no mesmo lugar |
 | maxPlayers | 16 | 10–24 | Disputa por Fragmento e lag | Servidor vazio |
 | Resgate do mar | 2 s | 1–5 | — | — |
@@ -193,7 +193,7 @@ Nome da zona ao entrar; mapa com zonas, NPCs e o Fragmento ativo; aviso do Fragm
 
 *Testes automáticos (lógica):*
 
-- **GIVEN** o mapa, **WHEN** se mede do centro da praça a cada acampamento, **THEN** nenhum fica a menos de 90 studs.
+- **GIVEN** o mapa, **WHEN** se mede da borda da praça a cada acampamento, **THEN** nenhum fica a menos de 90 studs.
 - **GIVEN** cada acampamento, **WHEN** se mede a distância ao mais próximo, **THEN** é pelo menos 35 studs.
 - **GIVEN** o Mestre, o Mercador e cada acampamento ligado a uma missão, **WHEN** se mede o caminho a pé da praça, **THEN** nenhum passa de 30 s a 16 studs/s.
 - **GIVEN** um inimigo perseguindo um jogador que entra na praça, **WHEN** o jogador fica lá, **THEN** o inimigo volta antes de entrar e o jogador não leva dano.

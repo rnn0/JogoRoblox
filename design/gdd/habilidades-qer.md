@@ -15,9 +15,9 @@ Este documento define as regras comuns de toda habilidade (recarga, preparação
 
 ## Overview
 
-Cada poder tem um **M1** (combo de 4 golpes) e **3 habilidades** em Q, E e R. Uma habilidade é aceita pelo servidor (Rede e validação), entra em **preparação** (`windup`, com a área de acerto já visível na cor do estilo), sai, e entra em **recarga**. Os tipos são: **golpe** (área na frente ou em volta), **projétil** (viaja pela linha de mira), **avanço** (move o personagem e acerta no caminho), **área no alvo** (no ponto do mouse) e **defesa** (contra-ataque ou escudo). M1 e Q abrem assim que o jogador consegue o poder; E abre na Maestria 3 e R na Maestria 6, e o Despertar as melhora (Treino e Despertar, regra 4). Os números moram no Catálogo; este documento é a fonte deles e das regras de cada tipo.
+Cada poder tem um **M1** (combo de 4 golpes) e **3 habilidades** em Q, E e R. Uma habilidade é aceita pelo servidor (Rede e validação), entra em **preparação** (`windup`, com a área de acerto já visível na cor do estilo), sai, e entra em **recarga**. Os tipos são: **golpe** (área na frente ou em volta), **projétil** (viaja pela linha de mira), **avanço** (move o personagem e acerta no caminho), **área no alvo** (no ponto do mouse), **defesa** (contra-ataque ou escudo) e **controle** (Tempo Parado: congela em volta). M1, Q, E e R ficam liberados assim que o jogador consegue o poder (decisão do Renan, 2026-12-08), e o Despertar as melhora (Treino e Despertar, regras 4 e 7). Os números moram no Catálogo; este documento é a fonte deles e das regras de cada tipo.
 
-*Escolhas de enquadramento (modo guided): visão do jogador + regras; sem ADR; Player Fantasy não escrito (opcional no nível standard). Atualizado em Treino e Despertar: as habilidades abrem com a maestria (Q na hora, E na 3, R na 6); a revelação na roleta mostra as 3, com E e R marcadas.*
+*Escolhas de enquadramento (modo guided): visão do jogador + regras; sem ADR; Player Fantasy não escrito (opcional no nível standard). Decisão do Renan (2026-12-08): todas as habilidades vêm liberadas desde o início; a revelação na roleta mostra as 3.*
 
 ## Detailed Design
 
@@ -126,9 +126,9 @@ The ability_dps formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | baseDamage | int | 4–45 | data file (Catálogo) | Dano por acerto |
-| hits | int | 1–8 | data file | Acertos por uso |
+| hits | int | 1–10 | data file | Acertos por uso |
 | targetsFactor | float | 1,0 (ou 0,5 para defesa condicional) | data file | Quanto do dano conta no orçamento |
-| cooldown | float | 4–12 s | data file | Recarga |
+| cooldown | float | 4–16 s | data file | Recarga |
 
 **Output Range:** 2,5 a 8,0 por habilidade no MVP. Cooldown mínimo 2 s (Catálogo) evita divisão por zero.
 **Example:** Rajada 6 × 8 × 1,0 / 6 = 8,0.
@@ -159,7 +159,7 @@ The ability_cadence formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| cooldown(a) | float | 4–12 s | data file | Recarga de cada habilidade |
+| cooldown(a) | float | 4–16 s | data file | Recarga de cada habilidade |
 
 **Output Range:** 1,7 a 3,0 s no MVP. Alvo: o jogador tem uma habilidade pronta a cada **2 a 3 s** em média, para a luta não virar só M1.
 **Example:** Guardião de Punho: 1 / (1/6 + 1/4 + 1/8) = 1,85 s. Broca Espiral: 1 / (1/6 + 1/5 + 1/12) = 2,22 s.
@@ -255,7 +255,7 @@ Barra com 3 ícones (Q, E, R) e o da esquiva, com a recarga em contagem regressi
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| ~~Liberar habilidades por nível do poder~~ | Resolvido em Treino e Despertar (regra 4) | — |
+| ~~Liberar habilidades por nível do poder~~ | Resolvido: todas liberadas desde o início (Renan; Treino e Despertar, regra 4) | — |
 | ~~O que o Despertar muda em cada habilidade~~ | Resolvido: ×1,5 dano, áreas ×1,2, forma nova (Treino e Despertar, regra 7) | — |
 | Nomes finais das habilidades novas | Renan | Antes da arte |
 | Teto de inimigos atingidos por área (performance) | ADR / perf | Technical Setup |

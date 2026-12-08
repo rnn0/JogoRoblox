@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-12-08
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-08 (revisão de design dos 16 GDDs do MVP)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -17,22 +17,22 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
-| 1 | Catálogo de poderes (inferred) | Core | MVP | Designed | [catalogo-de-poderes.md](catalogo-de-poderes.md) | — |
-| 2 | Dados do jogador e salvamento (inferred) | Persistence | MVP | Designed | [dados-do-jogador.md](dados-do-jogador.md) | Catálogo de poderes |
-| 3 | Rede e validação no servidor (inferred) | Core | MVP | Designed | [rede-e-validacao.md](rede-e-validacao.md) | Catálogo de poderes, Dados do jogador |
-| 4 | Personagem e controles | Core | MVP | Designed | [personagem-e-controles.md](personagem-e-controles.md) | Rede e validação, Catálogo de poderes |
-| 5 | Área 1 e mundo | Gameplay | MVP | Designed | [area-1-e-mundo.md](area-1-e-mundo.md) | — |
-| 6 | Combate (golpes, hitbox, dano, vida, morte) | Gameplay | MVP | Designed | [combate.md](combate.md) | Rede e validação, Personagem e controles, Catálogo de poderes |
-| 7 | Habilidades Q/E/R | Gameplay | MVP | Designed | [habilidades-qer.md](habilidades-qer.md) | Combate, Catálogo de poderes |
-| 8 | Inimigos e IA | Gameplay | MVP | Designed | [inimigos-e-ia.md](inimigos-e-ia.md) | Combate, Área 1 e mundo |
-| 9 | Roleta de Fragmentos | Economy | MVP | Designed | [roleta-de-fragmentos.md](roleta-de-fragmentos.md) | Catálogo de poderes, Dados do jogador, Rede e validação |
-| 10 | Chefes | Gameplay | MVP | Designed | [chefes.md](chefes.md) | Inimigos e IA, Combate |
-| 11 | Nível do personagem e espaços de poder | Progression | MVP | Designed | [nivel-e-espacos.md](nivel-e-espacos.md) | Dados do jogador, Catálogo de poderes |
-| 12 | Treino e Despertar | Progression | MVP | Designed | [treino-e-despertar.md](treino-e-despertar.md) | Habilidades Q/E/R, Nível e espaços, Dados do jogador |
-| 13 | Missões e NPC | Narrative | MVP | Designed | [missoes-e-npc.md](missoes-e-npc.md) | Inimigos e IA, Nível e espaços, Dados do jogador |
-| 14 | Economia (MultiChips, Fragmentos de Poder e de mundo, Fragmentos no mapa, poções) | Economy | MVP | Designed | [economia.md](economia.md) | Roleta, Inimigos e IA, Dados do jogador |
-| 15 | Efeitos e sons de combate (inferred) | Audio | MVP | Designed | [efeitos-e-sons.md](efeitos-e-sons.md) | Combate, Habilidades Q/E/R |
-| 16 | HUD e interface | UI | MVP | Designed | [hud-e-interface.md](hud-e-interface.md) | Combate, Habilidades Q/E/R, Roleta, Nível e espaços |
+| 1 | Catálogo de poderes (inferred) | Core | MVP | Approved | [catalogo-de-poderes.md](catalogo-de-poderes.md) | — |
+| 2 | Dados do jogador e salvamento (inferred) | Persistence | MVP | Approved | [dados-do-jogador.md](dados-do-jogador.md) | Catálogo de poderes |
+| 3 | Rede e validação no servidor (inferred) | Core | MVP | Approved | [rede-e-validacao.md](rede-e-validacao.md) | Catálogo de poderes, Dados do jogador |
+| 4 | Personagem e controles | Core | MVP | Approved | [personagem-e-controles.md](personagem-e-controles.md) | Rede e validação, Catálogo de poderes |
+| 5 | Área 1 e mundo | Gameplay | MVP | Approved | [area-1-e-mundo.md](area-1-e-mundo.md) | — |
+| 6 | Combate (golpes, hitbox, dano, vida, morte) | Gameplay | MVP | Approved | [combate.md](combate.md) | Rede e validação, Personagem e controles, Catálogo de poderes |
+| 7 | Habilidades Q/E/R | Gameplay | MVP | Approved | [habilidades-qer.md](habilidades-qer.md) | Combate, Catálogo de poderes, Rede e validação, Personagem e controles |
+| 8 | Inimigos e IA | Gameplay | MVP | Approved | [inimigos-e-ia.md](inimigos-e-ia.md) | Combate, Área 1 e mundo, Habilidades Q/E/R |
+| 9 | Roleta de Fragmentos | Economy | MVP | Approved | [roleta-de-fragmentos.md](roleta-de-fragmentos.md) | Catálogo de poderes, Dados do jogador, Rede e validação |
+| 10 | Chefes | Gameplay | MVP | Approved | [chefes.md](chefes.md) | Inimigos e IA, Combate, Economia, Área 1 e mundo |
+| 11 | Nível do personagem e espaços de poder | Progression | MVP | Approved | [nivel-e-espacos.md](nivel-e-espacos.md) | Dados do jogador, Catálogo de poderes, Economia |
+| 12 | Treino e Despertar | Progression | MVP | Approved | [treino-e-despertar.md](treino-e-despertar.md) | Habilidades Q/E/R, Nível e espaços, Dados do jogador, Economia, Chefes |
+| 13 | Missões e NPC | Narrative | MVP | Approved | [missoes-e-npc.md](missoes-e-npc.md) | Inimigos e IA, Chefes, Combate, Economia, Área 1 e mundo, Nível e espaços, Dados do jogador, Treino e Despertar |
+| 14 | Economia (MultiChips, Fragmentos de Poder e de mundo, Fragmentos no mapa, poções) | Economy | MVP | Approved | [economia.md](economia.md) | Roleta, Inimigos e IA, Dados do jogador, Combate |
+| 15 | Efeitos e sons de combate (inferred) | Audio | MVP | Approved | [efeitos-e-sons.md](efeitos-e-sons.md) | Combate, Habilidades Q/E/R, Rede e validação |
+| 16 | HUD e interface | UI | MVP | Approved | [hud-e-interface.md](hud-e-interface.md) | Combate, Habilidades Q/E/R, Roleta, Nível e espaços, Treino e Despertar, Economia, Missões e NPC, Chefes, Área 1 e mundo, Efeitos e sons, Dados do jogador, Rede e validação |
 | 17 | Missões diárias e semanais | Progression | Vertical Slice | Not Started | — | Missões e NPC, Economia, Dados do jogador |
 | 18 | Loja e monetização | Economy | Vertical Slice | Not Started | — | Roleta, Economia, Dados do jogador, Rede e validação |
 | 19 | Arena PvP | Gameplay | Vertical Slice | Not Started | — | Combate, Habilidades Q/E/R |
@@ -76,6 +76,8 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 | **Vertical Slice** | Required for one complete, polished area. Demonstrates the full experience. | Vertical slice (~16 semanas) | Design SECOND |
 | **Alpha** | All features present in rough form. Complete mechanical scope, placeholder content OK. | Alpha (~22 semanas) | Design THIRD |
 | **Full Vision** | Polish, edge cases, nice-to-haves, and content-complete features. | Pós-lançamento | Design as needed |
+
+> **Lista de cortes** (Renan, 2026-12-08, gate Systems Design → Technical Setup): se o acerto sob latência ou o salvamento atrasar 2+ semanas, passam para o Vertical Slice, nesta ordem: Mercador e poções, Fragmentos no mapa, histórias de NPC além da do Duda Topete, Liberar.
 
 > **Nota de escopo** (MVP): 16 sistemas para ~10–12 semanas, desenvolvedor solo no primeiro jogo. Cada sistema é pequeno, mas o MVP deve ser reavaliado depois dos 5 primeiros GDDs. Missões diárias e semanais ficaram no Vertical Slice para não inchar o MVP; elas recompensam com Fragmentos, moeda e XP de poder (ficar mais forte pelo treino, nunca venda de poder — Pilar 2).
 
@@ -155,6 +157,8 @@ Alpha e Full Vision: projetar quando o Vertical Slice estiver pronto.
 ## Circular Dependencies
 
 - Nenhuma encontrada. Combate ↔ Habilidades é resolvido por ordem: o Combate define o contrato de dano e hitbox; as Habilidades o usam.
+- Combate lê `level` (Nível) e `awakenMult` (Treino) só como dados de entrada; isso não entra na coluna Depends On para não criar ciclo (ver nota em combate.md).
+- Chefes ↔ Treino e Despertar: Treino depende do chefe para a Prova; o chefe só avisa "abate" ao Treino (dependência suave em chefes.md), então fica fora da coluna para não criar ciclo.
 
 ---
 
@@ -176,8 +180,8 @@ Alpha e Full Vision: projetar quando o Vertical Slice estiver pronto.
 |--------|-------|
 | Total systems identified | 32 |
 | Design docs started | 16 |
-| Design docs reviewed | 0 |
-| Design docs approved | 0 |
+| Design docs reviewed | 16 |
+| Design docs approved | 16 |
 | MVP systems designed | 16/16 |
 | Vertical Slice systems designed | 0/6 |
 
@@ -186,7 +190,8 @@ Alpha e Full Vision: projetar quando o Vertical Slice estiver pronto.
 ## Next Steps
 
 - [x] Review and approve this systems enumeration (Renan, 2026-12-08)
-- [ ] Design MVP-tier systems first (use `/design-system [system-name]`)
-- [ ] Run `/design-review` on each completed GDD
+- [x] Design MVP-tier systems first (use `/design-system [system-name]`)
+- [x] Run `/design-review` on each completed GDD (2026-12-08, lean; logs em `design/gdd/reviews/`)
+- [x] Run `/review-all-gdds` (2026-12-08, `design/gdd/gdd-cross-review-2026-12-08.md`)
 - [ ] Run `/gate-check technical-setup` when MVP systems are designed
 - [ ] Validate the highest-risk systems with `/vertical-slice` before committing to Production
