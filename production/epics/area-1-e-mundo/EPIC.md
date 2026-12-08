@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/area-1-e-mundo.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Área 1 e mundo)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories area-1-e-mundo`
+> **Stories**: 6 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -30,6 +30,17 @@ O jogador nasce na **Praça do Coreto**, onde estão o Mercador, o Mestre e os N
 | TR-world-004 | Streaming desligado no MVP, ligado no VS | ADR-0001 (regra do `StreamingTargetRadius`) ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Dados do mapa e regras de distância](story-001-dados-do-mapa.md) | Logic | Ready | ADR-0006 |
+| 002 | [Mapa da Baía Serena no Studio](story-002-mapa-no-studio.md) | Visual/Feel | Ready | ADR-0006 |
+| 003 | [Praça segura](story-003-praca-segura.md) | Logic | Ready | ADR-0007 |
+| 004 | [Resgate do mar](story-004-resgate-do-mar.md) | Logic | Ready | ADR-0007 |
+| 005 | [Lotação do servidor e streaming](story-005-lotacao-e-streaming.md) | Config/Data | Ready | ADR-0005 |
+| 006 | [Teste com jogadores novos](story-006-teste-com-jogadores-novos.md) | Visual/Feel | Ready | N/A |
 
 ## Definition of Done
 

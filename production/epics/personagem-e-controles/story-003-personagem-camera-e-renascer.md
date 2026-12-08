@@ -1,0 +1,87 @@
+# Story 003: Personagem, câmera e renascer
+
+> **Epic**: Personagem e controles
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: M
+> **Manifest Version**: 2026-12-08
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/gdd/personagem-e-controles.md`
+**Requirement**: `TR-char-003`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0007: Vida, dano, estados do jogador e evento de abate (seções 1 e 5); ADR-0006: Organização do código e testes
+**ADR Decision Summary**: `CharacterAutoLoads = false` e o servidor chama `LoadCharacter` no renascer (5 s, numa tarefa própria com `pcall`); `src/character/` → `StarterCharacterScripts` com um `Health` vazio (sem regeneração do Roblox) e um LocalScript que desliga os estados `Dead` e `Swimming` do `Humanoid`; o espelho da vida nunca fica abaixo de 1 enquanto o renascer está pendente; renascer chama `MovementGuard:reset`.
+**ADR Version**: 2026-12-08
+
+**Engine**: Roblox (live) | **Risk**: MEDIUM
+**Engine Notes**: Conferir no Studio que espelhar vida 0 não toca a morte padrão; `StarterGui:SetCore("ResetButtonCallback", false)` pode falhar se chamado cedo demais (repetir com `pcall` até funcionar); `StarterPlayer.EnableMouseLockOption = false`.
+
+**Control Manifest Rules (this layer)**:
+- Required: só `Main.server`/`Main.client` mais as duas exceções de `src/character`; renascer chama `MovementGuard:reset`
+- Forbidden: ler propriedades do `Humanoid` do cliente para checar estado; `task.delay` por jogador (a fila do renascer é única, no laço)
+- Guardrail: o renascer entra no laço de jogo dentro de `PerfMonitor:measure`
+
+---
+
+## Acceptance Criteria
+
+*From GDD `design/gdd/personagem-e-controles.md`, scoped to this story:*
+
+- [ ] **GIVEN** o jogador morto, **WHEN** passam 5 s, **THEN** ele renasce na praça com vida cheia e recargas zeradas, e o `MovementGuard` foi zerado (spec da fila com relógio falso + conferido no Studio).
+- [ ] **GIVEN** o personagem no Studio, **WHEN** o jogador aperta Shift e gira a roda do mouse, **THEN** o Shift Lock não liga e o zoom fica entre 10 e 28 studs, sem primeira pessoa.
+- [ ] **GIVEN** a vida chega a 0, **WHEN** o renascer está pendente, **THEN** a barra do Roblox mostra no mínimo 1, o corpo não se desmonta e o botão de reset do menu não aparece.
+
+---
+
+## Implementation Notes
+
+- `RespawnQueue.new({ clock, cfg, loadCharacter, movementGuard, health })`: fila única ordenada por hora; o laço de jogo chama `step(now)`; `LoadCharacter` roda fora do laço em `task.spawn` com `pcall` (o jogador pode ter saído).
+- O `architecture.md` não dá um dono para o renascer; ADR-0007 seção 5 descreve o fluxo. Ele mora aqui em `src/server/Character/RespawnQueue.luau` e chama `Health`/`CombatState` do épico Combate por injeção.
+- Ponto de renascer = ponto da praça de `shared/Config/World` (épico Área 1, história 001); enquanto ele não existe, usar o `SpawnLocation` do lugar.
+- Câmera: `CameraMinZoomDistance` 10, `CameraMaxZoomDistance` 28 a partir do `ControlsConfig`.
+
+---
+
+## Out of Scope
+
+- Épico Combate: `Health`, `CombatState`, `Damage.apply` e o evento `PlayerDied`.
+- Épico HUD: tela de morte.
+- Aumento de campo de visão na habilidade R (épico Efeitos e sons).
+
+---
+
+## Files
+
+- `src/character/Health.server.luau` (vazio, de propósito)
+- `src/character/CharacterStates.client.luau`
+- `src/server/Character/RespawnQueue.luau`
+- `src/client/Camera/CameraSetup.luau`
+- `tests/unit/character/RespawnQueue.spec.luau`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/unit/character/RespawnQueue.spec.luau` passando + playtest no Studio documentado em `production/qa/evidence/personagem-story-003-evidence.md`
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md` (`MovementGuard:reset`); épico Combate, história de `Health`/`CombatState` (ainda não escrita)
+- Unlocks: `production/epics/personagem-e-controles/story-006-sentir-os-controles.md`
