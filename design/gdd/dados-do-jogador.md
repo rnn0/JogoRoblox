@@ -28,11 +28,12 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 | Campo | Conteúdo | Dono das regras |
 |---|---|---|
 | `schemaVersion` | Número da versão do formato (começa em 1) | Este sistema |
-| `ownedPowers` | Lista de poderes: `uid` único, `powerId`, `rarityId`, `xp`, `awakenLevel`, `obtainedAt` | Catálogo (ids), Treino e Despertar (xp, despertar) |
+| `ownedPowers` | Lista de poderes: `uid` único, `powerId`, `rarityId`, `xp`, `awakenLevel`, `obtainedAt`, `fromPaid` | Catálogo (ids), Treino e Despertar (xp, despertar) |
 | `equipped` | Até 3 `uid` nos espaços de poder | Nível e espaços de poder |
 | `level`, `levelXp` | Nível do personagem | Nível e espaços de poder |
 | `currency` | Moeda do jogo | Economia |
-| `fragments` | Contagem por tipo: `poder`, `mundo_espirito`, `mundo_broca` | Economia / Roleta |
+| `fragments` | Contagem por tipo, ganhos e comprados separados: `poder`, `poder_pago`, `mundo_espirito`, `mundo_espirito_pago`, `mundo_broca`, `mundo_broca_pago` | Economia / Roleta |
+| `pityCount` | Rolagens desde o último Lendário ou Insano | Roleta de Fragmentos |
 | `potions` | Poções guardadas e poções ativas com hora de fim | Economia |
 | `quests` | Missão atual e missões concluídas | Missões e NPC |
 | `dailyWeekly` | Progresso e data de renovação (Vertical Slice) | Missões diárias e semanais |
