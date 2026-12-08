@@ -1,0 +1,88 @@
+# Story 001: NetSchema, remotes por ação e validadores de formato
+
+> **Epic**: Rede e validação no servidor
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Logic
+> **Estimate**: M
+> **Manifest Version**: 2026-12-08
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/gdd/rede-e-validacao.md`
+**Requirement**: `TR-net-001`, `TR-net-002`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0003: Remotes e validação
+**ADR Decision Summary**: `RemoteEvent`/`UnreliableRemoteEvent` comuns, um remote por ação criado pelo servidor a partir do `NetSchema`; o `RemoteGate` passa todo pedido por frequência → formato → estado → handler; validadores `V` em Luau puro.
+**ADR Version**: 2026-12-08
+
+**Engine**: Roblox (live) | **Risk**: MEDIUM
+**Engine Notes**: `UnreliableRemoteEvent` descarta pacote > 1000 bytes; ~500 `FireServer`/s por cliente por tipo de remote.
+
+**Control Manifest Rules (this layer)**:
+- Required: todo remote no `NetSchema`; todo pedido pelo `RemoteGate`; validadores rejeitam NaN, infinito, `table`, `Instance`, `buffer`, string longa; argumento faltando = inválido, sobrando = ignorado
+- Forbidden: `RemoteFunction`; `OnServerEvent` fora do `RemoteGate`; biblioteca de rede
+- Guardrail: `RemoteGate` + `PlayerData` + `State` em 0,5 ms/quadro
+
+---
+
+## Acceptance Criteria
+
+*From GDD `design/gdd/rede-e-validacao.md`, scoped to this story:*
+
+- [ ] **GIVEN** um pedido `Ability` com `slot = "X"`, **WHEN** chega ao servidor, **THEN** é descartado e a suspeita sobe 1.
+- [ ] **GIVEN** um `aimDir` com NaN, **WHEN** chega, **THEN** é descartado antes de qualquer cálculo de acerto, +1 suspeita.
+- [ ] **GIVEN** um `aimDir` de tamanho 50, **WHEN** chega, **THEN** é descartado (fora de 0,9–1,1).
+- [ ] **GIVEN** um cliente que dispara `Combat.M1` com dano no argumento, **WHEN** o servidor recebe, **THEN** o argumento extra é ignorado e o handler recebe só os argumentos do esquema.
+
+---
+
+## Implementation Notes
+
+*Derived from ADR-0003 Implementation Guidelines:*
+
+- `src/shared/NetSchema.luau` com as ações da regra 1 do GDD (Combat, Net, Roll, Quest, Loadout, Npc) e os campos `args`, `rate`, `whenDead`, `readOnlyOk`, `whenLoading`.
+- Validadores `V.unitVector`, `V.position`, `V.serverTime`, `V.enum`, `V.idIn`, `V.uid`, `V.int` puros; contar argumentos com `select("#", ...)`.
+- `RemoteGate:process(player, action, args): ProcessOutcome` é o núcleo puro testado; `RemoteGate:handle` registra handlers em `xpcall`.
+- O 4º critério do GDD fala do dano aplicado pelo Catálogo; aqui se testa a parte da rede (o argumento extra não chega ao handler). O dano fica no épico Combate.
+
+---
+
+## Out of Scope
+
+- Story 002: frequência, recargas, estado.
+- Story 003: suspeita e kick (aqui só chama `Suspicion.add` falso).
+
+---
+
+## Files
+
+- `src/shared/NetSchema.luau`, `src/shared/Net/Validators.luau`
+- `src/server/Net/RemoteGate.luau`, `src/client/Net/NetClient.luau`
+- `src/shared/Config/Net.luau`
+- `tests/unit/net/Validators.spec.luau`, `tests/unit/net/RemoteGate.spec.luau`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/net/Validators.spec.luau`, `tests/unit/net/RemoteGate.spec.luau` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (projeto e ids para `V.idIn`)
+- Unlocks: `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`

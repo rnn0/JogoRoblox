@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/dados-do-jogador.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Dados do jogador e salvamento)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories dados-do-jogador`
+> **Stories**: 4 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -30,6 +30,15 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 | TR-data-006 | Compras com Robux idempotentes (VS) | ADR-0002 §6 (guia) ⚠️ parcial |
 
 **Untraced / parciais**: TR-data-006 (ADR da Loja fica para o VS)
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [PlayerData cria, carrega e valida o registro do jogador](story-001-criar-carregar-e-validar.md) | Logic | Ready | ADR-0002 |
+| 002 | [Falhas ao carregar, tempo limite e sessão tomada por outro servidor](story-002-falhas-ao-carregar.md) | Logic | Ready | ADR-0002 |
+| 003 | [Gravação importante, mudanças atômicas e modo somente leitura](story-003-gravacao-importante.md) | Logic | Ready | ADR-0002 |
+| 004 | [Salvamento real no Studio e entre servidores](story-004-teste-no-studio.md) | Integration | Ready | ADR-0002 |
 
 ## Definition of Done
 

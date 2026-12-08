@@ -1,0 +1,80 @@
+# Story 002: Fórmula de dano de uma habilidade
+
+> **Epic**: Catálogo de poderes
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Logic
+> **Estimate**: S
+> **Manifest Version**: 2026-12-08
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/gdd/catalogo-de-poderes.md`
+**Requirement**: `TR-catalog-001`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0007: Vida, dano, estados do jogador e evento de abate; ADR-0006
+**ADR Decision Summary**: Todo dano passa por `Damage.apply`; o valor base vem do Catálogo (base × raridade × despertar) e o crítico é sorteado depois, com `rng` injetado.
+**ADR Version**: 2026-12-08
+
+**Engine**: Roblox (live) | **Risk**: LOW
+**Engine Notes**: Luau puro, sem API da engine.
+
+**Control Manifest Rules (this layer)**:
+- Required: números em config; funções puras testáveis
+- Forbidden: `math.random`
+- Guardrail: —
+
+---
+
+## Acceptance Criteria
+
+*From GDD `design/gdd/catalogo-de-poderes.md`, scoped to this story:*
+
+- [ ] **GIVEN** uma habilidade com baseDamage 20, raridade Insano (1,25) e awakenMult 1,00, **WHEN** o dano é calculado, **THEN** o resultado é 25.
+- [ ] **GIVEN** baseDamage 20, raridade Comum e awakenMult 1,50, **WHEN** o dano é calculado, **THEN** o resultado (30) é maior que o do mesmo golpe Insano não desperto (25).
+- [ ] **GIVEN** baseDamage 4 (mínimo), Comum, não desperto, **WHEN** o dano é calculado, **THEN** o resultado é 4 (nunca 0).
+
+---
+
+## Implementation Notes
+
+- `CatalogMath.abilityDamage(baseDamage, rarityMult, awakenMult): number` em `src/shared/Catalog/`, arredonda **só no final** (GDD fórmula 1: Insano desperto 37,5 → 38).
+- O crítico **não** entra aqui (ADR-0007, `Damage.apply` passo 3).
+
+---
+
+## Out of Scope
+
+- Épico Combate: `Damage.apply` e crítico.
+
+---
+
+## Files
+
+- `src/shared/Catalog/CatalogMath.luau`
+- `tests/unit/catalog/CatalogMath.spec.luau`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/catalog/CatalogMath.spec.luau` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md`
+- Unlocks: épico Combate (dano)
