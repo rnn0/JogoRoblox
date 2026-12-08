@@ -1,0 +1,24 @@
+{
+  "name": "LutaRoleta",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "CombatServer": {
+        "$path": "CombatServer.server.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$properties": {
+        "EnableMouseLockOption": false
+      },
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "CombatClient": {
+          "$path": "CombatClient.client.luau"
+        }
+      }
+    }
+  }
+}
