@@ -193,15 +193,28 @@ local function slashVisual(root, combo)
 	Debris:AddItem(part, 0.2)
 end
 
-local function faceCamera()
+local mouse = player:GetMouse()
+
+-- Flat direction from the character to where the mouse points in the world.
+local function aimDirection()
 	local root = getRoot()
 	if not root then
-		return
+		return nil
 	end
-	local look = camera.CFrame.LookVector
-	local flat = Vector3.new(look.X, 0, look.Z)
-	if flat.Magnitude > 0.01 then
-		root.CFrame = CFrame.lookAt(root.Position, root.Position + flat.Unit)
+	local target = mouse.Hit.Position
+	local flat = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+	if flat.Magnitude < 0.5 then
+		local look = camera.CFrame.LookVector
+		flat = Vector3.new(look.X, 0, look.Z)
+	end
+	return flat.Unit
+end
+
+-- Turn the body toward the aim (used when the body itself attacks, not the spirit).
+local function faceAim(dir)
+	local root = getRoot()
+	if root and dir then
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + dir)
 	end
 end
 
@@ -239,8 +252,11 @@ UserInputService.InputBegan:Connect(function(input, processed)
 			return
 		end
 		lastM1 = now
-		faceCamera()
-		remote:FireServer("M1")
+		local dir = aimDirection()
+		if myPower ~= "Espírito Guardião" then
+			faceAim(dir) -- with the spirit, the spirit turns to strike; the body stays free
+		end
+		remote:FireServer("M1", dir)
 	elseif input.KeyCode == Enum.KeyCode.E then
 		if not myPower then
 			toast("Aperte R pra rolar um poder primeiro!")
@@ -250,11 +266,13 @@ UserInputService.InputBegan:Connect(function(input, processed)
 			return
 		end
 		abilityReadyAt = now + ABILITY_COOLDOWN
-		faceCamera()
-		remote:FireServer("Ability")
+		local dir = aimDirection()
 		if myPower == "Broca Espiral" then
-			local look = root.CFrame.LookVector
-			dash(Vector3.new(look.X, 0, look.Z).Unit, 70, 0.4)
+			faceAim(dir)
+		end
+		remote:FireServer("Ability", dir)
+		if myPower == "Broca Espiral" and dir then
+			dash(dir, 70, 0.4)
 			playSound("rbxasset://sounds/swordlunge.wav", 0.7)
 		end
 		fovPunch(6)

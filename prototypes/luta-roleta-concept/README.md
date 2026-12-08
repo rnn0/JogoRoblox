@@ -31,7 +31,7 @@ Se aparecer erro vermelho no Output, copie e cole na conversa que eu corrijo.
 | Q | Esquiva: dash curto com invencibilidade (andando, vai pra direção que você anda; parado, pula pra trás) |
 | R | Rolar um poder (gasta 1 Fragmento de Flecha; você começa com 3) |
 
-Os golpes vão na direção da câmera. Os inimigos ficam **vermelhos** antes de atacar: é a hora de esquivar. Um golpe pesado (4º do combo ou final da habilidade) cancela o ataque deles. Cada inimigo derrotado tem 40% de chance de dar um Fragmento.
+Os golpes vão na direção do **mouse**. Com o **Espírito Guardião**, o espírito fica flutuando atrás de você e é ele quem dá o combo e a habilidade, com mais alcance (ideia do Renan no primeiro teste). Os inimigos ficam **vermelhos** antes de atacar: é a hora de esquivar. Um golpe pesado (4º do combo ou final da habilidade) cancela o ataque deles. Cada inimigo derrotado tem 40% de chance de dar um Fragmento.
 
 **Poderes:** Espírito Guardião (um espírito aparece e solta uma rajada de socos, com um soco final que arremessa) e Broca Espiral (você avança com uma broca que atravessa os inimigos). A raridade (Comum 50%, Raro 28%, Épico 14%, Lendário 6%, Insano 2%) aumenta o dano e muda a cor da aura.
 

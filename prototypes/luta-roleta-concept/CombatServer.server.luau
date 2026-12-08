@@ -367,50 +367,124 @@ local function makePart(size, color, transparency)
 	return part
 end
 
-local function spiritBarrage(p, mult, color)
-	local root = getCharacterRoot(p)
-	if not root then
-		return
+-- The Guardian Spirit is a persistent companion: it floats behind the player and
+-- does the fighting itself, toward the mouse, from further away than the body can.
+local SPIRIT_REACH = 4.5 -- how far in front of the player the spirit steps to strike
+local SPIRIT_HIT_CENTER = 7 -- hitbox centre distance from the player
+local SPIRIT_HIT_SIZE = Vector3.new(6, 6, 7)
+
+local spirits = {} -- [player] = { body, head, color, attackUntil, attackDir }
+
+local function removeSpirit(p)
+	local sp = spirits[p]
+	if sp then
+		sp.body:Destroy()
+		sp.head:Destroy()
+		spirits[p] = nil
+	end
+end
+
+local function ensureSpirit(p, color)
+	local sp = spirits[p]
+	if sp and sp.body.Parent then
+		sp.body.Color = color
+		sp.head.Color = color
+		return sp
 	end
 	local body = makePart(Vector3.new(2, 3, 1), color, 0.45)
 	local head = makePart(Vector3.new(1.4, 1.4, 1.4), color, 0.45)
 	head.Shape = Enum.PartType.Ball
+	body.Name = "GuardianSpirit"
+	head.Name = "GuardianSpiritHead"
 	body.Parent = workspace
 	head.Parent = workspace
+	sp = { body = body, head = head, attackUntil = 0, attackDir = nil }
+	spirits[p] = sp
+	return sp
+end
 
+Players.PlayerRemoving:Connect(removeSpirit)
+
+local function flatDir(root, dir)
+	if typeof(dir) == "Vector3" then
+		local flat = Vector3.new(dir.X, 0, dir.Z)
+		if flat.Magnitude > 0.01 then
+			return flat.Unit
+		end
+	end
+	local look = root.CFrame.LookVector
+	return Vector3.new(look.X, 0, look.Z).Unit
+end
+
+-- Spirit follow loop: idle behind the shoulder, or out front while attacking.
+game:GetService("RunService").Heartbeat:Connect(function()
+	local now = os.clock()
+	for p, sp in pairs(spirits) do
+		local root = getCharacterRoot(p)
+		if root then
+			local bob = math.sin(now * 3) * 0.25
+			local cf
+			if now < sp.attackUntil and sp.attackDir then
+				local pos = root.Position + sp.attackDir * SPIRIT_REACH + Vector3.new(0, 0.5, 0)
+				cf = CFrame.lookAt(pos, pos + sp.attackDir)
+			else
+				cf = root.CFrame * CFrame.new(1.8, 1 + bob, 1.6)
+			end
+			sp.body.CFrame = cf
+			sp.head.CFrame = cf * CFrame.new(0, 2.2, 0)
+			sp.body.Transparency = 0.45
+			sp.head.Transparency = 0.45
+		else
+			sp.body.Transparency = 1
+			sp.head.Transparency = 1
+		end
+	end
+end)
+
+local function spiritFist(p, dir, heavy)
+	local sp = spirits[p]
+	local root = getCharacterRoot(p)
+	if not sp or not root then
+		return
+	end
+	local fist = makePart(heavy and Vector3.new(1.6, 1.6, 1.6) or Vector3.new(0.9, 0.9, 0.9), sp.body.Color, 0.2)
+	fist.Shape = Enum.PartType.Ball
+	local base = CFrame.lookAt(root.Position, root.Position + dir)
+	local side = math.random() * 1.6 - 0.8
+	fist.CFrame = base * CFrame.new(side, 0.5 + math.random() * 1.2 - 0.6, -(SPIRIT_REACH + 2))
+	fist.Parent = workspace
+	Debris:AddItem(fist, heavy and 0.2 or 0.12)
+end
+
+local function spiritHitbox(root, dir)
+	return CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0, -SPIRIT_HIT_CENTER)
+end
+
+local function spiritBarrage(p, mult, dir)
+	local sp = spirits[p]
+	if not sp then
+		return
+	end
 	local hits = 12
+	sp.attackDir = dir
+	sp.attackUntil = os.clock() + hits * 0.1 + 0.2
 	for i = 1, hits do
-		root = getCharacterRoot(p)
+		local root = getCharacterRoot(p)
 		if not root then
 			break
 		end
-		local spiritCf = root.CFrame * CFrame.new(1.2, 1, -1.5)
-		body.CFrame = spiritCf
-		head.CFrame = spiritCf * CFrame.new(0, 2.2, 0)
-
-		-- Fist visual
-		local fist = makePart(Vector3.new(0.9, 0.9, 0.9), color, 0.2)
-		fist.Shape = Enum.PartType.Ball
-		local side = (i % 2 == 0) and 0.8 or -0.8
-		fist.CFrame = spiritCf * CFrame.new(side + math.random() * 0.6 - 0.3, math.random() * 1.2 - 0.6, -2.5)
-		fist.Parent = workspace
-		Debris:AddItem(fist, 0.12)
-
 		local final = i == hits
+		spiritFist(p, dir, final)
 		local dmg = (final and 15 or 3.5) * mult
-		local cf = root.CFrame * CFrame.new(0, 0, -5)
-		for _, m in ipairs(enemiesInBox(cf, Vector3.new(7, 6, 7))) do
-			local knock = final and (root.CFrame.LookVector * 90 + Vector3.new(0, 40, 0))
-				or (root.CFrame.LookVector * 6)
+		for _, m in ipairs(enemiesInBox(spiritHitbox(root, dir), SPIRIT_HIT_SIZE + Vector3.new(1, 0, 0))) do
+			local knock = final and (dir * 90 + Vector3.new(0, 40, 0)) or (dir * 6)
 			damageEnemy(p, m, dmg, knock, final)
 		end
 		task.wait(0.1)
 	end
-	body:Destroy()
-	head:Destroy()
 end
 
-local function drillDash(p, mult, color)
+local function drillDash(p, mult, color, dir)
 	local root = getCharacterRoot(p)
 	if not root then
 		return
@@ -427,14 +501,15 @@ local function drillDash(p, mult, color)
 		if not root then
 			break
 		end
-		drill.CFrame = root.CFrame * CFrame.new(0, 0, -3) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(i * 0.8, 0, 0)
+		local aim = CFrame.lookAt(root.Position, root.Position + dir)
+		drill.CFrame = aim * CFrame.new(0, 0, -3) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(i * 0.8, 0, 0)
 		drill.Size = Vector3.new(4 + i * 0.25, 1.6, 1.6)
-		local cf = root.CFrame * CFrame.new(0, 0, -3)
+		local cf = aim * CFrame.new(0, 0, -3)
 		for _, m in ipairs(enemiesInBox(cf, Vector3.new(6, 6, 7))) do
 			local n = hitCount[m] or 0
 			if n < 3 then
 				hitCount[m] = n + 1
-				damageEnemy(p, m, 5 * mult, root.CFrame.LookVector * 40, false)
+				damageEnemy(p, m, 5 * mult, dir * 40, false)
 			end
 		end
 		task.wait(0.05)
@@ -442,7 +517,7 @@ local function drillDash(p, mult, color)
 	root = getCharacterRoot(p)
 	if root then
 		for m in pairs(hitCount) do
-			damageEnemy(p, m, 12 * mult, root.CFrame.LookVector * 80 + Vector3.new(0, 45, 0), true)
+			damageEnemy(p, m, 12 * mult, dir * 80 + Vector3.new(0, 45, 0), true)
 		end
 	end
 	Debris:AddItem(drill, 0.1)
@@ -463,7 +538,7 @@ end
 ---------------------------------------------------------------------------
 -- Client requests
 ---------------------------------------------------------------------------
-remote.OnServerEvent:Connect(function(p, action)
+remote.OnServerEvent:Connect(function(p, action, aimDir)
 	local s = getState(p)
 	local now = os.clock()
 
@@ -487,6 +562,11 @@ remote.OnServerEvent:Connect(function(p, action)
 		print(("[Proto] %s rolou %s (%s)"):format(p.Name, s.power, s.rarity.name))
 		remote:FireClient(p, "Rolled", { power = s.power, rarity = s.rarity.name, color = s.rarity.color })
 		applyAura(p)
+		if s.power == "Espírito Guardião" then
+			ensureSpirit(p, s.rarity.color)
+		else
+			removeSpirit(p)
+		end
 		sendState(p)
 		return
 	end
@@ -508,13 +588,26 @@ remote.OnServerEvent:Connect(function(p, action)
 		local finisher = s.combo == 4
 		local mult = s.rarity and s.rarity.mult or 1
 		local dmg = (finisher and T.m1FinisherDamage or T.m1Damage) * mult
-		local cf = root.CFrame * CFrame.new(0, 0, -T.m1Range)
-		for _, m in ipairs(enemiesInBox(cf, T.m1Size)) do
-			local knock = finisher and (root.CFrame.LookVector * 70 + Vector3.new(0, 35, 0))
-				or (root.CFrame.LookVector * 12)
+		local dir = flatDir(root, aimDir)
+		local sp = s.power == "Espírito Guardião" and spirits[p] or nil
+		local cf, size
+		if sp then
+			-- The spirit throws the combo: longer reach, toward the mouse.
+			sp.attackDir = dir
+			sp.attackUntil = now + 0.35
+			spiritFist(p, dir, finisher)
+			cf, size = spiritHitbox(root, dir), SPIRIT_HIT_SIZE
+		else
+			cf = CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0, -T.m1Range)
+			size = T.m1Size
+		end
+		for _, m in ipairs(enemiesInBox(cf, size)) do
+			local knock = finisher and (dir * 70 + Vector3.new(0, 35, 0)) or (dir * 12)
 			damageEnemy(p, m, dmg, knock, finisher)
 		end
-		remote:FireAllClients("Swing", p.UserId, s.combo)
+		if not sp then
+			remote:FireAllClients("Swing", p.UserId, s.combo)
+		end
 	elseif action == "Ability" then
 		if not s.power then
 			remote:FireClient(p, "Toast", "Aperte R pra rolar um poder primeiro!")
@@ -525,9 +618,10 @@ remote.OnServerEvent:Connect(function(p, action)
 		end
 		s.lastAbility = now
 		if s.power == "Espírito Guardião" then
-			task.spawn(spiritBarrage, p, s.rarity.mult, s.rarity.color)
+			ensureSpirit(p, s.rarity.color)
+			task.spawn(spiritBarrage, p, s.rarity.mult, flatDir(root, aimDir))
 		else
-			task.spawn(drillDash, p, s.rarity.mult, s.rarity.color)
+			task.spawn(drillDash, p, s.rarity.mult, s.rarity.color, flatDir(root, aimDir))
 		end
 	elseif action == "Dodge" then
 		if now - s.lastDodge < T.dodgeCooldown then
