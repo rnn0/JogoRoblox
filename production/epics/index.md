@@ -11,8 +11,8 @@ Engine: Roblox (live)
 | Personagem e controles | Foundation | char | personagem-e-controles.md | 6 stories | Ready |
 | Área 1 e mundo | Foundation | world | area-1-e-mundo.md | 6 stories | Ready |
 | Combate | Core | combat | combate.md | 10 stories | Ready |
-| Habilidades Q/E/R | Core | abil | habilidades-qer.md | Not yet created | Ready |
-| Inimigos e IA | Core | enemy | inimigos-e-ia.md | Not yet created | Ready |
+| Habilidades Q/E/R | Core | abil | habilidades-qer.md | 8 stories | Ready |
+| Inimigos e IA | Core | enemy | inimigos-e-ia.md | 8 stories | Ready |
 | Roleta de Fragmentos | Core | roll | roleta-de-fragmentos.md | Not yet created | Ready |
 | Nível do personagem e espaços de poder | Core | level | nivel-e-espacos.md | Not yet created | Ready |
 | Chefes | Feature | boss | chefes.md | Not yet created | Ready |

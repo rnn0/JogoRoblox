@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/inimigos-e-ia.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Inimigos e IA)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories inimigos-e-ia`
+> **Stories**: 8 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -28,6 +28,19 @@ Inimigos vivem em **acampamentos** espalhados pelo mundo. Ficam parados ou andan
 | TR-enemy-003 | Busca de caminho limitada | ADR-0005 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Os 3 tipos de inimigo e a escala por área](story-001-tipos-e-escala.md) | Logic | Ready | ADR-0006 |
+| 002 | [Agendador da IA, dormir e limite de 60 acordados](story-002-agendador-e-dormir.md) | Logic | Ready | ADR-0005 |
+| 003 | [Fila de busca de caminho](story-003-fila-de-caminho.md) | Logic | Ready | ADR-0005 |
+| 004 | [Máquina de estados, ameaça e volta ao acampamento](story-004-cerebro-e-ameaca.md) | Logic | Ready | ADR-0007 |
+| 005 | [Fichas de ataque](story-005-fichas-de-ataque.md) | Logic | Ready | N/A |
+| 006 | [Acampamentos, renascer e escala por jogadores](story-006-acampamentos-e-renascer.md) | Logic | Ready | ADR-0005 |
+| 007 | [Inimigo de verdade no mundo](story-007-inimigo-no-mundo.md) | Integration | Ready | ADR-0001 |
+| 008 | [Teste dos inimigos com jogadores](story-008-teste-dos-inimigos.md) | Visual/Feel | Ready | ADR-0005 |
 
 ## Definition of Done
 

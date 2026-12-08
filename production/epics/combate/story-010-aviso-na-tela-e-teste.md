@@ -76,5 +76,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`; `production/epics/personagem-e-controles/story-005-esquiva.md`; épico Inimigos e IA, história do primeiro inimigo (ainda não escrita)
+- Depends on: `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`; `production/epics/personagem-e-controles/story-005-esquiva.md`; `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
 - Unlocks: nenhuma
