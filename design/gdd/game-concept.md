@@ -61,8 +61,8 @@
 - Jogadores com poder comum treinam para provar que dá pra vencer sem sorte.
 
 ### Core Mechanics (Systems we build)
-1. Luta em tempo real: M1 em combo, 3 habilidades (Q/E/R) por poder, esquiva com janela de tempo.
-2. Roleta de Fragmentos de Flecha: sorteia um poder com raridade (Comum, Raro, Épico, Lendário, Insano), com a % de cada resultado visível.
+1. Luta em tempo real, mirando no mouse: clique = combo de M1 (4 golpes), Q/E/R = 3 habilidades por poder, Shift = esquiva com invencibilidade curta. Toda habilidade mostra claramente a área que acerta.
+2. Roleta de Fragmentos de Flecha, aberta por um botão na tela com animação de revelação: sorteia um poder com raridade (Comum, Raro, Épico, Lendário, Insano), com a % de cada resultado visível.
 3. Setup de poderes: 1 espaço no início; 2º e 3º espaços liberados por nível do personagem; sinergias entre estilos.
 4. Treino e despertar: cada poder ganha XP lutando e desperta em formas mais fortes.
 5. Missões e chefes PvE, com arena PvP opcional.
@@ -98,7 +98,7 @@
 ## Core Loop
 
 ### Moment-to-Moment (30 seconds)
-Lutar: M1 em sequência, uma habilidade no Q/E/R, esquiva no momento certo. Tem que ser gostoso sozinho: impacto, números de dano, inimigo arremessado, som forte.
+Lutar: M1 em sequência, habilidades no Q/E/R, esquiva no Shift no momento certo. Tem que ser gostoso sozinho: impacto, números de dano, inimigo arremessado, som forte.
 
 ### Short-Term (5-15 minutes)
 Pegar missão com um NPC, limpar um grupo de inimigos ou um mini-chefe, ganhar XP, dinheiro e chance de Fragmento de Flecha. O "só mais uma" vem da chance de Fragmento.
@@ -241,7 +241,7 @@ Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Rob
 **Core hypothesis**: Jogadores acham o ciclo "lutar → ganhar Fragmento → rolar poder → treinar e despertar" divertido por sessões de 30+ minutos.
 
 **Required for MVP**:
-1. Luta: M1 em combo, 3 habilidades (Q/E/R), esquiva.
+1. Luta: M1 em combo, 3 habilidades (Q/E/R), esquiva (Shift), mira no mouse, área de acerto visível.
 2. 2 estilos (Espírito Guardião, Broca Espiral), ~4 poderes cada, de Comum a Insano.
 3. Roleta de Fragmentos com % visível.
 4. 1 área com 1 NPC de missões, 3 tipos de inimigo e 1 chefe.
@@ -265,9 +265,19 @@ Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Rob
 
 ---
 
+## Prototype Learnings (2026-12-08)
+
+Do protótipo de luta + roleta ([relatório](../../prototypes/luta-roleta-concept/REPORT.md)), veredito PROCEED:
+- **Controles definidos pelo Renan:** clique = combo, Q/E/R = 3 habilidades por poder, Shift = esquiva, roleta em botão na tela.
+- **Espírito Guardião é o estilo de alcance:** o espírito flutua atrás do jogador, mira no mouse e dá o combo no lugar do corpo, com mais alcance. **Broca Espiral é o estilo corpo a corpo e de movimento.** Habilidades testadas: Espírito (Rajada, Soco Distante, Contra-ataque), Broca (Investida, Broca Ascendente, Broca Gigante). Nomes provisórios.
+- **Regra nova:** toda habilidade mostra a área que acerta. A Broca Ascendente ficou ilegível sem isso.
+- **Mais divertidas:** Rajada do Espírito e Broca Ascendente.
+- **Faltou:** efeitos e modelos de verdade; som da roleta agradável (o provisório incomodou).
+- **Não validado ainda:** sensação com lag real, testadores de fora, impacto visual.
+
 ## Next Steps
 
-- [ ] `/prototype luta + roleta` em Roblox: a luta é divertida? (o motor já está configurado)
+- [x] `/prototype luta + roleta` em Roblox: PROCEED em 2026-12-08 ([relatório](../../prototypes/luta-roleta-concept/REPORT.md))
 - [ ] Se o protótipo PROSSEGUIR: `/art-bible`
 - [ ] `/map-systems` e `/design-system` por sistema
 - [ ] `/create-architecture` e `/architecture-decision`
