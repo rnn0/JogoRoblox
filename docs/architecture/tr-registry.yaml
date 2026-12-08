@@ -37,33 +37,438 @@
 #   its fields sit two columns past the dash. Quote a value that holds ": ". A
 #   line in any other shape is reported as unsupported layout, with its number.
 
-version: 1
-last_updated: ""
+version: 2
+last_updated: "2026-12-08"
 
-requirements: []
+requirements:
+- id: TR-catalog-001
+  system: catalog
+  gdd: design/gdd/catalogo-de-poderes.md
+  requirement: "Catálogo em dados, carregado pelo servidor; cliente recebe cópia só para exibir"
+  created: 2026-12-08
+  revised: ""
+  status: active
 
-# --- EXAMPLE ENTRIES (remove when first real entries are added) ---
-#
-# - id: TR-combat-001
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Player takes damage from enemies based on attack power minus defence"
-#   created: 2026-03-10
-#   revised: ""
-#   status: active
-#
-# - id: TR-combat-002
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Combo window timing is 0.4 seconds between hits"
-#   created: 2026-03-10
-#   revised: "2026-04-01"
-#   status: active
-#
-# - id: TR-combat-003
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Old damage formula using raw stats"
-#   created: 2026-03-10
-#   revised: ""
-#   status: "superseded-by: TR-combat-001"
+- id: TR-catalog-002
+  system: catalog
+  gdd: design/gdd/catalogo-de-poderes.md
+  requirement: "Ids nunca mudam nem são apagados; save guarda só ids"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-data-001
+  system: data
+  gdd: design/gdd/dados-do-jogador.md
+  requirement: "Trava de sessão, nada se perde nem duplica"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-data-002
+  system: data
+  gdd: design/gdd/dados-do-jogador.md
+  requirement: "Gasto e prêmio na mesma gravação"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-data-003
+  system: data
+  gdd: design/gdd/dados-do-jogador.md
+  requirement: "Versão do formato, migrações, somente leitura"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-data-004
+  system: data
+  gdd: design/gdd/dados-do-jogador.md
+  requirement: "Só o servidor muda dados; cliente recebe cópia"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-data-005
+  system: data
+  gdd: design/gdd/dados-do-jogador.md
+  requirement: "Testes com armazenamento falso"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-data-006
+  system: data
+  gdd: design/gdd/dados-do-jogador.md
+  requirement: "Compras com Robux idempotentes (VS)"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-net-001
+  system: net
+  gdd: design/gdd/rede-e-validacao.md
+  requirement: "Frequência → formato → estado → regra"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-net-002
+  system: net
+  gdd: design/gdd/rede-e-validacao.md
+  requirement: "Sem RemoteFunction; State/Result/Fx"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-net-003
+  system: net
+  gdd: design/gdd/rede-e-validacao.md
+  requirement: "Suspeita e kick; erro honesto não pune"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-net-004
+  system: net
+  gdd: design/gdd/rede-e-validacao.md
+  requirement: "Recargas no relógio do servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-net-005
+  system: net
+  gdd: design/gdd/rede-e-validacao.md
+  requirement: "Checagem de movimento horizontal e vertical"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-net-006
+  system: net
+  gdd: design/gdd/rede-e-validacao.md
+  requirement: "Compensação de atraso"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-char-001
+  system: char
+  gdd: design/gdd/personagem-e-controles.md
+  requirement: "Esquiva justa com ping"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-char-002
+  system: char
+  gdd: design/gdd/personagem-e-controles.md
+  requirement: "Esquiva/avanço no cliente com folga do servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-char-003
+  system: char
+  gdd: design/gdd/personagem-e-controles.md
+  requirement: "Estados do jogador (Atordoado 30%, Morto, Menu, Preparando) valem no servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-world-001
+  system: world
+  gdd: design/gdd/area-1-e-mundo.md
+  requirement: "16 jogadores, inimigos ativos limitados"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-world-002
+  system: world
+  gdd: design/gdd/area-1-e-mundo.md
+  requirement: "Mapa no Studio, separado do código"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-world-003
+  system: world
+  gdd: design/gdd/area-1-e-mundo.md
+  requirement: "Quem cai no mar volta à orla em 2 s"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-world-004
+  system: world
+  gdd: design/gdd/area-1-e-mundo.md
+  requirement: "Streaming desligado no MVP, ligado no VS"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-combat-001
+  system: combat
+  gdd: design/gdd/combate.md
+  requirement: "Acerto no servidor a partir da origem aceita"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-combat-002
+  system: combat
+  gdd: design/gdd/combate.md
+  requirement: "Aviso inimigo e decisão no fim do aviso"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-combat-003
+  system: combat
+  gdd: design/gdd/combate.md
+  requirement: "Linha de visão"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-combat-004
+  system: combat
+  gdd: design/gdd/combate.md
+  requirement: "Vida, regeneração e morte de jogadores e inimigos no servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-combat-005
+  system: combat
+  gdd: design/gdd/combate.md
+  requirement: "Crédito do abate (10%) e evento de abate para Economia/Missões/Treino"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-combat-006
+  system: combat
+  gdd: design/gdd/combate.md
+  requirement: "Crítico sorteado no servidor por acerto"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-abil-001
+  system: abil
+  gdd: design/gdd/habilidades-qer.md
+  requirement: "Projéteis simulados no servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-abil-002
+  system: abil
+  gdd: design/gdd/habilidades-qer.md
+  requirement: "Avanços acertam no caminho e dão folga"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-abil-003
+  system: abil
+  gdd: design/gdd/habilidades-qer.md
+  requirement: "Congelado/Lento pausam ou desaceleram o aviso do inimigo"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-abil-004
+  system: abil
+  gdd: design/gdd/habilidades-qer.md
+  requirement: "Escudo reduz dano; contra-ataque usa o tempo da esquiva"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-enemy-001
+  system: enemy
+  gdd: design/gdd/inimigos-e-ia.md
+  requirement: "Inimigos com física do servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-enemy-002
+  system: enemy
+  gdd: design/gdd/inimigos-e-ia.md
+  requirement: "Dormir, pensar a cada 0,2 s, máx. 60 acordados"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-enemy-003
+  system: enemy
+  gdd: design/gdd/inimigos-e-ia.md
+  requirement: "Busca de caminho limitada"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-roll-001
+  system: roll
+  gdd: design/gdd/roleta-de-fragmentos.md
+  requirement: "Sorteio, garantia e poção só no servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-roll-002
+  system: roll
+  gdd: design/gdd/roleta-de-fragmentos.md
+  requirement: "Chances mostradas = dado do servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-roll-003
+  system: roll
+  gdd: design/gdd/roleta-de-fragmentos.md
+  requirement: "Fragmento gasto + poder novo na mesma gravação"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-roll-004
+  system: roll
+  gdd: design/gdd/roleta-de-fragmentos.md
+  requirement: "Avisos no chat para o servidor inteiro / quem está perto"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-roll-005
+  system: roll
+  gdd: design/gdd/roleta-de-fragmentos.md
+  requirement: "Itens aleatórios pagos conforme a política do jogador (VS)"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-boss-001
+  system: boss
+  gdd: design/gdd/chefes.md
+  requirement: "Chefe do servidor, vida escala com jogadores"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-boss-002
+  system: boss
+  gdd: design/gdd/chefes.md
+  requirement: "Rugido empurra jogadores 6 studs"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-level-001
+  system: level
+  gdd: design/gdd/nivel-e-espacos.md
+  requirement: "Nível, XP e espaços mudados só pelo servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-train-001
+  system: train
+  gdd: design/gdd/treino-e-despertar.md
+  requirement: "Maestria por powerId; Despertar no servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-quest-001
+  system: quest
+  gdd: design/gdd/missoes-e-npc.md
+  requirement: "Progresso contado no servidor; distância conferida"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-quest-002
+  system: quest
+  gdd: design/gdd/missoes-e-npc.md
+  requirement: "Itens de Coletar só para um jogador"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-econ-001
+  system: econ
+  gdd: design/gdd/economia.md
+  requirement: "Limites diários à meia-noite de Brasília; poções de 15 min"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-econ-002
+  system: econ
+  gdd: design/gdd/economia.md
+  requirement: "Fragmento no mapa: primeiro a completar leva"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-econ-003
+  system: econ
+  gdd: design/gdd/economia.md
+  requirement: "Tabelas em dados lidos pelo servidor"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-fx-001
+  system: fx
+  gdd: design/gdd/efeitos-e-sons.md
+  requirement: "Fx não confiável, compacto, por distância"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-fx-002
+  system: fx
+  gdd: design/gdd/efeitos-e-sons.md
+  requirement: "Pool de efeitos e corte por prioridade no cliente"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-fx-003
+  system: fx
+  gdd: design/gdd/efeitos-e-sons.md
+  requirement: "Som de impacto só com confirmação"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-hud-001
+  system: hud
+  gdd: design/gdd/hud-e-interface.md
+  requirement: "UI só no cliente; ações são pedidos"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-hud-002
+  system: hud
+  gdd: design/gdd/hud-e-interface.md
+  requirement: "Organização do cliente (State, desfazer previsão, fila de avisos)"
+  created: 2026-12-08
+  revised: ""
+  status: active
+
+- id: TR-hud-003
+  system: hud
+  gdd: design/gdd/hud-e-interface.md
+  requirement: "Opções de acessibilidade salvas"
+  created: 2026-12-08
+  revised: ""
+  status: active
