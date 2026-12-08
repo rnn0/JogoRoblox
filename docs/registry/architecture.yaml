@@ -40,7 +40,7 @@
 #   unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-12-08"
 
 # ─── STATE OWNERSHIP ─────────────────────────────────────────────────────────
 # Who is the authoritative owner of each piece of shared game state.
@@ -53,7 +53,27 @@ last_updated: ""
 # interface: how other systems access this state (read-only property, method call,
 #   signal, shared resource, etc.) — this is the contract other ADRs depend on.
 
-state_ownership: []
+state_ownership:
+  - state: combat_hit_resolution
+    status: active
+    owner_system: combate
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    interface: "Server only; clients send intents (aimDir, origin, pressTime) and receive Result/Fx"
+    write_access: server-only
+    referenced_by:
+      - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+    revised: ""
+  - state: enemy_network_ownership
+    status: active
+    owner_system: inimigos-e-ia
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    interface: "Enemies and bosses always server-owned (SetNetworkOwner(nil) or anchored)"
+    write_access: server-only
+    referenced_by:
+      - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -81,7 +101,32 @@ state_ownership: []
 #
 # pattern options: signal | direct_call | event_bus | shared_resource | rpc | none
 
-interfaces: []
+interfaces:
+  - contract: combat_intents
+    status: active
+    pattern: rpc
+    producer: personagem-e-controles
+    consumers:
+      - combate
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    signal_signature: "Combat.M1(aimDir, origin, pressTime); Combat.Ability(slot, aimDir, origin, pressTime); Combat.Dodge(moveDir, pressTime)"
+    referenced_by:
+      - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+    revised: ""
+  - contract: enemy_telegraph
+    status: active
+    pattern: shared_resource
+    producer: inimigos-e-ia
+    consumers:
+      - efeitos-e-sons
+      - hud-e-interface
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    signal_signature: "Enemy attributes TelegraphShape, TelegraphCFrame, TelegraphSize, then TelegraphEndsAt (server time) last"
+    referenced_by:
+      - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -141,7 +186,27 @@ performance_budgets: []
 # Register an API decision when the choice is non-obvious and other ADRs might
 # make a different choice for the same purpose without knowing this was decided.
 
-api_decisions: []
+api_decisions:
+  - purpose: combat_clock
+    status: active
+    api: workspace:GetServerTimeNow()
+    not: "os.clock / tick for client-server timing"
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    reason: "Same clock on client and server; lets press times and telegraph ends be compared"
+    referenced_by:
+      - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+    revised: ""
+  - purpose: rewound_hit_test
+    status: active
+    api: "HitShapes (pure Luau oriented-box math on recorded CFrame/size)"
+    not: "GetPartBoundsInBox for rewound targets"
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    reason: "Spatial queries only see parts where they are now, and test axis-aligned bounds"
+    referenced_by:
+      - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -167,7 +232,25 @@ api_decisions: []
 # Register a pattern when an ADR explicitly bans it AND other ADRs might
 # unknowingly use it (i.e., it's a tempting but wrong approach for this project).
 
-forbidden_patterns: []
+forbidden_patterns:
+  - pattern: client_reported_hits
+    status: active
+    description: "The client never says who it hit or how much damage it did."
+    why: "An exploiter can fire hits on every enemy in range."
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+  - pattern: unbounded_rewind
+    status: active
+    description: "No code rewinds time beyond playerRewind (rtt/2 + margin, max 0.25 s)."
+    why: "Lag or faked lag would let players hit what already left and dodge what already landed."
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+  - pattern: unreliable_enemy_telegraph
+    status: active
+    description: "Enemy telegraphs never go through UnreliableRemoteEvent (Fx)."
+    why: "A lost packet would let an enemy hit a player who never saw the warning."
+    adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
 
 # Example:
 #

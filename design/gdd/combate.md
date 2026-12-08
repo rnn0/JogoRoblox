@@ -25,7 +25,7 @@ Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com form
 
 **Golpes do jogador**
 
-1. **Criação da área:** ao aceitar um golpe (Rede e validação), o servidor espera o `windup` do Catálogo (0 para M1) e então consulta a área (caixa, esfera ou linha) a partir da posição **atual** do personagem no servidor, na direção de mira recebida.
+1. **Criação da área:** ao aceitar um golpe (Rede e validação), o servidor espera o `windup` do Catálogo (0 para M1) e então consulta a área (caixa, esfera ou linha) a partir da origem aceita do golpe (Rede, regra 10), na direção de mira recebida, contra os inimigos na posição em que o jogador os via (com limite) ou na atual ([ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md)).
 2. **Um acerto por alvo por golpe:** um mesmo golpe só acerta cada alvo uma vez, exceto habilidades com `hits > 1`, que acertam a cada `hitInterval` (do Catálogo) enquanto durarem.
 3. **Dano:** `ability_damage` do Catálogo (base × raridade × despertar), e então o **crítico** (fórmula 5): cada acerto tem `critChance` de multiplicar o dano por `critMult`. O sorteio é feito no servidor, por acerto. Raridade e Despertar **não** mudam a chance nem o multiplicador no MVP (um futuro bônus de crítico precisa passar pela checagem do Pilar 2). Resultado inteiro, arredondado no final.
 4. **Alvos válidos no MVP:** só inimigos (NPC hostis e chefes). Jogadores e NPCs amigáveis nunca são atingidos.
@@ -38,7 +38,7 @@ Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com form
 **Ataques dos inimigos**
 
 7. **Aviso obrigatório:** todo ataque inimigo que causa dano mostra uma área de aviso (art bible: vermelho #FF2A2A, hachura diagonal, enche de fora para dentro) por `enemyWindup` (0,6 s no protótipo; cada inimigo define o seu, mínimo 0,4 s) e toca um som de aviso. Não existe ataque inimigo sem aviso.
-8. **O golpe inimigo** acerta quem está dentro da área quando o aviso termina de encher, e não estava invencível.
+8. **O golpe inimigo** acerta quem está dentro da área quando o aviso termina de encher, e não estava invencível. Para ser justo com o ping, o servidor decide cada jogador um pouco depois (até 0,25 s), aceitando a hora em que a esquiva foi apertada ([ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md)). O aviso vai para os clientes por atributos do inimigo (confiável), nunca pelo `Fx`.
 9. **Dano no jogador:** `enemy_damage_to_player` (fórmula 2). O jogador fica atordoado 0,3 s em golpes `pesado` de inimigo; golpes leves não o atordoam.
 
 **Defesa**
@@ -178,7 +178,7 @@ The crit_damage formula is defined as:
 - **If o jogador sai do jogo no meio de uma luta de chefe**: o dano que causou continua valendo para a postura, mas ele não recebe crédito (precisa estar no servidor no abate).
 - **If o chefe tem a postura quebrada durante um aviso**: o ataque é cancelado (diferente da regra dos 50% dos comuns).
 - **If o jogador fica parado sendo atingido por inimigos fracos para treinar (AFK)**: inimigos comuns não dão XP de poder se o jogador não causou dano nos últimos 10 s (anti-pilar: sem AFK farm).
-- **If um golpe acerta um inimigo atrás de uma parede**: no MVP a área ignora paredes finas; se virar problema, o ADR-0001 adiciona checagem de linha de visão.
+- **If um golpe acerta um inimigo atrás de uma parede**: não acerta: um raio da origem do golpe até o alvo precisa passar livre pela geometria do mapa ([ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md)).
 
 ## Dependencies
 
@@ -281,7 +281,7 @@ Barra de vida do jogador; barras de vida dos inimigos (só depois de levarem dan
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Compensação de atraso no acerto e linha de visão | ADR-0001 | Technical Setup |
+| ~~Compensação de atraso no acerto e linha de visão~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Proposed) | — |
 | Defesa/armadura do jogador em áreas avançadas | Alpha (Área 2) | Ao desenhar a Área 2 |
 | PvP: dano entre jogadores, postura de jogador | Arena PvP | Vertical Slice |
 | ~~`maxLevel` e `hpPerLevel` finais~~ | Resolvido: `levelCap` 20 no MVP, `hpPerLevel` 8 ([nivel-e-espacos.md](nivel-e-espacos.md)) | — |
