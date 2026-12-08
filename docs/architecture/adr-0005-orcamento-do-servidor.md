@@ -1,7 +1,9 @@
 # ADR-0005: Orçamento de desempenho do servidor
 
 ## Status
-Proposed
+Accepted
+
+> Aceito por Renan em 2026-12-08. Os números são metas até o primeiro teste de carga no Studio (ver Validation Criteria); ajustar valores em dados não exige novo ADR.
 
 ## Date
 2026-12-08
