@@ -1,0 +1,11 @@
+newmtl Corpo
+Kd 0.05 0.055 0.065
+Ks 0.5 0.5 0.5
+Ns 60
+
+newmtl Anel
+Kd 0.133 0.89 0.816
+
+newmtl Estrela
+Kd 0.55 1.0 0.95
+Ke 0.13 0.89 0.82
