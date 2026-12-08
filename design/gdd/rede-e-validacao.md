@@ -136,9 +136,9 @@ The max_move formula is defined as:
 | walkSpeed | float | 16 studs/s | data file (Personagem) | Velocidade normal |
 | Δt | float | 0,5 s | data file | Intervalo da checagem |
 | speedTolerance | float | 1,5 | data file | Folga para quedas, empurrões, atraso |
-| dodgeAllowance | float | 0 ou 20 studs | calculated | 20 se o servidor aceitou uma esquiva ou habilidade de movimento nesse intervalo; senão 0 |
+| dodgeAllowance | float | 0–32 studs | calculated | Se o servidor aceitou uma esquiva ou habilidade de movimento nesse intervalo: a distância dessa ação (Personagem e controles / Catálogo) + 4 studs; senão 0. Esquiva = 13,2 + 4 ≈ 17; Investida da Broca = 28 + 4 = 32 |
 
-**Output Range:** 12 studs por checagem sem esquiva, 32 com esquiva. Queda livre é descontada (só a distância horizontal conta).
+**Output Range:** 12 studs por checagem sem esquiva; ~29 com esquiva; 44 com a Investida da Broca. Queda livre é descontada (só a distância horizontal conta).
 **Example:** personagem andou 30 studs em 0,5 s sem esquiva aceita: 30 > 12 → volta para a última posição válida e +3 de suspeita.
 
 **4. Suspeita**
@@ -227,7 +227,7 @@ Só as mensagens "Alguém pegou primeiro!", "Você tirou X enquanto estava fora"
 - **GIVEN** um `aimDir` de tamanho 50, **WHEN** chega, **THEN** é descartado (fora de 0,9–1,1).
 - **GIVEN** Soco Distante usado em 10,00 s com recarga 4 s, **WHEN** um pedido chega em 13,95 s, **THEN** é aceito; **WHEN** chega em 13,90 s, **THEN** é negado sem suspeita.
 - **GIVEN** um personagem que andou 30 studs em 0,5 s sem esquiva aceita, **WHEN** roda a checagem, **THEN** ele volta para a última posição válida e a suspeita sobe 3.
-- **GIVEN** o mesmo deslocamento com esquiva aceita no intervalo, **WHEN** roda a checagem, **THEN** nada acontece (30 ≤ 32).
+- **GIVEN** o mesmo deslocamento com a Investida da Broca aceita no intervalo, **WHEN** roda a checagem, **THEN** nada acontece (30 ≤ 44).
 - **GIVEN** suspeita 19, **WHEN** um evento de +3 acontece, **THEN** o jogador é desconectado com "Conexão instável detectada" e o log registra o motivo.
 - **GIVEN** suspeita 12, **WHEN** passam 120 s sem eventos, **THEN** a suspeita é 0.
 - **GIVEN** um pedido de qualquer ação antes do estado "Carregado", **WHEN** chega, **THEN** é descartado sem suspeita.
