@@ -49,6 +49,7 @@ Respostas do debrief (palavras do Renan):
 - **Hipótese:** "é difícil de responder sem os efeitos e os visuais, mas eu diria que sim."
 - **Melhor momento:** "quando testei os comandos e as habilidades e tudo está respondendo corretamente como deve." Mais divertidas: "a rajada de socos do espírito e a broca ascendente".
 - **Pior momento:** a Broca Ascendente "me parece meio estranha porque não consigo ver como ela funciona e nem hitbox".
+- **Som da roleta:** "está muito alto e é um som meio desagradável" (trocado por um clique baixo; o jogo final precisa de som de roleta próprio e agradável).
 - **Surpresa:** "não aconteceu nada inesperado".
 - **Veredito:** "Seguir em frente, está tudo muito bom e funcionando, acho que só falta termos um pouquinho dos efeitos e modelos."
 
