@@ -154,6 +154,31 @@ interfaces:
       - docs/architecture/adr-0002-salvamento-do-jogador.md
     added: 2026-12-08
     revised: ""
+  - contract: client_requests
+    status: active
+    pattern: rpc
+    producer: personagem-e-controles
+    consumers:
+      - rede-e-validacao
+    adr: docs/architecture/adr-0003-remotes-e-validacao.md
+    signal_signature: "One RemoteEvent per action under ReplicatedStorage/Remotes/<Area>/<Action>, created by RemoteGate from NetSchema; handlers get (player, ...validated args) via RemoteGate:handle"
+    referenced_by:
+      - docs/architecture/adr-0003-remotes-e-validacao.md
+    added: 2026-12-08
+    revised: ""
+  - contract: server_to_client_channels
+    status: active
+    pattern: rpc
+    producer: rede-e-validacao
+    consumers:
+      - hud-e-interface
+      - efeitos-e-sons
+    adr: docs/architecture/adr-0003-remotes-e-validacao.md
+    signal_signature: "State(sections) reliable, coalesced <=10/s; Result(kind, payload) reliable incl. Denied; Fx(packet) UnreliableRemoteEvent <1000 bytes within fxRadius"
+    referenced_by:
+      - docs/architecture/adr-0003-remotes-e-validacao.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -244,6 +269,16 @@ api_decisions:
       - docs/architecture/adr-0002-salvamento-do-jogador.md
     added: 2026-12-08
     revised: ""
+  - purpose: remote_transport
+    status: active
+    api: "Plain RemoteEvent / UnreliableRemoteEvent, one per action, RemoteGate pipeline rate -> format -> state -> handler"
+    not: "Blink/Zap IDL codegen; ByteNet/Packet/Warp runtime libraries; RemoteFunction"
+    adr: docs/architecture/adr-0003-remotes-e-validacao.md
+    reason: "Tiny intent traffic; no extra build tool; the missing parts (state gate, suspicion) are ours either way"
+    referenced_by:
+      - docs/architecture/adr-0003-remotes-e-validacao.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -299,6 +334,18 @@ forbidden_patterns:
     description: "PlayerData mutation functions never yield between reading and writing profile.Data."
     why: "A save in the gap could store the spent Fragment without the new power, or the reverse."
     adr: docs/architecture/adr-0002-salvamento-do-jogador.md
+    added: 2026-12-08
+  - pattern: direct_onserverevent
+    status: active
+    description: "No system connects OnServerEvent or creates remotes outside RemoteGate/NetSchema."
+    why: "A handler outside the gate skips rate, format and state checks."
+    adr: docs/architecture/adr-0003-remotes-e-validacao.md
+    added: 2026-12-08
+  - pattern: remote_function
+    status: active
+    description: "No RemoteFunction in either direction."
+    why: "A client that never answers can hang the server; results go through Result instead."
+    adr: docs/architecture/adr-0003-remotes-e-validacao.md
     added: 2026-12-08
 
 # Example:

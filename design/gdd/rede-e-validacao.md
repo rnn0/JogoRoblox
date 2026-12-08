@@ -2,7 +2,7 @@
 
 > **Status**: Designed (pending review)
 > **Author**: Renan + Claude
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-08 (ADR-0003)
 > **Last Verified**: 2026-12-08
 > **Implements Pillar**: Pilar 3 (Luta que exige mão): ganha quem joga melhor, não quem trapaceia; Pilar 2: sorte e progresso não podem ser forjados
 > **Creative Director Review (CD-GDD-ALIGN)**: SKIPPED 2026-12-08 — lean mode
@@ -25,9 +25,9 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 
 **Canais**
 
-1. **Do cliente para o servidor**, um `RemoteEvent` por área, em `ReplicatedStorage/Remotes`:
+1. **Do cliente para o servidor**, um `RemoteEvent` **por ação**, em pastas por área em `ReplicatedStorage/Remotes` (ex.: `Remotes/Combat/M1`), criados pelo servidor a partir do esquema `NetSchema` ([ADR-0003](../../docs/architecture/adr-0003-remotes-e-validacao.md)):
    - `Combat`: `M1(aimDir, origin, pressTime)`, `Ability(slot, aimDir, origin, pressTime)`, `Dodge(moveDir, pressTime)` (`pressTime` = `GetServerTimeNow()` do botão; [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md))
-   - `Net`: `Ping(serverTime)` do servidor a cada 2 s; o cliente devolve na hora (mede o atraso de cada jogador)
+   - `Net`: `Ping(serverTime)` do servidor a cada 2 s; o cliente devolve na hora (mede o atraso de cada jogador). O eco passa pela fila como qualquer pedido, é aceito até durante o carregamento, e só vale se for o último `serverTime` mandado
    - `Roll`: `Roll(fragmentType)`
    - `Quest`: `Accept(questId)`, `TurnIn(questId)`, `Abandon(questId)`, `PickUpFragment(spawnId)`
    - `Loadout`: `Equip(slotIndex, powerUid)`, `Unequip(slotIndex)`, `SetActive(slotIndex)` (teclas 1/2/3), `Release(powerUid)` (Liberar)
@@ -118,7 +118,7 @@ The cooldown_ready formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| serverNow | float | — | calculated | Relógio do servidor (`os.clock`) |
+| serverNow | float | — | calculated | Relógio do servidor (`workspace:GetServerTimeNow()`, ADR-0003; permite mandar `cooldownEndsAt` ao cliente) |
 | lastUseServer | float | — | calculated | Quando o servidor aceitou o último uso |
 | cooldown | float | 0,3–20 s | data file (Catálogo) | Recarga da ação |
 | cooldownGrace | float | 0,08 s | data file | Folga para pacotes que chegam juntos por oscilação da rede |
@@ -216,7 +216,8 @@ Só as mensagens "Alguém pegou primeiro!", "Você tirou X enquanto estava fora"
 |---|---|---|
 | Valores de combate | [catalogo-de-poderes.md](catalogo-de-poderes.md) | baseDamage, cooldown, área, alcance |
 | Estado "Carregado", ProcessReceipt | [dados-do-jogador.md](dados-do-jogador.md) | Regras 8 e Edge Cases de compra |
-| Acerto sob latência | ADR-0001 (ainda não escrito) | Regra 13 |
+| Acerto sob latência | [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) | Regra 13 |
+| Remotes e fila de checagem | [ADR-0003](../../docs/architecture/adr-0003-remotes-e-validacao.md) | Regras 1–9, 15–16 |
 | Risco do gate | `production/gate-checks/2026-12-08-concept-to-systems-design.md` | Primeiro ADR = acerto sob latência |
 
 ## Acceptance Criteria
@@ -247,4 +248,4 @@ Só as mensagens "Alguém pegou primeiro!", "Você tirou X enquanto estava fora"
 | ~~Compensação de atraso no acerto (voltar posições no tempo ou não)~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Accepted) | — |
 | Usar o recurso "Server Authority" do Roblox para movimento | ADR (roblox-specialist), conferir estado atual do recurso | Fase Technical Setup |
 | Painel de logs de suspeita para revisão humana | Métricas e analytics | Alpha |
-| Biblioteca pronta de rede ou código próprio | ADR | Fase Technical Setup |
+| ~~Biblioteca pronta de rede ou código próprio~~ | Resolvido: remotes comuns + módulo `RemoteGate` ([ADR-0003](../../docs/architecture/adr-0003-remotes-e-validacao.md)) | — |
