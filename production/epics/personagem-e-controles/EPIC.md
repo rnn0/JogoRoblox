@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/personagem-e-controles.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Personagem e controles)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories personagem-e-controles`
+> **Stories**: 6 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -28,6 +28,17 @@ O jogador usa o **próprio avatar do Roblox** como lutador (o art bible pede um 
 | TR-char-003 | Estados do jogador (Atordoado 30%, Morto, Menu, Preparando) valem no servidor | ADR-0003 (`isAlive`), ADR-0004 (Knockback), ADR-0007 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Mira pelo mouse e valores dos controles](story-001-mira-e-valores.md) | Logic | Ready | ADR-0003 |
+| 002 | [Combo M1 e fila de entrada](story-002-combo-e-fila.md) | Logic | Ready | ADR-0001 |
+| 003 | [Personagem, câmera e renascer](story-003-personagem-camera-e-renascer.md) | Integration | Ready | ADR-0007 |
+| 004 | [Atordoado, menu e preparando no cliente](story-004-bloqueios-por-estado.md) | Logic | Ready | ADR-0007 |
+| 005 | [Esquiva com folga do servidor](story-005-esquiva.md) | Integration | Ready | ADR-0004 |
+| 006 | [Sentir os controles no Studio](story-006-sentir-os-controles.md) | Visual/Feel | Ready | ADR-0004 |
 
 ## Definition of Done
 

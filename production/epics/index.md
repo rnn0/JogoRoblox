@@ -8,8 +8,8 @@ Engine: Roblox (live)
 | Catálogo de poderes | Foundation | catalog | catalogo-de-poderes.md | 4 stories | Ready |
 | Dados do jogador e salvamento | Foundation | data | dados-do-jogador.md | 4 stories | Ready |
 | Rede e validação no servidor | Foundation | net | rede-e-validacao.md | 5 stories | Ready |
-| Personagem e controles | Foundation | char | personagem-e-controles.md | Not yet created | Ready |
-| Área 1 e mundo | Foundation | world | area-1-e-mundo.md | Not yet created | Ready |
+| Personagem e controles | Foundation | char | personagem-e-controles.md | 6 stories | Ready |
+| Área 1 e mundo | Foundation | world | area-1-e-mundo.md | 6 stories | Ready |
 | Combate | Core | combat | combate.md | Not yet created | Ready |
 | Habilidades Q/E/R | Core | abil | habilidades-qer.md | Not yet created | Ready |
 | Inimigos e IA | Core | enemy | inimigos-e-ia.md | Not yet created | Ready |
