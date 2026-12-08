@@ -1,0 +1,1355 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX1"><Properties><string name="Name">Workspace</string></Properties><Item class="Part" referent="RBX2"><Properties><string name="Name">Baseplate</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>-8</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>512</X><Y>16</Y><Z>512</Z></Vector3><Color3uint8 name="Color3uint8">4284702562</Color3uint8></Properties></Item><Item class="SpawnLocation" referent="RBX3"><Properties><string name="Name">SpawnLocation</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3><Color3uint8 name="Color3uint8">4288914085</Color3uint8></Properties></Item></Item><Item class="ServerScriptService" referent="RBX4"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX5"><Properties><string name="Name">CombatServer</string><ProtectedString name="Source"><![CDATA[-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does combo + ability + dodge combat with a freshly rolled power feel impactful, and make the player want to roll again?
+-- Date: 2026-12-08
+--
+-- Paste into a Script named "CombatServer" inside ServerScriptService (Baseplate template).
+-- Throwaway code: hardcoded values, no architecture. Never import from production.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Debris = game:GetService("Debris")
+
+local remote = Instance.new("RemoteEvent")
+remote.Name = "ProtoCombat"
+remote.Parent = ReplicatedStorage
+
+local enemiesFolder = Instance.new("Folder")
+enemiesFolder.Name = "ProtoEnemies"
+enemiesFolder.Parent = workspace
+
+-- Tuning (prototype: edit freely)
+local T = {
+	m1Cooldown = 0.3,
+	comboReset = 1.0,
+	m1Damage = 8,
+	m1FinisherDamage = 16,
+	m1Range = 4,
+	m1Size = Vector3.new(6, 6, 6),
+
+	abilityCooldown = 6,
+	dodgeCooldown = 1.2,
+	dodgeIFrames = 0.4,
+
+	enemyCount = 4,
+	enemyHealth = 120,
+	enemyDamage = 12,
+	enemyWindup = 0.6,
+	enemyAttackCooldown = 2.2,
+	enemyRange = 6,
+	enemyAggroRange = 60,
+	enemyRespawn = 4,
+	enemyWalkSpeed = 12,
+
+	startFragments = 3,
+	fragmentDropChance = 0.4,
+	rollCooldown = 1.5,
+}
+
+local RARITIES = {
+	{ name = "Comum", chance = 50, mult = 1.0, color = Color3.fromRGB(200, 200, 200) },
+	{ name = "Raro", chance = 28, mult = 1.15, color = Color3.fromRGB(80, 150, 255) },
+	{ name = "Épico", chance = 14, mult = 1.3, color = Color3.fromRGB(170, 80, 255) },
+	{ name = "Lendário", chance = 6, mult = 1.5, color = Color3.fromRGB(255, 200, 40) },
+	{ name = "Insano", chance = 2, mult = 1.8, color = Color3.fromRGB(255, 40, 60) },
+}
+local POWERS = { "Espírito Guardião", "Broca Espiral" }
+
+-- Three abilities per power, on Q / E / R. cd = cooldown in seconds.
+local ABILITIES = {
+	["Espírito Guardião"] = {
+		Q = { name = "Rajada", cd = 6 },
+		E = { name = "Soco Distante", cd = 4 },
+		R = { name = "Contra-ataque", cd = 8 },
+	},
+	["Broca Espiral"] = {
+		Q = { name = "Investida", cd = 6 },
+		E = { name = "Broca Ascendente", cd = 5 },
+		R = { name = "Broca Gigante", cd = 12 },
+	},
+}
+
+-- Shift is the dodge, so turn off Shift Lock (it also uses Shift).
+game:GetService("StarterPlayer").EnableMouseLockOption = false
+
+local SPAWN_POINTS = {
+	Vector3.new(25, 5, 25),
+	Vector3.new(-25, 5, 25),
+	Vector3.new(25, 5, -25),
+	Vector3.new(-25, 5, -25),
+}
+
+---------------------------------------------------------------------------
+-- Player state
+---------------------------------------------------------------------------
+local state = {}
+local spirits = {} -- [player] = Guardian Spirit parts (see Powers)
+
+local function getState(p)
+	local s = state[p]
+	if not s then
+		s = {
+			power = nil,
+			rarity = nil,
+			combo = 0,
+			lastM1 = 0,
+			lastAbility = { Q = -100, E = -100, R = -100 },
+			counterUntil = 0,
+			lastDodge = -100,
+			invulnUntil = 0,
+			fragments = T.startFragments,
+			lastRoll = -100,
+		}
+		state[p] = s
+	end
+	return s
+end
+
+local function getCharacterRoot(p)
+	local char = p.Character
+	if not char then
+		return nil
+	end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 then
+		return nil
+	end
+	return root, hum, char
+end
+
+local function sendState(p)
+	local s = getState(p)
+	remote:FireClient(p, "State", {
+		power = s.power,
+		rarity = s.rarity and s.rarity.name or nil,
+		color = s.rarity and s.rarity.color or nil,
+		fragments = s.fragments,
+		abilities = s.power and ABILITIES[s.power] or nil,
+		dodgeCooldown = T.dodgeCooldown,
+	})
+end
+
+local function applyAura(p)
+	local s = getState(p)
+	local char = p.Character
+	if not char or not s.rarity then
+		return
+	end
+	local old = char:FindFirstChild("ProtoAura")
+	if old then
+		old:Destroy()
+	end
+	local hl = Instance.new("Highlight")
+	hl.Name = "ProtoAura"
+	hl.FillTransparency = 1
+	hl.OutlineColor = s.rarity.color
+	hl.OutlineTransparency = 0
+	hl.Parent = char
+
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local oldFx = root and root:FindFirstChild("ProtoAuraFx")
+	if oldFx then
+		oldFx:Destroy()
+	end
+	if root and s.rarity.mult >= 1.3 then
+		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "ProtoAuraFx"
+		pe.Color = ColorSequence.new(s.rarity.color)
+		pe.LightEmission = 1
+		pe.Size = NumberSequence.new(1.2, 0)
+		pe.Transparency = NumberSequence.new(0.3, 1)
+		pe.Lifetime = NumberRange.new(0.5, 0.9)
+		pe.Rate = s.rarity.mult >= 1.5 and 40 or 15
+		pe.Speed = NumberRange.new(4, 8)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Parent = root
+	end
+end
+
+local function onPlayerAdded(p)
+	getState(p)
+	p.DevEnableMouseLock = false
+	p.CharacterAdded:Connect(function()
+		task.wait(0.5)
+		applyAura(p)
+		sendState(p)
+	end)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in ipairs(Players:GetPlayers()) do
+	onPlayerAdded(p)
+end
+
+Players.PlayerRemoving:Connect(function(p)
+	state[p] = nil
+end)
+
+---------------------------------------------------------------------------
+-- Hit detection and damage
+---------------------------------------------------------------------------
+local function enemiesInBox(cf, size)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { enemiesFolder }
+	local seen = {}
+	local list = {}
+	for _, part in ipairs(workspace:GetPartBoundsInBox(cf, size, params)) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		while model and model.Parent ~= enemiesFolder do
+			model = model:FindFirstAncestorOfClass("Model")
+		end
+		if model and not seen[model] then
+			seen[model] = true
+			local hum = model:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 then
+				table.insert(list, model)
+			end
+		end
+	end
+	return list
+end
+
+local function enemiesInRadius(center, radius)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { enemiesFolder }
+	local seen = {}
+	local list = {}
+	for _, part in ipairs(workspace:GetPartBoundsInRadius(center, radius, params)) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		while model and model.Parent ~= enemiesFolder do
+			model = model:FindFirstAncestorOfClass("Model")
+		end
+		if model and not seen[model] then
+			seen[model] = true
+			local hum = model:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 then
+				table.insert(list, model)
+			end
+		end
+	end
+	return list
+end
+
+local onEnemyKilled -- forward declaration
+
+local function damageEnemy(p, model, amount, knock, heavy)
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 then
+		return
+	end
+	hum:TakeDamage(amount)
+	if heavy then
+		-- Only heavy hits interrupt the enemy's wind-up.
+		model:SetAttribute("StunUntil", os.clock() + 0.9)
+	end
+	if knock then
+		root.AssemblyLinearVelocity = knock
+	end
+	remote:FireAllClients("Hit", root.Position, math.floor(amount + 0.5), p.UserId, heavy)
+	if hum.Health <= 0 then
+		onEnemyKilled(p, model)
+	end
+end
+
+onEnemyKilled = function(p, model)
+	local s = getState(p)
+	if math.random() < T.fragmentDropChance then
+		s.fragments += 1
+		remote:FireClient(p, "Toast", "+1 Fragmento de Flecha!")
+	end
+	sendState(p)
+end
+
+---------------------------------------------------------------------------
+-- Enemies
+---------------------------------------------------------------------------
+local enemyAttack -- forward declaration
+
+local function spawnEnemy(i)
+	local desc = Instance.new("HumanoidDescription")
+	local skin = Color3.fromRGB(110, 70, 70)
+	desc.HeadColor = skin
+	desc.TorsoColor = Color3.fromRGB(60, 60, 70)
+	desc.LeftArmColor = skin
+	desc.RightArmColor = skin
+	desc.LeftLegColor = Color3.fromRGB(40, 40, 50)
+	desc.RightLegColor = Color3.fromRGB(40, 40, 50)
+
+	local model = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	model.Name = "Bandido " .. i
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	hum.MaxHealth = T.enemyHealth
+	hum.Health = T.enemyHealth
+	hum.WalkSpeed = T.enemyWalkSpeed
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOn
+
+	local hl = Instance.new("Highlight")
+	hl.Name = "Telegraph"
+	hl.FillColor = Color3.fromRGB(255, 30, 30)
+	hl.FillTransparency = 0.3
+	hl.OutlineTransparency = 1
+	hl.Enabled = false
+	hl.Parent = model
+
+	model:PivotTo(CFrame.new(SPAWN_POINTS[i]))
+	model.Parent = enemiesFolder
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			pcall(function()
+				d:SetNetworkOwner(nil)
+			end)
+		end
+	end
+
+	hum.Died:Connect(function()
+		task.delay(T.enemyRespawn, function()
+			model:Destroy()
+			spawnEnemy(i)
+		end)
+	end)
+end
+
+enemyAttack = function(model, target)
+	local startedAt = os.clock()
+	local hl = model:FindFirstChild("Telegraph")
+	if hl then
+		hl.Enabled = true
+	end
+	task.wait(T.enemyWindup)
+	if hl then
+		hl.Enabled = false
+	end
+	model:SetAttribute("Attacking", false)
+
+	local hum = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not hum or not root or hum.Health <= 0 then
+		return
+	end
+	if (model:GetAttribute("StunUntil") or 0) > startedAt then
+		return -- interrupted by a heavy hit
+	end
+	local tRoot, tHum = getCharacterRoot(target)
+	if not tRoot then
+		return
+	end
+	local s = getState(target)
+	local dist = (tRoot.Position - root.Position).Magnitude
+	if os.clock() < s.counterUntil and dist < T.enemyRange + 4 then
+		-- Guardian Spirit counter: block the hit and punish the attacker.
+		s.counterUntil = 0
+		local away = Vector3.new(root.Position.X - tRoot.Position.X, 0, root.Position.Z - tRoot.Position.Z)
+		away = away.Magnitude > 0.01 and away.Unit or Vector3.new(0, 0, 1)
+		local sp = spirits[target]
+		if sp then
+			sp.attackDir = away
+			sp.attackUntil = os.clock() + 0.4
+		end
+		local mult = s.rarity and s.rarity.mult or 1
+		damageEnemy(target, model, 25 * mult, away * 100 + Vector3.new(0, 45, 0), true)
+		remote:FireClient(target, "Countered", tRoot.Position)
+		return
+	end
+	if dist > T.enemyRange + 1.5 or os.clock() < s.invulnUntil then
+		remote:FireClient(target, "Dodged", tRoot.Position)
+		return
+	end
+	tHum:TakeDamage(T.enemyDamage)
+	tRoot.AssemblyLinearVelocity = (tRoot.Position - root.Position).Unit * 30 + Vector3.new(0, 15, 0)
+	remote:FireClient(target, "Hurt", T.enemyDamage)
+	remote:FireAllClients("Hit", tRoot.Position, T.enemyDamage, 0, false)
+end
+
+for i = 1, T.enemyCount do
+	task.spawn(spawnEnemy, i)
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.1)
+		local now = os.clock()
+		for _, model in ipairs(enemiesFolder:GetChildren()) do
+			local hum = model:FindFirstChildOfClass("Humanoid")
+			local root = model:FindFirstChild("HumanoidRootPart")
+			if
+				hum
+				and root
+				and hum.Health > 0
+				and not model:GetAttribute("Attacking")
+				and (model:GetAttribute("StunUntil") or 0) < now
+			then
+				local best, bestDist = nil, nil
+				for _, p in ipairs(Players:GetPlayers()) do
+					local r = getCharacterRoot(p)
+					if r then
+						local d = (r.Position - root.Position).Magnitude
+						if d < T.enemyAggroRange and (bestDist == nil or d < bestDist) then
+							best, bestDist = p, d
+						end
+					end
+				end
+				if best then
+					local r = getCharacterRoot(best)
+					if bestDist > T.enemyRange - 1 then
+						hum:MoveTo(r.Position)
+					elseif now - (model:GetAttribute("LastAttack") or 0) > T.enemyAttackCooldown then
+						model:SetAttribute("Attacking", true)
+						model:SetAttribute("LastAttack", now)
+						hum:MoveTo(root.Position)
+						root.CFrame = CFrame.lookAt(root.Position, Vector3.new(r.Position.X, root.Position.Y, r.Position.Z))
+						task.spawn(enemyAttack, model, best)
+					end
+				end
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Powers
+---------------------------------------------------------------------------
+local function makePart(size, color, transparency)
+	local part = Instance.new("Part")
+	part.Size = size
+	part.Color = color
+	part.Material = Enum.Material.Neon
+	part.Transparency = transparency or 0
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	return part
+end
+
+-- The Guardian Spirit is a persistent companion: it floats behind the player and
+-- does the fighting itself, toward the mouse, from further away than the body can.
+local SPIRIT_REACH = 4.5 -- how far in front of the player the spirit steps to strike
+local SPIRIT_HIT_CENTER = 7 -- hitbox centre distance from the player
+local SPIRIT_HIT_SIZE = Vector3.new(6, 6, 7)
+
+
+local function removeSpirit(p)
+	local sp = spirits[p]
+	if sp then
+		sp.body:Destroy()
+		sp.head:Destroy()
+		spirits[p] = nil
+	end
+end
+
+local function ensureSpirit(p, color)
+	local sp = spirits[p]
+	if sp and sp.body.Parent then
+		sp.body.Color = color
+		sp.head.Color = color
+		return sp
+	end
+	local body = makePart(Vector3.new(2, 3, 1), color, 0.45)
+	local head = makePart(Vector3.new(1.4, 1.4, 1.4), color, 0.45)
+	head.Shape = Enum.PartType.Ball
+	body.Name = "GuardianSpirit"
+	head.Name = "GuardianSpiritHead"
+	body.Parent = workspace
+	head.Parent = workspace
+	sp = { body = body, head = head, attackUntil = 0, attackDir = nil }
+	spirits[p] = sp
+	return sp
+end
+
+Players.PlayerRemoving:Connect(removeSpirit)
+
+local function flatDir(root, dir)
+	if typeof(dir) == "Vector3" then
+		local flat = Vector3.new(dir.X, 0, dir.Z)
+		if flat.Magnitude > 0.01 then
+			return flat.Unit
+		end
+	end
+	local look = root.CFrame.LookVector
+	return Vector3.new(look.X, 0, look.Z).Unit
+end
+
+-- Spirit follow loop: idle behind the shoulder, or out front while attacking.
+game:GetService("RunService").Heartbeat:Connect(function()
+	local now = os.clock()
+	for p, sp in pairs(spirits) do
+		local root = getCharacterRoot(p)
+		if root then
+			local bob = math.sin(now * 3) * 0.25
+			local cf
+			if now < sp.attackUntil and sp.attackDir then
+				local pos = root.Position + sp.attackDir * (sp.reach or SPIRIT_REACH) + Vector3.new(0, 0.5, 0)
+				cf = CFrame.lookAt(pos, pos + sp.attackDir)
+			else
+				sp.reach = nil
+				cf = root.CFrame * CFrame.new(1.8, 1 + bob, 1.6)
+			end
+			sp.body.CFrame = cf
+			sp.head.CFrame = cf * CFrame.new(0, 2.2, 0)
+			sp.body.Transparency = 0.45
+			sp.head.Transparency = 0.45
+		else
+			sp.body.Transparency = 1
+			sp.head.Transparency = 1
+		end
+	end
+end)
+
+local function spiritFist(p, dir, heavy)
+	local sp = spirits[p]
+	local root = getCharacterRoot(p)
+	if not sp or not root then
+		return
+	end
+	local fist = makePart(heavy and Vector3.new(1.6, 1.6, 1.6) or Vector3.new(0.9, 0.9, 0.9), sp.body.Color, 0.2)
+	fist.Shape = Enum.PartType.Ball
+	local base = CFrame.lookAt(root.Position, root.Position + dir)
+	local side = math.random() * 1.6 - 0.8
+	fist.CFrame = base * CFrame.new(side, 0.5 + math.random() * 1.2 - 0.6, -(SPIRIT_REACH + 2))
+	fist.Parent = workspace
+	Debris:AddItem(fist, heavy and 0.2 or 0.12)
+end
+
+local function spiritHitbox(root, dir)
+	return CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0, -SPIRIT_HIT_CENTER)
+end
+
+local function spiritBarrage(p, mult, dir)
+	local sp = spirits[p]
+	if not sp then
+		return
+	end
+	local hits = 12
+	sp.attackDir = dir
+	sp.attackUntil = os.clock() + hits * 0.1 + 0.2
+	for i = 1, hits do
+		local root = getCharacterRoot(p)
+		if not root then
+			break
+		end
+		local final = i == hits
+		spiritFist(p, dir, final)
+		local dmg = (final and 15 or 3.5) * mult
+		for _, m in ipairs(enemiesInBox(spiritHitbox(root, dir), SPIRIT_HIT_SIZE + Vector3.new(1, 0, 0))) do
+			local knock = final and (dir * 90 + Vector3.new(0, 40, 0)) or (dir * 6)
+			damageEnemy(p, m, dmg, knock, final)
+		end
+		task.wait(0.1)
+	end
+end
+
+local function drillDash(p, mult, color, dir)
+	local root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+	-- The client moves the character (it owns it); the server deals damage along the path.
+	local drill = makePart(Vector3.new(4, 1.6, 1.6), color, 0.1)
+	drill.Shape = Enum.PartType.Cylinder
+	drill.Parent = workspace
+
+	local hitCount = {}
+	local ticks = 8
+	for i = 1, ticks do
+		root = getCharacterRoot(p)
+		if not root then
+			break
+		end
+		local aim = CFrame.lookAt(root.Position, root.Position + dir)
+		drill.CFrame = aim * CFrame.new(0, 0, -3) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(i * 0.8, 0, 0)
+		drill.Size = Vector3.new(4 + i * 0.25, 1.6, 1.6)
+		local cf = aim * CFrame.new(0, 0, -3)
+		for _, m in ipairs(enemiesInBox(cf, Vector3.new(6, 6, 7))) do
+			local n = hitCount[m] or 0
+			if n < 3 then
+				hitCount[m] = n + 1
+				damageEnemy(p, m, 5 * mult, dir * 40, false)
+			end
+		end
+		task.wait(0.05)
+	end
+	root = getCharacterRoot(p)
+	if root then
+		for m in pairs(hitCount) do
+			damageEnemy(p, m, 12 * mult, dir * 80 + Vector3.new(0, 45, 0), true)
+		end
+	end
+	Debris:AddItem(drill, 0.1)
+end
+
+local function spiritLongPunch(p, mult, dir)
+	local sp = spirits[p]
+	local root = getCharacterRoot(p)
+	if not sp or not root then
+		return
+	end
+	sp.attackDir = dir
+	sp.reach = 10
+	sp.attackUntil = os.clock() + 0.45
+	task.wait(0.12) -- tiny wind-up so the lunge reads
+	root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+	local fist = makePart(Vector3.new(2.2, 2.2, 2.2), sp.body.Color, 0.1)
+	fist.Shape = Enum.PartType.Ball
+	fist.CFrame = CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0.5, -13)
+	fist.Parent = workspace
+	Debris:AddItem(fist, 0.2)
+	local cf = CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0, -12)
+	for _, m in ipairs(enemiesInBox(cf, Vector3.new(5, 6, 8))) do
+		damageEnemy(p, m, 22 * mult, dir * 100 + Vector3.new(0, 40, 0), true)
+	end
+end
+
+local function spiritCounter(p, dir)
+	local s = getState(p)
+	local sp = spirits[p]
+	s.counterUntil = os.clock() + 1.0
+	if sp then
+		sp.attackDir = dir
+		sp.reach = 2.5
+		sp.attackUntil = os.clock() + 1.0
+	end
+	remote:FireClient(p, "Toast", "Contra-ataque! Deixe o inimigo atacar...")
+end
+
+local function drillUppercut(p, mult, color, dir)
+	local root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+	local aim = CFrame.lookAt(root.Position, root.Position + dir)
+	local drill = makePart(Vector3.new(5, 1.8, 1.8), color, 0.1)
+	drill.Shape = Enum.PartType.Cylinder
+	-- Point the cylinder (X axis) straight up, in front of the player.
+	drill.CFrame = aim * CFrame.new(0, 1, -3.5) * CFrame.Angles(0, 0, math.rad(90))
+	drill.Parent = workspace
+	for _, m in ipairs(enemiesInBox(aim * CFrame.new(0, 1, -4), Vector3.new(7, 8, 7))) do
+		damageEnemy(p, m, 14 * mult, dir * 10 + Vector3.new(0, 85, 0), true)
+	end
+	for i = 1, 6 do
+		drill.CFrame = drill.CFrame * CFrame.new(0.6, 0, 0) * CFrame.Angles(0.8, 0, 0)
+		task.wait(0.03)
+	end
+	drill:Destroy()
+end
+
+local function giantDrill(p, mult, color)
+	local root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+	local drill = makePart(Vector3.new(18, 3, 3), color, 0.15)
+	drill.Shape = Enum.PartType.Cylinder
+	drill.Parent = workspace
+	local ticks = 15
+	for i = 1, ticks do
+		root = getCharacterRoot(p)
+		if not root then
+			break
+		end
+		-- Sweep around the player like a giant propeller.
+		drill.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, i * 0.9, 0) * CFrame.Angles(i * 0.8, 0, 0)
+		local final = i == ticks
+		for _, m in ipairs(enemiesInRadius(root.Position, 10)) do
+			local mroot = m:FindFirstChild("HumanoidRootPart")
+			local out = mroot and Vector3.new(mroot.Position.X - root.Position.X, 0, mroot.Position.Z - root.Position.Z)
+				or Vector3.new(0, 0, 1)
+			out = out.Magnitude > 0.01 and out.Unit or Vector3.new(0, 0, 1)
+			if final then
+				damageEnemy(p, m, 15 * mult, out * 90 + Vector3.new(0, 50, 0), true)
+			elseif i % 2 == 0 then
+				damageEnemy(p, m, 4 * mult, out * 8, false)
+			end
+		end
+		task.wait(0.1)
+	end
+	drill:Destroy()
+end
+
+local function rollRarity()
+	local roll = math.random() * 100
+	local acc = 0
+	for _, r in ipairs(RARITIES) do
+		acc += r.chance
+		if roll <= acc then
+			return r
+		end
+	end
+	return RARITIES[1]
+end
+
+---------------------------------------------------------------------------
+-- Client requests
+---------------------------------------------------------------------------
+remote.OnServerEvent:Connect(function(p, action, arg1, arg2)
+	local s = getState(p)
+	local now = os.clock()
+
+	if action == "Hello" then
+		sendState(p)
+		return
+	end
+
+	if action == "Roll" then
+		if s.fragments <= 0 then
+			remote:FireClient(p, "Toast", "Sem Fragmentos! Derrote inimigos pra ganhar mais.")
+			return
+		end
+		if now - s.lastRoll < T.rollCooldown then
+			return
+		end
+		s.fragments -= 1
+		s.lastRoll = now
+		s.power = POWERS[math.random(1, #POWERS)]
+		s.rarity = rollRarity()
+		print(("[Proto] %s rolou %s (%s)"):format(p.Name, s.power, s.rarity.name))
+		remote:FireClient(p, "Rolled", { power = s.power, rarity = s.rarity.name, color = s.rarity.color })
+		applyAura(p)
+		if s.power == "Espírito Guardião" then
+			ensureSpirit(p, s.rarity.color)
+		else
+			removeSpirit(p)
+		end
+		sendState(p)
+		return
+	end
+
+	local root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+
+	if action == "M1" then
+		if now - s.lastM1 < T.m1Cooldown then
+			return
+		end
+		if now - s.lastM1 > T.comboReset then
+			s.combo = 0
+		end
+		s.lastM1 = now
+		s.combo = s.combo % 4 + 1
+		local finisher = s.combo == 4
+		local mult = s.rarity and s.rarity.mult or 1
+		local dmg = (finisher and T.m1FinisherDamage or T.m1Damage) * mult
+		local dir = flatDir(root, arg1)
+		local sp = s.power == "Espírito Guardião" and spirits[p] or nil
+		local cf, size
+		if sp then
+			-- The spirit throws the combo: longer reach, toward the mouse.
+			sp.attackDir = dir
+			sp.attackUntil = now + 0.35
+			spiritFist(p, dir, finisher)
+			cf, size = spiritHitbox(root, dir), SPIRIT_HIT_SIZE
+		else
+			cf = CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0, -T.m1Range)
+			size = T.m1Size
+		end
+		for _, m in ipairs(enemiesInBox(cf, size)) do
+			local knock = finisher and (dir * 70 + Vector3.new(0, 35, 0)) or (dir * 12)
+			damageEnemy(p, m, dmg, knock, finisher)
+		end
+		if not sp then
+			remote:FireAllClients("Swing", p.UserId, s.combo)
+		end
+	elseif action == "Ability" then
+		local slot = arg1
+		if not s.power then
+			remote:FireClient(p, "Toast", "Role um poder no botão da tela primeiro!")
+			return
+		end
+		local info = ABILITIES[s.power][slot]
+		if not info then
+			return
+		end
+		if now - s.lastAbility[slot] < info.cd then
+			return
+		end
+		s.lastAbility[slot] = now
+		local dir = flatDir(root, arg2)
+		local mult, color = s.rarity.mult, s.rarity.color
+		if s.power == "Espírito Guardião" then
+			ensureSpirit(p, color)
+			if slot == "Q" then
+				task.spawn(spiritBarrage, p, mult, dir)
+			elseif slot == "E" then
+				task.spawn(spiritLongPunch, p, mult, dir)
+			else
+				spiritCounter(p, dir)
+			end
+		else
+			if slot == "Q" then
+				task.spawn(drillDash, p, mult, color, dir)
+			elseif slot == "E" then
+				task.spawn(drillUppercut, p, mult, color, dir)
+			else
+				task.spawn(giantDrill, p, mult, color)
+			end
+		end
+	elseif action == "Dodge" then
+		if now - s.lastDodge < T.dodgeCooldown then
+			return
+		end
+		s.lastDodge = now
+		s.invulnUntil = now + T.dodgeIFrames
+	end
+end)
+
+print("[Proto] Luta + roleta carregado. Aperte Play.")
+]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX6"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX7"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX8"><Properties><string name="Name">CombatClient</string><ProtectedString name="Source"><![CDATA[-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does combo + ability + dodge combat with a freshly rolled power feel impactful, and make the player want to roll again?
+-- Date: 2026-12-08
+--
+-- Paste into a LocalScript named "CombatClient" inside StarterPlayer > StarterPlayerScripts.
+-- Throwaway code: hardcoded values, no architecture. Never import from production.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local remote = ReplicatedStorage:WaitForChild("ProtoCombat")
+
+local M1_COOLDOWN = 0.3
+local DODGE_COOLDOWN = 1.2
+local RARITY_NAMES = { "Comum", "Raro", "Épico", "Lendário", "Insano" }
+local RARITY_COLORS = {
+	Comum = Color3.fromRGB(200, 200, 200),
+	Raro = Color3.fromRGB(80, 150, 255),
+	["Épico"] = Color3.fromRGB(170, 80, 255),
+	["Lendário"] = Color3.fromRGB(255, 200, 40),
+	Insano = Color3.fromRGB(255, 40, 60),
+}
+local POWERS = { "Espírito Guardião", "Broca Espiral" }
+
+local myPower = nil
+local lastM1 = 0
+local myAbilities = nil -- { Q = {name, cd}, E = ..., R = ... } from the server
+local latestAbilities = nil -- held back during a roll so the HUD doesn't spoil it
+local readyAt = { Q = 0, E = 0, R = 0 }
+local dodgeReadyAt = 0
+local rolling = false
+local shake = 0
+
+---------------------------------------------------------------------------
+-- UI
+---------------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "ProtoHUD"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function label(name, pos, size, anchor, textSize)
+	local l = Instance.new("TextLabel")
+	l.Name = name
+	l.Position = pos
+	l.Size = size
+	l.AnchorPoint = anchor or Vector2.new(0, 0)
+	l.BackgroundTransparency = 1
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.TextStrokeTransparency = 0.3
+	l.Font = Enum.Font.GothamBold
+	l.TextSize = textSize or 18
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.Text = ""
+	l.Parent = gui
+	return l
+end
+
+local powerLabel = label("Power", UDim2.new(0, 20, 0, 60), UDim2.new(0, 500, 0, 30), nil, 24)
+local fragLabel = label("Fragments", UDim2.new(0, 20, 0, 92), UDim2.new(0, 500, 0, 24), nil, 20)
+local cdLabel = label("Cooldowns", UDim2.new(0, 20, 0, 122), UDim2.new(0, 600, 0, 110), nil, 18)
+cdLabel.TextYAlignment = Enum.TextYAlignment.Top
+local helpLabel = label(
+	"Help",
+	UDim2.new(0.5, 0, 1, -20),
+	UDim2.new(1, 0, 0, 24),
+	Vector2.new(0.5, 1),
+	18
+)
+helpLabel.TextXAlignment = Enum.TextXAlignment.Center
+helpLabel.Text = "Clique: combo (4 golpes)   Q / E / R: habilidades   Shift: esquiva   Botão ROLAR: novo poder"
+
+local oddsLabel = label("Odds", UDim2.new(1, -20, 0, 60), UDim2.new(0, 420, 0, 150), Vector2.new(1, 0), 16)
+oddsLabel.TextXAlignment = Enum.TextXAlignment.Right
+oddsLabel.TextYAlignment = Enum.TextYAlignment.Top
+oddsLabel.Text = "Chances da roleta\nComum 50%\nRaro 28%\nÉpico 14%\nLendário 6%\nInsano 2%\nPoder: 50% cada"
+
+local rollLabel = label("Roll", UDim2.new(0.5, 0, 0.35, 0), UDim2.new(1, 0, 0, 60), Vector2.new(0.5, 0.5), 44)
+rollLabel.TextXAlignment = Enum.TextXAlignment.Center
+local rollSub = label("RollSub", UDim2.new(0.5, 0, 0.35, 50), UDim2.new(1, 0, 0, 40), Vector2.new(0.5, 0.5), 30)
+rollSub.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Roll card shown in the middle of the screen during a roll.
+local rollPanel = Instance.new("Frame")
+rollPanel.Name = "RollPanel"
+rollPanel.AnchorPoint = Vector2.new(0.5, 0.5)
+rollPanel.Position = UDim2.new(0.5, 0, 0.38, 0)
+rollPanel.Size = UDim2.new(0, 420, 0, 170)
+rollPanel.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+rollPanel.BackgroundTransparency = 0.15
+rollPanel.Visible = false
+rollPanel.Parent = gui
+Instance.new("UICorner", rollPanel).CornerRadius = UDim.new(0, 16)
+local rollStroke = Instance.new("UIStroke")
+rollStroke.Thickness = 3
+rollStroke.Color = Color3.new(1, 1, 1)
+rollStroke.Parent = rollPanel
+local rollScale = Instance.new("UIScale")
+rollScale.Parent = rollPanel
+
+rollLabel.Parent = rollPanel
+rollLabel.Position = UDim2.new(0.5, 0, 0.38, 0)
+rollLabel.Size = UDim2.new(1, -20, 0, 60)
+rollSub.Parent = rollPanel
+rollSub.Position = UDim2.new(0.5, 0, 0.75, 0)
+rollSub.Size = UDim2.new(1, -20, 0, 40)
+
+-- The roll button (bottom right).
+local rollButton = Instance.new("TextButton")
+rollButton.Name = "RollButton"
+rollButton.AnchorPoint = Vector2.new(1, 1)
+rollButton.Position = UDim2.new(1, -24, 1, -60)
+rollButton.Size = UDim2.new(0, 220, 0, 70)
+rollButton.BackgroundColor3 = Color3.fromRGB(255, 170, 30)
+rollButton.Font = Enum.Font.GothamBlack
+rollButton.TextSize = 24
+rollButton.TextColor3 = Color3.fromRGB(40, 20, 0)
+rollButton.Text = "ROLAR PODER\n(1 Fragmento)"
+rollButton.AutoButtonColor = true
+rollButton.Parent = gui
+Instance.new("UICorner", rollButton).CornerRadius = UDim.new(0, 14)
+local buttonStroke = Instance.new("UIStroke")
+buttonStroke.Thickness = 3
+buttonStroke.Color = Color3.fromRGB(255, 240, 180)
+buttonStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+buttonStroke.Parent = rollButton
+local buttonScale = Instance.new("UIScale")
+buttonScale.Parent = rollButton
+
+-- Idle "breathing" so the button calls attention when you have Fragments.
+task.spawn(function()
+	while true do
+		TweenService:Create(buttonScale, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Scale = 1.06 }):Play()
+		task.wait(0.8)
+		TweenService:Create(buttonScale, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { Scale = 1 }):Play()
+		task.wait(0.8)
+	end
+end)
+
+local toastLabel = label("Toast", UDim2.new(0.5, 0, 0.62, 0), UDim2.new(1, 0, 0, 30), Vector2.new(0.5, 0.5), 24)
+toastLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+local flash = Instance.new("Frame")
+flash.Size = UDim2.new(1, 0, 1, 0)
+flash.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+flash.BackgroundTransparency = 1
+flash.BorderSizePixel = 0
+flash.Parent = gui
+
+local toastToken = 0
+local function toast(text, color)
+	toastToken += 1
+	local my = toastToken
+	toastLabel.Text = text
+	toastLabel.TextColor3 = color or Color3.new(1, 1, 1)
+	task.delay(1.8, function()
+		if toastToken == my then
+			toastLabel.Text = ""
+		end
+	end)
+end
+
+local function setPowerText(power, rarity, color)
+	if power then
+		powerLabel.Text = ("Poder: %s [%s]"):format(power, rarity)
+		powerLabel.TextColor3 = color or Color3.new(1, 1, 1)
+	else
+		powerLabel.Text = "Poder: nenhum (aperte R pra rolar)"
+		powerLabel.TextColor3 = Color3.new(1, 1, 1)
+	end
+end
+setPowerText(nil)
+
+---------------------------------------------------------------------------
+-- Feedback helpers
+---------------------------------------------------------------------------
+local function playSound(id, volume)
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume or 0.5
+	s.Parent = workspace
+	s:Play()
+	Debris:AddItem(s, 2)
+end
+
+local function damageNumber(position, amount, heavy, color)
+	local anchor = Instance.new("Part")
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.new(0.1, 0.1, 0.1)
+	anchor.Position = position + Vector3.new(math.random() * 2 - 1, 2.5, math.random() * 2 - 1)
+	anchor.Parent = workspace
+
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, 120, 0, 50)
+	bb.AlwaysOnTop = true
+	bb.Parent = anchor
+
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.new(1, 0, 1, 0)
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBlack
+	t.TextScaled = true
+	t.Text = tostring(amount)
+	t.TextColor3 = color or (heavy and Color3.fromRGB(255, 200, 40) or Color3.new(1, 1, 1))
+	t.TextStrokeTransparency = 0
+	t.Parent = bb
+	if heavy then
+		bb.Size = UDim2.new(0, 170, 0, 70)
+	end
+
+	TweenService:Create(anchor, TweenInfo.new(0.7), { Position = anchor.Position + Vector3.new(0, 3, 0) }):Play()
+	TweenService:Create(t, TweenInfo.new(0.7), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	Debris:AddItem(anchor, 0.8)
+end
+
+local function fovPunch(amount)
+	local base = 70
+	camera.FieldOfView = base + amount
+	TweenService:Create(camera, TweenInfo.new(0.15), { FieldOfView = base }):Play()
+end
+
+local function getRoot()
+	local char = player.Character
+	return char and char:FindFirstChild("HumanoidRootPart"), char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local function slashVisual(root, combo)
+	local part = Instance.new("Part")
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.Material = Enum.Material.Neon
+	part.Color = combo == 4 and Color3.fromRGB(255, 200, 40) or Color3.new(1, 1, 1)
+	part.Size = combo == 4 and Vector3.new(6, 0.3, 2) or Vector3.new(4, 0.2, 1.2)
+	local tilt = (combo % 2 == 0) and 35 or -35
+	part.CFrame = root.CFrame * CFrame.new(0, 0.5, -3) * CFrame.Angles(0, 0, math.rad(tilt))
+	part.Transparency = 0.2
+	part.Parent = workspace
+	TweenService:Create(part, TweenInfo.new(0.15), { Transparency = 1 }):Play()
+	Debris:AddItem(part, 0.2)
+end
+
+local mouse = player:GetMouse()
+
+-- Flat direction from the character to where the mouse points in the world.
+local function aimDirection()
+	local root = getRoot()
+	if not root then
+		return nil
+	end
+	local target = mouse.Hit.Position
+	local flat = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+	if flat.Magnitude < 0.5 then
+		local look = camera.CFrame.LookVector
+		flat = Vector3.new(look.X, 0, look.Z)
+	end
+	return flat.Unit
+end
+
+-- Turn the body toward the aim (used when the body itself attacks, not the spirit).
+local function faceAim(dir)
+	local root = getRoot()
+	if root and dir then
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + dir)
+	end
+end
+
+local function dash(direction, speed, duration)
+	local root = getRoot()
+	if not root then
+		return
+	end
+	local att = Instance.new("Attachment")
+	att.Parent = root
+	local lv = Instance.new("LinearVelocity")
+	lv.Attachment0 = att
+	lv.MaxForce = 1e6
+	lv.VectorVelocity = direction * speed
+	lv.Parent = root
+	Debris:AddItem(lv, duration)
+	Debris:AddItem(att, duration)
+end
+
+---------------------------------------------------------------------------
+-- Input
+---------------------------------------------------------------------------
+local function ghostTrail()
+	local char = player.Character
+	if not char then
+		return
+	end
+	for _, d in ipairs(char:GetDescendants()) do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			local ghost = Instance.new("Part")
+			ghost.Anchored = true
+			ghost.CanCollide = false
+			ghost.CanQuery = false
+			ghost.CanTouch = false
+			ghost.Size = d.Size
+			ghost.CFrame = d.CFrame
+			ghost.Material = Enum.Material.Neon
+			ghost.Color = Color3.fromRGB(120, 200, 255)
+			ghost.Transparency = 0.6
+			ghost.Parent = workspace
+			TweenService:Create(ghost, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+			Debris:AddItem(ghost, 0.35)
+		end
+	end
+end
+
+local SLOT_KEYS = { [Enum.KeyCode.Q] = "Q", [Enum.KeyCode.E] = "E", [Enum.KeyCode.R] = "R" }
+
+local function useAbility(slot, root)
+	if not myPower or not myAbilities then
+		toast("Role um poder no botão ROLAR PODER primeiro!")
+		return
+	end
+	local now = os.clock()
+	local info = myAbilities[slot]
+	if not info or now < readyAt[slot] then
+		return
+	end
+	readyAt[slot] = now + info.cd
+	local dir = aimDirection()
+	if myPower == "Broca Espiral" then
+		faceAim(dir)
+	end
+	remote:FireServer("Ability", slot, dir)
+	if myPower == "Broca Espiral" and slot == "Q" and dir then
+		dash(dir, 70, 0.4)
+		playSound("rbxasset://sounds/swordlunge.wav", 0.7)
+	end
+	fovPunch(slot == "R" and 8 or 5)
+end
+
+local function dodge(root, hum)
+	local now = os.clock()
+	if now < dodgeReadyAt then
+		return
+	end
+	dodgeReadyAt = now + DODGE_COOLDOWN
+	remote:FireServer("Dodge")
+	local dir = hum.MoveDirection
+	if dir.Magnitude < 0.1 then
+		dir = -root.CFrame.LookVector -- no input: hop backwards
+	end
+	dash(Vector3.new(dir.X, 0, dir.Z).Unit, 60, 0.22)
+	ghostTrail()
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	local now = os.clock()
+	local root, hum = getRoot()
+	if not root or not hum or hum.Health <= 0 then
+		return
+	end
+
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if now - lastM1 < M1_COOLDOWN then
+			return
+		end
+		lastM1 = now
+		local dir = aimDirection()
+		if myPower ~= "Espírito Guardião" then
+			faceAim(dir) -- with the spirit, the spirit turns to strike; the body stays free
+		end
+		remote:FireServer("M1", dir)
+	elseif SLOT_KEYS[input.KeyCode] then
+		useAbility(SLOT_KEYS[input.KeyCode], root)
+	elseif input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		dodge(root, hum)
+	end
+end)
+
+rollButton.Activated:Connect(function()
+	if rolling then
+		return
+	end
+	TweenService:Create(buttonScale, TweenInfo.new(0.08), { Scale = 0.9 }):Play()
+	remote:FireServer("Roll")
+end)
+
+---------------------------------------------------------------------------
+-- Server events
+---------------------------------------------------------------------------
+local function playRollAnimation(power, rarity, color)
+	rolling = true
+	rollButton.Text = "ROLANDO..."
+	rollPanel.Visible = true
+	rollScale.Scale = 0.3
+	rollStroke.Color = Color3.new(1, 1, 1)
+	rollStroke.Thickness = 3
+	TweenService:Create(rollScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+
+	local steps = 22
+	for i = 1, steps do
+		local r = RARITY_NAMES[math.random(1, #RARITY_NAMES)]
+		rollLabel.Text = r
+		rollLabel.TextColor3 = RARITY_COLORS[r]
+		rollStroke.Color = RARITY_COLORS[r]
+		rollSub.Text = POWERS[math.random(1, #POWERS)]
+		rollSub.TextColor3 = Color3.new(1, 1, 1)
+		rollPanel.Rotation = (i % 2 == 0) and 1.5 or -1.5
+		playSound("rbxasset://sounds/electronicpingshort.wav", 0.25)
+		task.wait(0.03 + (i / steps) ^ 2 * 0.2) -- slows down near the end, like a slot machine
+	end
+
+	-- Reveal
+	rollPanel.Rotation = 0
+	rollLabel.Text = rarity .. "!"
+	rollLabel.TextColor3 = color
+	rollSub.Text = power
+	rollSub.TextColor3 = color
+	rollStroke.Color = color
+	rollStroke.Thickness = 8
+	rollScale.Scale = 1.35
+	TweenService:Create(rollScale, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	TweenService:Create(rollStroke, TweenInfo.new(0.6), { Thickness = 3 }):Play()
+	local big = rarity == "Lendário" or rarity == "Insano"
+	if big then
+		shake = 1.5
+		fovPunch(12)
+		flash.BackgroundColor3 = color
+		flash.BackgroundTransparency = 0.4
+		TweenService:Create(flash, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+		-- Pulse the card a few times for the jackpot
+		task.spawn(function()
+			for _ = 1, 3 do
+				TweenService:Create(rollScale, TweenInfo.new(0.15), { Scale = 1.12 }):Play()
+				task.wait(0.15)
+				TweenService:Create(rollScale, TweenInfo.new(0.15), { Scale = 1 }):Play()
+				task.wait(0.15)
+			end
+		end)
+	else
+		fovPunch(4)
+	end
+	myPower = power
+	myAbilities = latestAbilities
+	setPowerText(power, rarity, color)
+	task.wait(big and 2.6 or 1.8)
+	TweenService:Create(rollScale, TweenInfo.new(0.2), { Scale = 0 }):Play()
+	task.wait(0.2)
+	rollPanel.Visible = false
+	rollButton.Text = "ROLAR PODER\n(1 Fragmento)"
+	rolling = false
+end
+
+remote.OnClientEvent:Connect(function(kind, a, b, c, d)
+	if kind == "State" then
+		if not rolling then -- during the roll animation, don't spoil the result
+			myPower = a.power
+			if a.power then
+				setPowerText(a.power, a.rarity, a.color)
+			else
+				setPowerText(nil)
+			end
+		end
+		fragLabel.Text = ("Fragmentos de Flecha: %d"):format(a.fragments)
+		latestAbilities = a.abilities
+		if not rolling then
+			myAbilities = latestAbilities
+		end
+		DODGE_COOLDOWN = a.dodgeCooldown or DODGE_COOLDOWN
+	elseif kind == "Rolled" then
+		rolling = true
+		task.spawn(playRollAnimation, a.power, a.rarity, a.color)
+	elseif kind == "Hit" then
+		-- a = position, b = damage, c = attacker userId (0 = enemy), d = heavy
+		local mine = c == player.UserId
+		local color = nil
+		if c == 0 then
+			color = Color3.fromRGB(255, 70, 70)
+		end
+		damageNumber(a, b, d, color)
+		if mine then
+			shake = math.max(shake, d and 0.9 or 0.3)
+			if d then
+				fovPunch(5)
+			end
+			playSound("rbxasset://sounds/swordslash.wav", d and 0.8 or 0.4)
+		end
+	elseif kind == "Swing" then
+		local p = Players:GetPlayerByUserId(a)
+		local char = p and p.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root then
+			slashVisual(root, b)
+		end
+	elseif kind == "Hurt" then
+		shake = math.max(shake, 1.0)
+		flash.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+		flash.BackgroundTransparency = 0.6
+		TweenService:Create(flash, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
+	elseif kind == "Countered" then
+		damageNumber(a, "CONTRA-ATAQUE!", true, Color3.fromRGB(255, 220, 80))
+		shake = math.max(shake, 1.2)
+		fovPunch(8)
+	elseif kind == "Dodged" then
+		damageNumber(a, "ESQUIVOU!", false, Color3.fromRGB(120, 200, 255))
+	elseif kind == "Toast" then
+		toast(a)
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Per-frame: camera shake and cooldown text
+---------------------------------------------------------------------------
+RunService.RenderStepped:Connect(function(dt)
+	local _, hum = getRoot()
+	if hum then
+		if shake > 0.02 then
+			hum.CameraOffset = Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0)
+			shake = shake * math.exp(-dt * 14)
+		else
+			shake = 0
+			hum.CameraOffset = Vector3.zero
+		end
+	end
+	local now = os.clock()
+	local lines = {}
+	for _, slot in ipairs({ "Q", "E", "R" }) do
+		local info = myAbilities and myAbilities[slot]
+		if info then
+			local left = readyAt[slot] - now
+			table.insert(
+				lines,
+				("%s  %s: %s"):format(slot, info.name, left > 0 and ("%.1fs"):format(left) or "pronto")
+			)
+		end
+	end
+	local q = dodgeReadyAt - now
+	table.insert(lines, ("Shift  Esquiva: %s"):format(q > 0 and ("%.1fs"):format(q) or "pronta"))
+	cdLabel.Text = table.concat(lines, "\n")
+end)
+
+remote:FireServer("Hello")
+]]></ProtectedString></Properties></Item></Item></Item></roblox>

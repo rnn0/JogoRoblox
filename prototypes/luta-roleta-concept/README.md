@@ -12,7 +12,12 @@
 
 Maior risco testado: a luta ser gostosa por si só. Conceito: `design/gdd/game-concept.md`.
 
-## Como rodar (uns 5 minutos)
+## Como rodar
+
+**Jeito rápido:** baixe [`LutaRoleta.rbxlx`](LutaRoleta.rbxlx) e dê dois cliques (ou, no Studio, **Arquivo → Abrir do arquivo**). Já vem com o chão, o spawn e os dois scripts. Aperte **Play**. A cada versão nova, baixe o arquivo de novo. (Gerado por `python3 build_place.py`.)
+
+**Jeito manual (colar os scripts):**
+
 
 1. Abra o **Roblox Studio** → **New** → **Baseplate**.
 2. No painel **Explorer**, passe o mouse em **ServerScriptService**, clique no **+** e escolha **Script**. Renomeie pra `CombatServer`. Apague o `print("Hello world!")` e cole todo o conteúdo de [`CombatServer.server.luau`](CombatServer.server.luau).
