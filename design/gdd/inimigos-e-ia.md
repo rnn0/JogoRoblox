@@ -225,6 +225,6 @@ Barra de vida pequena sobre o inimigo depois que leva dano; nome do tipo ao mira
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
 | Qual mundo é a Área 1 e o visual final dos 3 tipos | Renan / Área 1 e mundo | GDD de Área 1 |
-| Mini-chefe entra no MVP (concept fala em "mini-chefe")? | Chefes | GDD de Chefes |
+| ~~Mini-chefe entra no MVP?~~ | Resolvido: Brutamontes Elite ([chefes.md](chefes.md), regra 11) | — |
 | Tabelas de recompensa por tipo | Economia | GDD de Economia |
 | Limite de inimigos acordados por servidor (60 é palpite) | Performance / ADR | Technical Setup |

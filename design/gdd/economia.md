@@ -42,6 +42,7 @@ O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPC
 | Capanga | 10 | 12 | 0,4% |
 | Arremessador | 9 | 10 | 0,4% |
 | Brutamontes | 25 | 30 | 1,0% |
+| Brutamontes Elite (mini-chefe de missão, [chefes.md](chefes.md)) | 75 | 90 | 3,0% |
 
 2. **Chefe da área** (por abate com crédito): 500 MultiChips, 300 XP, **1 Fragmento de Poder garantido**, 10% de chance de Poção de sorte. Limite: o Fragmento garantido só vale 1 vez a cada `bossFragmentCooldown` (20 min) por jogador; depois disso o chefe dá só MultiChips e XP.
 3. **Missões dos NPCs** (Missões e NPC): cada missão dá MultiChips (100–250) e XP; **a cada 2 missões** a recompensa inclui 1 Fragmento, alternando entre Fragmento de mundo e Fragmento de Poder (decisão do Renan: os NPCs dão os dois tipos); nas outras missões as MultiChips são +50% (ver fórmula 1 para o porquê). Missões não se repetem rápido (ver Missões).

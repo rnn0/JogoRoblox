@@ -126,7 +126,7 @@ The poise_break formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | poiseThreshold | int | 15–30% da vida máx. do chefe | data file (Chefes) | Dano acumulado para atordoar |
-| poiseDecay | float | 5% da vida máx. por segundo | data file (Chefes) | Quanto a postura se recupera |
+| poiseDecay | float | 1–5% da vida base por segundo (Área 1: 1%, [chefes.md](chefes.md)) | data file (Chefes) | Quanto a postura se recupera |
 | hitstunBoss | float | 2,0 s | data file (Chefes) | Atordoamento quando a postura quebra |
 
 **Output Range:** a postura fica entre 0 e o limite; ao quebrar, zera e o chefe fica atordoado 2 s (janela de dano para o grupo, momento de "abertura").
