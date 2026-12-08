@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/treino-e-despertar.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Treino e Despertar)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories treino-e-despertar`
+> **Stories**: 5 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -25,6 +25,16 @@ A Maestria é guardada **por tipo de poder** (`powerId`), não por cópia: se o 
 | TR-train-001 | Maestria por powerId; Despertar no servidor | ADR-0002 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Maestria por poder](story-001-maestria-por-poder.md) | Logic | Ready | ADR-0002 |
+| 002 | [Prova do Despertar](story-002-prova-do-despertar.md) | Logic | Ready | ADR-0007 |
+| 003 | [Despertar no Mestre e o que ele muda](story-003-despertar-no-mestre.md) | Logic | Ready | ADR-0002 |
+| 004 | [Transformação do Despertar](story-004-transformacao.md) | Visual/Feel | Ready | ADR-0007 |
+| 005 | [Tempo até o 1º Despertar com jogadores](story-005-tempo-ate-o-despertar.md) | Integration | Ready | N/A |
 
 ## Definition of Done
 

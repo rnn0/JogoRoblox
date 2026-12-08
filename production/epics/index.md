@@ -15,9 +15,9 @@ Engine: Roblox (live)
 | Inimigos e IA | Core | enemy | inimigos-e-ia.md | 8 stories | Ready |
 | Roleta de Fragmentos | Core | roll | roleta-de-fragmentos.md | 6 stories | Ready |
 | Nível do personagem e espaços de poder | Core | level | nivel-e-espacos.md | 5 stories | Ready |
-| Chefes | Feature | boss | chefes.md | Not yet created | Ready |
-| Treino e Despertar | Feature | train | treino-e-despertar.md | Not yet created | Ready |
-| Missões e NPC | Feature | quest | missoes-e-npc.md | Not yet created | Ready |
-| Economia | Feature | econ | economia.md | Not yet created | Ready |
+| Chefes | Feature | boss | chefes.md | 7 stories | Ready |
+| Treino e Despertar | Feature | train | treino-e-despertar.md | 5 stories | Ready |
+| Missões e NPC | Feature | quest | missoes-e-npc.md | 8 stories | Ready |
+| Economia | Feature | econ | economia.md | 7 stories | Ready |
 | Efeitos e sons de combate | Presentation | fx | efeitos-e-sons.md | Not yet created | Ready |
 | HUD e interface | Presentation | hud | hud-e-interface.md | Not yet created | Ready |

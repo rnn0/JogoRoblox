@@ -74,5 +74,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md`; stories de M1/habilidades (épicos `combate`, `habilidades-qer`) e do Fragmento no mapa (épico `economia`), ainda não escritas
+- Depends on: `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md`; `production/epics/combate/story-007-golpe-do-jogador.md`; `production/epics/habilidades-qer/story-008-areas-visiveis-e-teste.md`; `production/epics/economia/story-005-fragmento-no-mapa.md`
 - Unlocks: None

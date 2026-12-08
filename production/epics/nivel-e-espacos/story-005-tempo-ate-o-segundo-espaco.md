@@ -73,5 +73,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/nivel-e-espacos/story-002-espacos-e-equipar.md`; histórias de XP do épico Economia (ainda não escritas)
+- Depends on: `production/epics/nivel-e-espacos/story-002-espacos-e-equipar.md`; `production/epics/economia/story-002-recompensa-por-abate.md`; `production/epics/missoes-e-npc/story-004-recompensa-e-contador.md`
 - Unlocks: nenhuma
