@@ -1,0 +1,51 @@
+{
+  "name": "DespertarTestes",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "$attributes": {
+        "TestMode": true
+      },
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$attributes": {
+        "TestMode": true
+      },
+      "Server": {
+        "$path": "src/server"
+      },
+      "TestRunner": {
+        "$path": "tests/runner/TestRunner.server.luau"
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "Packages": {
+        "$path": "src/packages"
+      },
+      "Tests": {
+        "$className": "Folder",
+        "TestKit": {
+          "$path": "tests/TestKit"
+        },
+        "unit": {
+          "$path": "tests/unit"
+        }
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Client": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

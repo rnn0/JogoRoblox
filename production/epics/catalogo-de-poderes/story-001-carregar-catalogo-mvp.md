@@ -43,7 +43,7 @@
 
 *Derived from ADR-0006 Implementation Guidelines:*
 
-- Se o esqueleto do projeto ainda não existe, criar `default.project.json`, `test.project.json`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `tests/TestKit/` e `tests/runner/TestRunner.server.luau` como o ADR-0006 descreve (o `TestMode` faz os `Main` saírem sem iniciar nada). Rodar `/test-setup` antes ajuda.
+- O esqueleto do projeto já existe (criado pelo `/test-setup`): `default.project.json`, `test.project.json`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `tests/TestKit/` e `tests/runner/TestRunner.server.luau`. Esta história confere que os dois builds funcionam no PC do Renan e acrescenta o catálogo.
 - Catálogo como dados em `src/shared/Config/Catalog.luau` (estilos, poderes, habilidades, raridades, tipos de Fragmento), com os valores das tabelas do GDD e de `habilidades-qer.md`.
 - Um módulo puro `CatalogValidator` confere: ids únicos; `cooldown > 0`, `baseDamage > 0`, `rarityMult > 0`, `rollWeight > 0`; toda habilidade de dano tem forma de área. Recusa o catálogo inteiro se algo falha (Edge Cases do GDD) e mantém o anterior.
 - `power_dps` (fórmula 3 do Catálogo) calculado num helper puro, usado só no teste de orçamento.
@@ -61,11 +61,8 @@
 
 ## Files
 
-- `default.project.json`, `test.project.json`
-- `src/server/Main.server.luau`, `src/client/Main.client.luau`
 - `src/shared/Config/Catalog.luau`
 - `src/shared/Catalog/CatalogValidator.luau`
-- `tests/TestKit/init.luau`, `tests/runner/TestRunner.server.luau`
 - `tests/unit/catalog/CatalogValidator.spec.luau`
 
 ---

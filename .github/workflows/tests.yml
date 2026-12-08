@@ -1,0 +1,45 @@
+# Automatic checks for every push to main and every pull request (ADR-0006, section 5):
+# format, lint, types and both Rojo builds. Unit tests (tests/unit/**.spec.luau) need
+# Roblox Studio and do not run here in the MVP; see tests/README.md.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Format, lint, types and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools from rokit.toml
+        uses: CompeyDev/setup-rokit@v0.2.1
+        with:
+          token: ${{ github.token }}
+
+      - name: Format (StyLua)
+        run: stylua --check src tests
+
+      - name: Lint (selene)
+        run: selene src tests
+
+      - name: Types (luau-lsp)
+        run: |
+          curl -sSfL -o globalTypes.d.luau \
+            https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.1/scripts/globalTypes.d.luau
+          rojo sourcemap test.project.json --output sourcemap.json
+          luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.d.luau \
+            --ignore="src/packages/**" src tests
+
+      - name: Build game place
+        run: rojo build default.project.json -o build/game.rbxlx
+
+      - name: Build test place
+        run: rojo build test.project.json -o build/test.rbxlx
