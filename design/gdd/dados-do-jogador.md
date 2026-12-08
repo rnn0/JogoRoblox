@@ -31,7 +31,7 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 | `ownedPowers` | Lista de poderes: `uid` único, `powerId`, `rarityId`, `xp`, `awakenLevel`, `obtainedAt`, `fromPaid` | Catálogo (ids), Treino e Despertar (xp, despertar) |
 | `equipped` | Até 3 `uid` nos espaços de poder | Nível e espaços de poder |
 | `level`, `levelXp` | Nível do personagem | Nível e espaços de poder |
-| `currency` | Moeda do jogo | Economia |
+| `currency` | MultiChips (moeda do jogo) | Economia |
 | `fragments` | Contagem por tipo, ganhos e comprados separados: `poder`, `poder_pago`, `mundo_espirito`, `mundo_espirito_pago`, `mundo_broca`, `mundo_broca_pago` | Economia / Roleta |
 | `pityCount` | Rolagens desde o último Lendário ou Insano | Roleta de Fragmentos |
 | `potions` | Poções guardadas e poções ativas com hora de fim | Economia |
@@ -57,7 +57,7 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
    - **Ao sair:** grava e libera a trava (`session` vazio).
    - **Servidor fechando:** em `BindToClose`, grava todos os jogadores em paralelo e libera as travas.
 8. **Falha ao carregar = não joga.** Se o carregamento falhar depois das tentativas, o jogador recebe "Não conseguimos carregar seus dados. Tente entrar de novo." e é desconectado. Nada é gravado para esse jogador.
-9. **Jogador novo** (chave não existe): cria o registro padrão: nível 1, 0 moeda, `fragments.poder = 1` (o Fragmento grátis do onboarding), nenhum poder, versão atual do formato.
+9. **Jogador novo** (chave não existe): cria o registro padrão: nível 1, 0 MultiChips, `fragments.poder = 1` (o Fragmento grátis do onboarding), nenhum poder, versão atual do formato.
 10. **Migração de formato:** se `schemaVersion` é antigo, o servidor aplica as migrações em ordem (1→2, 2→3...) ao carregar. Se `schemaVersion` é **mais novo** que o do servidor (servidor antigo durante uma atualização), o jogador joga, mas este servidor **não grava** os dados dele, para não apagar campos que não conhece.
 11. **Validação ao carregar:** ids de poder e raridade são checados no Catálogo (casos de erro definidos no GDD do Catálogo). Números negativos viram 0. Listas acima do limite são cortadas só para exibição, nunca apagadas do save.
 12. **Limite de inventário:** `powerStorageCap` (30 poderes no MVP; o Pass de armazenamento do Vertical Slice aumenta). Ao chegar no limite, a roleta avisa antes de rolar (regra da Roleta).
@@ -206,7 +206,7 @@ Tela de carregamento enquanto o estado é "Carregando"; as duas mensagens de err
 
 *Testes automáticos (lógica, com DataStore falso injetado):*
 
-- **GIVEN** um jogador sem registro, **WHEN** ele entra, **THEN** é criado um registro com nível 1, 0 moeda, `fragments.poder = 1`, nenhum poder e `schemaVersion = 1`.
+- **GIVEN** um jogador sem registro, **WHEN** ele entra, **THEN** é criado um registro com nível 1, 0 MultiChips, `fragments.poder = 1`, nenhum poder e `schemaVersion = 1`.
 - **GIVEN** um registro salvo com 3 poderes, **WHEN** o jogador sai e entra de novo, **THEN** os 3 poderes voltam com os mesmos `uid`, `powerId`, `rarityId`, `xp` e `awakenLevel`.
 - **GIVEN** um DataStore falso que falha 5 vezes no carregamento, **WHEN** o jogador entra, **THEN** ele é desconectado com a mensagem da regra 8 e nenhuma gravação acontece.
 - **GIVEN** um DataStore falso que falha 2 vezes e depois funciona, **WHEN** o jogador entra, **THEN** os dados carregam e as esperas foram de ~1 s e ~2 s (fórmula 1).

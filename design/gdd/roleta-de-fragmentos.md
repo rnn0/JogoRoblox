@@ -63,7 +63,7 @@ Como Fragmentos também serão vendidos por Robux (Vertical Slice), a roleta seg
 **Resultado**
 
 13. **Todo resultado é um item separado** no inventário, mesmo se for o mesmo poder e raridade de outro. Assim o jogador pode ter "Broca Espiral Comum" treinada e "Broca Espiral Lendária" nova.
-14. **Liberar:** troca um poder do inventário (não equipado) por moeda, pelo valor da raridade (`releaseValue`, definido na Economia). Liberar um poder Lendário ou Insano, ou um poder com Despertar, pede confirmação ("Tem certeza? Isso não pode ser desfeito").
+14. **Liberar:** troca um poder do inventário (não equipado) por MultiChips (moeda do jogo), pelo valor da raridade (`releaseValue`, definido na Economia). Liberar um poder Lendário ou Insano, ou um poder com Despertar, pede confirmação ("Tem certeza? Isso não pode ser desfeito").
 15. **Inventário cheio:** o botão Rolar fica desativado com "Inventário cheio (30/30). Libere um poder para rolar." O Fragmento não é gasto.
 16. **Insano:** além do cartão, efeito de tela cheia Prisma Negro (art bible), som próprio e aviso para **todo o servidor**: "[Nome] despertou um poder INSANO: [Poder]!". **Lendário:** fanfarra só para o jogador, e aviso no chat local para quem está perto (40 studs).
 
@@ -257,7 +257,7 @@ Painel da roleta, seletor de tipo de Fragmento (ganhos e comprados), resumo de c
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Garantia de 50 e "liberar por moeda" (decididas por mim) | Renan | Na revisão deste documento |
+| Garantia de 50 e "liberar por MultiChips" (decididas por mim) | Renan | Na revisão deste documento |
 | Garantia própria para Insano (ex.: 300)? | Renan / Economia | GDD de Economia |
 | Valor de Liberar por raridade | Economia | GDD de Economia |
 | Fragmentos por hora de jogo gratuito | Economia | GDD de Economia |

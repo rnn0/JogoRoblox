@@ -9,15 +9,15 @@
 
 ## Summary
 
-A Economia define de onde vêm e para onde vão os recursos do jogo: **Moedas**, **Fragmentos de Poder**, **Fragmentos de mundo** e **poções**. Ela inclui o evento de **Fragmento no mapa** (aparece num ponto aleatório e quem chegar primeiro pega) e a **loja de Moedas** do NPC Mercador. O alvo é dar a um jogador gratuito cerca de **4 a 5 Fragmentos por hora** (um Lendário ou melhor a cada 3–4 horas), de um jeito que a sorte venha jogando, nunca de ficar parado.
+A Economia define de onde vêm e para onde vão os recursos do jogo: **MultiChips**, **Fragmentos de Poder**, **Fragmentos de mundo** e **poções**. Ela inclui o evento de **Fragmento no mapa** (aparece num ponto aleatório e quem chegar primeiro pega) e a **loja de MultiChips** do NPC Mercador. O alvo é dar a um jogador gratuito cerca de **4 a 5 Fragmentos por hora** (um Lendário ou melhor a cada 3–4 horas), de um jeito que a sorte venha jogando, nunca de ficar parado.
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Roleta de Fragmentos`, `Inimigos e IA`, `Dados do jogador e salvamento`
 
 ## Overview
 
-O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPCs, pegando Fragmentos que aparecem no mapa e liberando poderes repetidos. Gasta Moedas no Mercador (Fragmentos e poções), no Despertar dos poderes e, no futuro, em outras coisas. Fragmentos de mundo vêm do mundo de cada estilo (inimigos e missões dali) e sorteiam só aquele estilo; Fragmentos de Poder vêm de chefes, do mapa e do Mercador e sorteiam qualquer estilo. Nada cai para quem não está lutando (anti-pilar: sem AFK farm). No MVP não existe compra por Robux nem troca entre jogadores, então todo o fluxo é controlado aqui.
+O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPCs, pegando Fragmentos que aparecem no mapa e liberando poderes repetidos. Gasta MultiChips no Mercador (Fragmentos e poções), no Despertar dos poderes e, no futuro, em outras coisas. Fragmentos de mundo vêm do mundo de cada estilo (inimigos e missões dali) e sorteiam só aquele estilo; Fragmentos de Poder vêm de chefes, do mapa e do Mercador e sorteiam qualquer estilo. Nada cai para quem não está lutando (anti-pilar: sem AFK farm). No MVP não existe compra por Robux nem troca entre jogadores, então todo o fluxo é controlado aqui.
 
-*Escolhas de enquadramento (modo guided): dados + efeito no jogador; sem ADR; Player Fantasy não escrito (opcional no nível standard). Nome provisório da moeda: **Moedas**.*
+*Escolhas de enquadramento (modo guided): dados + efeito no jogador; sem ADR; Player Fantasy não escrito (opcional no nível standard). Moeda do jogo: **MultiChip** (nome e esboço do Renan, 2026-12-08: losango de bordas curvas com linhas internas; `design/art/concepts/multichip-esboco-renan.png`).*
 
 ## Detailed Design
 
@@ -27,7 +27,7 @@ O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPC
 
 | Recurso | Para que serve | Guardado em |
 |---|---|---|
-| Moedas | Comprar no Mercador, pagar o Despertar | `currency` |
+| MultiChips | Comprar no Mercador, pagar o Despertar | `currency` |
 | Fragmento de Poder | Rolar qualquer estilo | `fragments.poder` (+ `_pago`, VS) |
 | Fragmento de mundo | Rolar só o estilo daquele mundo | `fragments.mundo_<estilo>` |
 | Poção de sorte | +10% relativo em Raro+ por 15 min (Roleta) | `potions` |
@@ -37,17 +37,17 @@ O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPC
 
 1. **Inimigos comuns** (por abate com crédito, Combate regra 16):
 
-| Tipo | Moedas | XP personagem | Chance de Fragmento de mundo |
+| Tipo | MultiChips | XP personagem | Chance de Fragmento de mundo |
 |---|---|---|---|
 | Capanga | 10 | 12 | 0,4% |
 | Arremessador | 9 | 10 | 0,4% |
 | Brutamontes | 25 | 30 | 1,0% |
 
-2. **Chefe da área** (por abate com crédito): 500 Moedas, 300 XP, **1 Fragmento de Poder garantido**, 10% de chance de Poção de sorte. Limite: o Fragmento garantido só vale 1 vez a cada `bossFragmentCooldown` (20 min) por jogador; depois disso o chefe dá só Moedas e XP.
-3. **Missões dos NPCs** (Missões e NPC): cada missão dá Moedas (100–250) e XP; **a cada 2 missões** a recompensa inclui 1 Fragmento, alternando entre Fragmento de mundo e Fragmento de Poder (decisão do Renan: os NPCs dão os dois tipos); nas outras missões as Moedas são +50% (ver fórmula 1 para o porquê). Missões não se repetem rápido (ver Missões).
+2. **Chefe da área** (por abate com crédito): 500 MultiChips, 300 XP, **1 Fragmento de Poder garantido**, 10% de chance de Poção de sorte. Limite: o Fragmento garantido só vale 1 vez a cada `bossFragmentCooldown` (20 min) por jogador; depois disso o chefe dá só MultiChips e XP.
+3. **Missões dos NPCs** (Missões e NPC): cada missão dá MultiChips (100–250) e XP; **a cada 2 missões** a recompensa inclui 1 Fragmento, alternando entre Fragmento de mundo e Fragmento de Poder (decisão do Renan: os NPCs dão os dois tipos); nas outras missões as MultiChips são +50% (ver fórmula 1 para o porquê). Missões não se repetem rápido (ver Missões).
 4. **Fragmento no mapa** (regra 9).
-5. **Liberar poder** (Roleta, regra 14): Comum 100, Raro 250, Épico 600, Lendário 1.500, Insano 4.000 Moedas.
-6. **Entrada:** jogador novo começa com 1 Fragmento de Poder (onboarding) e 0 Moedas.
+5. **Liberar poder** (Roleta, regra 14): Comum 100, Raro 250, Épico 600, Lendário 1.500, Insano 4.000 MultiChips.
+6. **Entrada:** jogador novo começa com 1 Fragmento de Poder (onboarding) e 0 MultiChips.
 
 **Gastos (sinks)**
 
@@ -55,11 +55,11 @@ O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPC
 
 | Item | Preço | Limite |
 |---|---|---|
-| Fragmento de Poder | 3.000 Moedas | 3 por dia (renova à meia-noite de Brasília) |
-| Poção de sorte (15 min) | 1.500 Moedas | 2 por dia |
-| Poção de XP (15 min) | 800 Moedas | sem limite |
+| Fragmento de Poder | 3.000 MultiChips | 3 por dia (renova à meia-noite de Brasília) |
+| Poção de sorte (15 min) | 1.500 MultiChips | 2 por dia |
+| Poção de XP (15 min) | 800 MultiChips | sem limite |
 
-8. **Despertar** (Treino e Despertar): custo em Moedas definido lá; alvo de referência **5.000 Moedas** para o primeiro Despertar de um poder.
+8. **Despertar** (Treino e Despertar): custo em MultiChips definido lá; alvo de referência **5.000 MultiChips** para o primeiro Despertar de um poder.
 
 **Fragmento no mapa**
 
@@ -96,7 +96,7 @@ Evento de Fragmento no mapa (por servidor):
 | Dados do jogador | Toda mudança por funções (ex.: `addCurrency`, `spendFragment`) |
 | Rede e validação | `PickUpFragment` e compra no Mercador conferidos no servidor |
 | Área e mundo | Pontos de aparição do Fragmento e nomes de lugares |
-| HUD | Moedas, Fragmentos, poções ativas, aviso do mapa |
+| HUD | MultiChips, Fragmentos, poções ativas, aviso do mapa |
 | Loja (VS), Loja rotativa (VS) | Usarão estas mesmas tabelas |
 
 ## Formulas
@@ -117,10 +117,10 @@ The fragments_per_hour formula is defined as:
 | mapPickups/h | float | 0–1 | calculated | ~6 eventos/h divididos entre os jogadores ativos |
 | shopBuys/h | float | 0–1 | calculated | Limitado a 3 por dia |
 
-**Output Range:** jogador médio (240 abates, 4 missões, 1 chefe, 0,4 do mapa, 0,5 da loja) ≈ 1,2 + 4 + 1 + 0,4 + 0,5 ≈ **7,1/h**. *Isso ficou acima do alvo de 4–5/h*, então o desenho final usa **missões dando Fragmento a cada 2 missões** (alternando com Moedas extras): 1,2 + 2 + 1 + 0,4 + 0,5 ≈ **5,1/h**. Mínimo (só inimigos, sem missão) ≈ 1,2/h; máximo prático (chefe a cada 20 min, missões rápidas) ≈ 7/h.
+**Output Range:** jogador médio (240 abates, 4 missões, 1 chefe, 0,4 do mapa, 0,5 da loja) ≈ 1,2 + 4 + 1 + 0,4 + 0,5 ≈ **7,1/h**. *Isso ficou acima do alvo de 4–5/h*, então o desenho final usa **missões dando Fragmento a cada 2 missões** (alternando com MultiChips extras): 1,2 + 2 + 1 + 0,4 + 0,5 ≈ **5,1/h**. Mínimo (só inimigos, sem missão) ≈ 1,2/h; máximo prático (chefe a cada 20 min, missões rápidas) ≈ 7/h.
 **Example:** 5 Fragmentos/h → 1 Lendário+ a cada ~16 rolagens (Roleta, fórmula 4) ≈ **3,2 horas** de jogo, dentro do alvo de 3–5 h.
 
-**2. Moedas por hora e equilíbrio com os gastos**
+**2. MultiChips por hora e equilíbrio com os gastos**
 
 The coins_per_hour formula is defined as:
 
@@ -129,13 +129,13 @@ The coins_per_hour formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| coins(tipo) | int | 9–25 | data file | Moedas por abate |
-| missionCoins | int | 100–250 (média 175) | data file (Missões) | Moedas por missão |
+| coins(tipo) | int | 9–25 | data file | MultiChips por abate |
+| missionCoins | int | 100–250 (média 175) | data file (Missões) | MultiChips por missão |
 | releaseValue | int | 100–4.000 | data file | Liberar poder |
 | liberações/h | float | ~3 | calculated | Jogador libera ~60% do que rola (quase tudo Comum/Raro) |
 
-**Output Range:** jogador médio ≈ 240 × 12 + 4 × 175 + 1 × 500 + 3 × 160 ≈ 2.880 + 700 + 500 + 480 ≈ **4.560 Moedas/h**.
-**Gastos de referência:** 3 Fragmentos/dia = 9.000; 1º Despertar = 5.000; poções 800–1.500. Um jogador de 1 h por dia junta ~4.500 e precisa escolher entre Fragmento e Despertar (decisão interessante); um jogador de 3 h por dia (~13.700) consegue as duas. Sem troca e sem compra por Robux no MVP, não há inflação de mercado; as Moedas acumulam só para quem não gasta, o que é aceitável.
+**Output Range:** jogador médio ≈ 240 × 12 + 4 × 175 + 1 × 500 + 3 × 160 ≈ 2.880 + 700 + 500 + 480 ≈ **4.560 MultiChips/h**.
+**Gastos de referência:** 3 Fragmentos/dia = 9.000; 1º Despertar = 5.000; poções 800–1.500. Um jogador de 1 h por dia junta ~4.500 e precisa escolher entre Fragmento e Despertar (decisão interessante); um jogador de 3 h por dia (~13.700) consegue as duas. Sem troca e sem compra por Robux no MVP, não há inflação de mercado; as MultiChips acumulam só para quem não gasta, o que é aceitável.
 
 **3. Chance de pegar o Fragmento do mapa**
 
@@ -160,7 +160,7 @@ The map_pickup_share formula is defined as:
 - **If o Fragmento aparece num ponto e todos os pontos têm jogador perto**: escolhe o ponto com menos jogadores.
 - **If o jogador já comprou 3 Fragmentos hoje**: o botão mostra "Volte amanhã (renova à meia-noite)".
 - **If a meia-noite passa com o jogador online**: o limite diário renova na hora para ele (relógio do servidor em horário de Brasília).
-- **If Moedas chegam a um número muito grande**: teto de `currencyCap` 10.000.000; acima disso as Moedas extras não entram e aparece aviso (previne números absurdos por bug).
+- **If MultiChips chegam a um número muito grande**: teto de `currencyCap` 10.000.000; acima disso as MultiChips extras não entram e aparece aviso (previne números absurdos por bug).
 - **If uma recompensa falha ao gravar**: segue Dados do jogador (fica em memória e regrava).
 - **If o jogador mata inimigos de nível muito abaixo do dele**: no MVP só há uma área, então não se aplica; áreas futuras reduzem a recompensa de áreas antigas (Alpha).
 - **If uma conta "estaciona" perto de um ponto de aparição sem lutar**: não consegue pegar (regra 12).
@@ -186,16 +186,16 @@ The map_pickup_share formula is defined as:
 | Chance de Fragmento por inimigo | 0,4% / 1,0% | 0,2–1% | Farm de inimigo vira o único jeito | Lutar não dá esperança |
 | Fragmento por missão | a cada 2 | 1–3 | Missão vira farm | NPC sem graça |
 | bossFragmentCooldown | 20 min | 10–40 | — | Farm de chefe |
-| Preço do Fragmento no Mercador / limite | 3.000 / 3 por dia | 2.000–5.000 / 1–5 | Moedas sem uso | Moedas compram sorte demais |
+| Preço do Fragmento no Mercador / limite | 3.000 / 3 por dia | 2.000–5.000 / 1–5 | MultiChips sem uso | MultiChips compram sorte demais |
 | mapSpawnInterval | 8–12 min | 5–20 | Evento esquecido | Evento banal |
 | pickupChannel | 1,5 s | 1–3 s | Frustrante | Sem disputa |
 | releaseValue | 100 a 4.000 | — | Liberar vira farm | Ninguém libera |
 
-*Interações:* Fragmentos/h e as chances da Roleta (fórmula 4 de lá) decidem quanto tempo leva um Lendário; custo do Despertar e Moedas/h decidem quanto tempo leva despertar.
+*Interações:* Fragmentos/h e as chances da Roleta (fórmula 4 de lá) decidem quanto tempo leva um Lendário; custo do Despertar e MultiChips/h decidem quanto tempo leva despertar.
 
 ## Visual/Audio Requirements
 
-Fragmento de Poder no mapa: cristal flutuante girando, com feixe de luz branca subindo ao céu (visível em toda a área) e um som de "chamado" ao aparecer; a barra de 1,5 s aparece sobre quem está pegando. Fragmento de mundo tem a cor do estilo do mundo. Moedas voam para o jogador ao matar um inimigo. Nenhum vermelho.
+Fragmento de Poder no mapa: cristal flutuante girando, com feixe de luz branca subindo ao céu (visível em toda a área) e um som de "chamado" ao aparecer; a barra de 1,5 s aparece sobre quem está pegando. Fragmento de mundo tem a cor do estilo do mundo. MultiChips voam para o jogador ao matar um inimigo. Nenhum vermelho.
 
 ## Game Feel
 
@@ -203,7 +203,7 @@ O aviso do Fragmento no mapa deve fazer o servidor inteiro correr ("corre!"): so
 
 ## UI Requirements
 
-Contador de Moedas e Fragmentos (por tipo) no HUD; aviso grande do Fragmento no mapa; barra de 1,5 s; tela do Mercador com preço, limite diário e tempo até renovar; poções ativas com tempo restante.
+Contador de MultiChips e Fragmentos (por tipo) no HUD; aviso grande do Fragmento no mapa; barra de 1,5 s; tela do Mercador com preço, limite diário e tempo até renovar; poções ativas com tempo restante.
 
 📌 **UX Flag — Economia**: rodar `/ux-design` para a tela do Mercador e os contadores na Pré-produção.
 
@@ -222,13 +222,13 @@ Contador de Moedas e Fragmentos (por tipo) no HUD; aviso grande do Fragmento no 
 
 *Testes automáticos (lógica):*
 
-- **GIVEN** um Capanga morto por um jogador com crédito, **WHEN** a recompensa é dada, **THEN** ele ganha 10 Moedas e 12 XP.
+- **GIVEN** um Capanga morto por um jogador com crédito, **WHEN** a recompensa é dada, **THEN** ele ganha 10 MultiChips e 12 XP.
 - **GIVEN** 100.000 abates simulados de Capanga com semente fixa, **WHEN** conta Fragmentos, **THEN** fica entre 0,36% e 0,44%.
-- **GIVEN** um jogador que ganhou o Fragmento do chefe há 10 min, **WHEN** mata o chefe de novo, **THEN** ganha 500 Moedas e 300 XP, sem Fragmento.
-- **GIVEN** a 2ª missão concluída do jogador, **WHEN** recebe a recompensa, **THEN** inclui 1 Fragmento; na 3ª, não inclui e as Moedas são +50%.
+- **GIVEN** um jogador que ganhou o Fragmento do chefe há 10 min, **WHEN** mata o chefe de novo, **THEN** ganha 500 MultiChips e 300 XP, sem Fragmento.
+- **GIVEN** a 2ª missão concluída do jogador, **WHEN** recebe a recompensa, **THEN** inclui 1 Fragmento; na 3ª, não inclui e as MultiChips são +50%.
 - **GIVEN** 3 Fragmentos comprados hoje, **WHEN** tenta comprar o 4º, **THEN** é recusado e nada é gasto.
-- **GIVEN** 2.999 Moedas, **WHEN** tenta comprar um Fragmento, **THEN** é recusado.
-- **GIVEN** liberar um Épico, **WHEN** confirma, **THEN** ganha 600 Moedas e o poder some do inventário.
+- **GIVEN** 2.999 MultiChips, **WHEN** tenta comprar um Fragmento, **THEN** é recusado.
+- **GIVEN** liberar um Épico, **WHEN** confirma, **THEN** ganha 600 MultiChips e o poder some do inventário.
 - **GIVEN** um jogador que não causou dano há 6 min, **WHEN** tenta pegar o Fragmento do mapa, **THEN** é recusado com aviso.
 - **GIVEN** um jogador segurando F há 1,0 s, **WHEN** leva dano, **THEN** o progresso zera.
 
@@ -241,7 +241,7 @@ Contador de Moedas e Fragmentos (por tipo) no HUD; aviso grande do Fragmento no 
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Nome final da moeda (provisório "Moedas") | Renan | Antes da arte do HUD |
+| Cor do MultiChip (o esboço usa ciano, perto da cor do Espírito #22E3D0) | Renan / art bible | Antes da arte do HUD |
 | Custo final do Despertar | Treino e Despertar | GDD de Treino |
 | Preços em Robux (Fragmentos, poções) | Loja e monetização | Vertical Slice |
 | Ritmo real de abates por hora | Playtest | Depois do primeiro build jogável |
