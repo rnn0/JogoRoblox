@@ -1,0 +1,30 @@
+{
+  "name": "TesteLag",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "LagTestShared": {
+        "$path": "shared"
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "LagTest": {
+        "$path": "server"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$properties": {
+        "EnableMouseLockOption": false
+      },
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "LagTestClient": {
+          "$path": "client/LagTestClient.client.luau"
+        }
+      }
+    }
+  }
+}
