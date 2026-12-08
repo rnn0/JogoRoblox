@@ -193,9 +193,9 @@ ResultRemote.OnClientEvent:Connect(function(kind: string, data: any)
 			showBanner("ESQUIVOU", Color3.fromRGB(200, 200, 255))
 		end
 		pushLog(string.format(
-			"Inimigo: tela=%s (margem %dms) com=%s sem=%s espera=%dms",
+			"Inimigo: tela=%s (%s) com=%s sem=%s espera=%dms",
 			if data.screenDodged then "esquivou" else "não",
-			data.screenMarginMs,
+			if data.screenMarginMs then string.format("margem %dms", data.screenMarginMs) else "sem esquiva",
 			if data.hurtComp then "levou" else "salvo",
 			if data.hurtPlain then "levou" else "salvo",
 			data.graceMs

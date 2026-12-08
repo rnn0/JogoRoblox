@@ -19,6 +19,7 @@ return {
 	historySeconds = 1.0,
 	pingInterval = 2,
 	rttAlpha = 0.2,
+	rttWarmup = 5, -- seconds after joining whose echo samples are ignored (loading makes them huge)
 	formatPastLimit = 2,
 	formatFutureLimit = 0.5,
 	cooldownGrace = 0.08,

@@ -112,6 +112,7 @@ type PlayerState = {
 	lastDodgeReceive: number,
 	lastDodgeAccepted: number,
 	lastDodgeRaw: number,
+	joinedAt: number,
 }
 local states: { [Player]: PlayerState } = {}
 
@@ -124,6 +125,7 @@ local function addPlayer(player: Player)
 		lastDodgeReceive = -math.huge,
 		lastDodgeAccepted = -math.huge,
 		lastDodgeRaw = -math.huge,
+		joinedAt = now(),
 	}
 end
 Players.PlayerAdded:Connect(addPlayer)
@@ -175,6 +177,9 @@ PingRemote.OnServerEvent:Connect(function(player: Player, id: any)
 	local sent = state.pings[id]
 	if sent then
 		state.pings[id] = nil
+		if now() - state.joinedAt < Config.rttWarmup then
+			return
+		end
 		state.rtt:addSample(now() - sent)
 		player:SetAttribute("RttMs", math.floor(effectiveRtt(player, state) * 1000 + 0.5))
 	end
@@ -307,7 +312,9 @@ local function strikePlayer(player: Player, state: PlayerState, center: Vector3,
 
 	-- What the player's own screen showed: dodge pressed before the fill ended (synced clock).
 	local screenDodged = state.lastDodgeRaw <= strikeTime and strikeTime < state.lastDodgeRaw + Config.dodgeIFrames
-	local screenMarginMs = math.floor((strikeTime - state.lastDodgeRaw) * 1000 + 0.5)
+	-- Only a dodge pressed in the last second counts as "tried to dodge this strike".
+	local sinceDodge = strikeTime - state.lastDodgeRaw
+	local screenMarginMs: number? = if sinceDodge > -1 and sinceDodge < 1 then math.floor(sinceDodge * 1000 + 0.5) else nil
 
 	local rtt = effectiveRtt(player, state)
 	local grace = LagComp.defenderGrace(rtt, Config)
@@ -338,11 +345,11 @@ local function strikePlayer(player: Player, state: PlayerState, center: Vector3,
 			graceMs = math.floor(grace * 1000 + 0.5),
 		})
 		print(string.format(
-			"[TesteLag] Golpe no %s | área=%s esquivou_na_tela=%s (margem %d ms) | com=%s sem=%s perfeita=%s | espera %d ms",
+			"[TesteLag] Golpe no %s | área=%s esquivou_na_tela=%s (%s) | com=%s sem=%s perfeita=%s | espera %d ms",
 			player.Name,
 			tostring(inArea),
 			tostring(screenDodged),
-			screenMarginMs,
+			if screenMarginMs then string.format("margem %d ms", screenMarginMs) else "sem esquiva recente",
 			if hurtComp then "levou" else "salvo",
 			if hurtPlain then "levou" else "salvo",
 			tostring(inArea and safe and perfect),
