@@ -27,13 +27,22 @@ Se aparecer erro vermelho no Output, copie e cole na conversa que eu corrijo.
 | Tecla | O que faz |
 |---|---|
 | Clique | Combo de 4 golpes; o 4º é pesado e arremessa |
-| E | Habilidade do seu poder (precisa ter rolado um) |
-| Q | Esquiva: dash curto com invencibilidade (andando, vai pra direção que você anda; parado, pula pra trás) |
-| R | Rolar um poder (gasta 1 Fragmento de Flecha; você começa com 3) |
+| Q / E / R | As 3 habilidades do seu poder (precisa ter rolado um) |
+| Shift | Esquiva: dash curto com invencibilidade (andando, vai pra direção que você anda; parado, pula pra trás) |
+| Botão **ROLAR PODER** (canto inferior direito) | Rola um poder com animação (gasta 1 Fragmento de Flecha; você começa com 3) |
 
-Os golpes vão na direção do **mouse**. Com o **Espírito Guardião**, o espírito fica flutuando atrás de você e é ele quem dá o combo e a habilidade, com mais alcance (ideia do Renan no primeiro teste). Os inimigos ficam **vermelhos** antes de atacar: é a hora de esquivar. Um golpe pesado (4º do combo ou final da habilidade) cancela o ataque deles. Cada inimigo derrotado tem 40% de chance de dar um Fragmento.
+O Shift Lock é desligado pelo script porque o Shift virou esquiva. Se mesmo assim o Shift travar a câmera, clique em **StarterPlayer** no Explorador e desmarque **EnableMouseLockOption** nas Propriedades.
 
-**Poderes:** Espírito Guardião (um espírito aparece e solta uma rajada de socos, com um soco final que arremessa) e Broca Espiral (você avança com uma broca que atravessa os inimigos). A raridade (Comum 50%, Raro 28%, Épico 14%, Lendário 6%, Insano 2%) aumenta o dano e muda a cor da aura.
+Os golpes vão na direção do **mouse**. Os inimigos ficam **vermelhos** antes de atacar: é a hora de esquivar. Um golpe pesado cancela o ataque deles. Cada inimigo derrotado tem 40% de chance de dar um Fragmento.
+
+### Habilidades
+
+| Poder | Q | E | R |
+|---|---|---|---|
+| **Espírito Guardião** (o espírito flutua atrás de você e dá o combo com mais alcance, ideia do Renan) | **Rajada**: chuva de socos na direção do mouse (6s) | **Soco Distante**: o espírito avança longe e dá um soco pesado (4s) | **Contra-ataque**: por 1s, se um inimigo te atacar, o espírito bloqueia e revida forte (8s) |
+| **Broca Espiral** | **Investida**: você avança girando a broca e atravessa os inimigos (6s) | **Broca Ascendente**: joga os inimigos da frente pro alto (5s) | **Broca Gigante**: uma broca enorme gira ao seu redor e arremessa todo mundo perto (12s) |
+
+A raridade (Comum 50%, Raro 28%, Épico 14%, Lendário 6%, Insano 2%) aumenta o dano e muda a cor da aura e dos efeitos.
 
 ## O que observar enquanto joga
 

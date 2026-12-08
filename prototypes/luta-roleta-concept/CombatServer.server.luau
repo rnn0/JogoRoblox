@@ -54,6 +54,23 @@ local RARITIES = {
 }
 local POWERS = { "Espírito Guardião", "Broca Espiral" }
 
+-- Three abilities per power, on Q / E / R. cd = cooldown in seconds.
+local ABILITIES = {
+	["Espírito Guardião"] = {
+		Q = { name = "Rajada", cd = 6 },
+		E = { name = "Soco Distante", cd = 4 },
+		R = { name = "Contra-ataque", cd = 8 },
+	},
+	["Broca Espiral"] = {
+		Q = { name = "Investida", cd = 6 },
+		E = { name = "Broca Ascendente", cd = 5 },
+		R = { name = "Broca Gigante", cd = 12 },
+	},
+}
+
+-- Shift is the dodge, so turn off Shift Lock (it also uses Shift).
+game:GetService("StarterPlayer").EnableMouseLockOption = false
+
 local SPAWN_POINTS = {
 	Vector3.new(25, 5, 25),
 	Vector3.new(-25, 5, 25),
@@ -65,6 +82,7 @@ local SPAWN_POINTS = {
 -- Player state
 ---------------------------------------------------------------------------
 local state = {}
+local spirits = {} -- [player] = Guardian Spirit parts (see Powers)
 
 local function getState(p)
 	local s = state[p]
@@ -74,7 +92,8 @@ local function getState(p)
 			rarity = nil,
 			combo = 0,
 			lastM1 = 0,
-			lastAbility = -100,
+			lastAbility = { Q = -100, E = -100, R = -100 },
+			counterUntil = 0,
 			lastDodge = -100,
 			invulnUntil = 0,
 			fragments = T.startFragments,
@@ -105,7 +124,7 @@ local function sendState(p)
 		rarity = s.rarity and s.rarity.name or nil,
 		color = s.rarity and s.rarity.color or nil,
 		fragments = s.fragments,
-		abilityCooldown = T.abilityCooldown,
+		abilities = s.power and ABILITIES[s.power] or nil,
 		dodgeCooldown = T.dodgeCooldown,
 	})
 end
@@ -149,6 +168,7 @@ end
 
 local function onPlayerAdded(p)
 	getState(p)
+	p.DevEnableMouseLock = false
 	p.CharacterAdded:Connect(function()
 		task.wait(0.5)
 		applyAura(p)
@@ -175,6 +195,28 @@ local function enemiesInBox(cf, size)
 	local seen = {}
 	local list = {}
 	for _, part in ipairs(workspace:GetPartBoundsInBox(cf, size, params)) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		while model and model.Parent ~= enemiesFolder do
+			model = model:FindFirstAncestorOfClass("Model")
+		end
+		if model and not seen[model] then
+			seen[model] = true
+			local hum = model:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health > 0 then
+				table.insert(list, model)
+			end
+		end
+	end
+	return list
+end
+
+local function enemiesInRadius(center, radius)
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { enemiesFolder }
+	local seen = {}
+	local list = {}
+	for _, part in ipairs(workspace:GetPartBoundsInRadius(center, radius, params)) do
 		local model = part:FindFirstAncestorOfClass("Model")
 		while model and model.Parent ~= enemiesFolder do
 			model = model:FindFirstAncestorOfClass("Model")
@@ -296,6 +338,21 @@ enemyAttack = function(model, target)
 	end
 	local s = getState(target)
 	local dist = (tRoot.Position - root.Position).Magnitude
+	if os.clock() < s.counterUntil and dist < T.enemyRange + 4 then
+		-- Guardian Spirit counter: block the hit and punish the attacker.
+		s.counterUntil = 0
+		local away = Vector3.new(root.Position.X - tRoot.Position.X, 0, root.Position.Z - tRoot.Position.Z)
+		away = away.Magnitude > 0.01 and away.Unit or Vector3.new(0, 0, 1)
+		local sp = spirits[target]
+		if sp then
+			sp.attackDir = away
+			sp.attackUntil = os.clock() + 0.4
+		end
+		local mult = s.rarity and s.rarity.mult or 1
+		damageEnemy(target, model, 25 * mult, away * 100 + Vector3.new(0, 45, 0), true)
+		remote:FireClient(target, "Countered", tRoot.Position)
+		return
+	end
 	if dist > T.enemyRange + 1.5 or os.clock() < s.invulnUntil then
 		remote:FireClient(target, "Dodged", tRoot.Position)
 		return
@@ -373,7 +430,6 @@ local SPIRIT_REACH = 4.5 -- how far in front of the player the spirit steps to s
 local SPIRIT_HIT_CENTER = 7 -- hitbox centre distance from the player
 local SPIRIT_HIT_SIZE = Vector3.new(6, 6, 7)
 
-local spirits = {} -- [player] = { body, head, color, attackUntil, attackDir }
 
 local function removeSpirit(p)
 	local sp = spirits[p]
@@ -425,9 +481,10 @@ game:GetService("RunService").Heartbeat:Connect(function()
 			local bob = math.sin(now * 3) * 0.25
 			local cf
 			if now < sp.attackUntil and sp.attackDir then
-				local pos = root.Position + sp.attackDir * SPIRIT_REACH + Vector3.new(0, 0.5, 0)
+				local pos = root.Position + sp.attackDir * (sp.reach or SPIRIT_REACH) + Vector3.new(0, 0.5, 0)
 				cf = CFrame.lookAt(pos, pos + sp.attackDir)
 			else
+				sp.reach = nil
 				cf = root.CFrame * CFrame.new(1.8, 1 + bob, 1.6)
 			end
 			sp.body.CFrame = cf
@@ -523,6 +580,97 @@ local function drillDash(p, mult, color, dir)
 	Debris:AddItem(drill, 0.1)
 end
 
+local function spiritLongPunch(p, mult, dir)
+	local sp = spirits[p]
+	local root = getCharacterRoot(p)
+	if not sp or not root then
+		return
+	end
+	sp.attackDir = dir
+	sp.reach = 10
+	sp.attackUntil = os.clock() + 0.45
+	task.wait(0.12) -- tiny wind-up so the lunge reads
+	root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+	local fist = makePart(Vector3.new(2.2, 2.2, 2.2), sp.body.Color, 0.1)
+	fist.Shape = Enum.PartType.Ball
+	fist.CFrame = CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0.5, -13)
+	fist.Parent = workspace
+	Debris:AddItem(fist, 0.2)
+	local cf = CFrame.lookAt(root.Position, root.Position + dir) * CFrame.new(0, 0, -12)
+	for _, m in ipairs(enemiesInBox(cf, Vector3.new(5, 6, 8))) do
+		damageEnemy(p, m, 22 * mult, dir * 100 + Vector3.new(0, 40, 0), true)
+	end
+end
+
+local function spiritCounter(p, dir)
+	local s = getState(p)
+	local sp = spirits[p]
+	s.counterUntil = os.clock() + 1.0
+	if sp then
+		sp.attackDir = dir
+		sp.reach = 2.5
+		sp.attackUntil = os.clock() + 1.0
+	end
+	remote:FireClient(p, "Toast", "Contra-ataque! Deixe o inimigo atacar...")
+end
+
+local function drillUppercut(p, mult, color, dir)
+	local root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+	local aim = CFrame.lookAt(root.Position, root.Position + dir)
+	local drill = makePart(Vector3.new(5, 1.8, 1.8), color, 0.1)
+	drill.Shape = Enum.PartType.Cylinder
+	-- Point the cylinder (X axis) straight up, in front of the player.
+	drill.CFrame = aim * CFrame.new(0, 1, -3.5) * CFrame.Angles(0, 0, math.rad(90))
+	drill.Parent = workspace
+	for _, m in ipairs(enemiesInBox(aim * CFrame.new(0, 1, -4), Vector3.new(7, 8, 7))) do
+		damageEnemy(p, m, 14 * mult, dir * 10 + Vector3.new(0, 85, 0), true)
+	end
+	for i = 1, 6 do
+		drill.CFrame = drill.CFrame * CFrame.new(0.6, 0, 0) * CFrame.Angles(0.8, 0, 0)
+		task.wait(0.03)
+	end
+	drill:Destroy()
+end
+
+local function giantDrill(p, mult, color)
+	local root = getCharacterRoot(p)
+	if not root then
+		return
+	end
+	local drill = makePart(Vector3.new(18, 3, 3), color, 0.15)
+	drill.Shape = Enum.PartType.Cylinder
+	drill.Parent = workspace
+	local ticks = 15
+	for i = 1, ticks do
+		root = getCharacterRoot(p)
+		if not root then
+			break
+		end
+		-- Sweep around the player like a giant propeller.
+		drill.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, i * 0.9, 0) * CFrame.Angles(i * 0.8, 0, 0)
+		local final = i == ticks
+		for _, m in ipairs(enemiesInRadius(root.Position, 10)) do
+			local mroot = m:FindFirstChild("HumanoidRootPart")
+			local out = mroot and Vector3.new(mroot.Position.X - root.Position.X, 0, mroot.Position.Z - root.Position.Z)
+				or Vector3.new(0, 0, 1)
+			out = out.Magnitude > 0.01 and out.Unit or Vector3.new(0, 0, 1)
+			if final then
+				damageEnemy(p, m, 15 * mult, out * 90 + Vector3.new(0, 50, 0), true)
+			elseif i % 2 == 0 then
+				damageEnemy(p, m, 4 * mult, out * 8, false)
+			end
+		end
+		task.wait(0.1)
+	end
+	drill:Destroy()
+end
+
 local function rollRarity()
 	local roll = math.random() * 100
 	local acc = 0
@@ -538,7 +686,7 @@ end
 ---------------------------------------------------------------------------
 -- Client requests
 ---------------------------------------------------------------------------
-remote.OnServerEvent:Connect(function(p, action, aimDir)
+remote.OnServerEvent:Connect(function(p, action, arg1, arg2)
 	local s = getState(p)
 	local now = os.clock()
 
@@ -588,7 +736,7 @@ remote.OnServerEvent:Connect(function(p, action, aimDir)
 		local finisher = s.combo == 4
 		local mult = s.rarity and s.rarity.mult or 1
 		local dmg = (finisher and T.m1FinisherDamage or T.m1Damage) * mult
-		local dir = flatDir(root, aimDir)
+		local dir = flatDir(root, arg1)
 		local sp = s.power == "Espírito Guardião" and spirits[p] or nil
 		local cf, size
 		if sp then
@@ -609,19 +757,38 @@ remote.OnServerEvent:Connect(function(p, action, aimDir)
 			remote:FireAllClients("Swing", p.UserId, s.combo)
 		end
 	elseif action == "Ability" then
+		local slot = arg1
 		if not s.power then
-			remote:FireClient(p, "Toast", "Aperte R pra rolar um poder primeiro!")
+			remote:FireClient(p, "Toast", "Role um poder no botão da tela primeiro!")
 			return
 		end
-		if now - s.lastAbility < T.abilityCooldown then
+		local info = ABILITIES[s.power][slot]
+		if not info then
 			return
 		end
-		s.lastAbility = now
+		if now - s.lastAbility[slot] < info.cd then
+			return
+		end
+		s.lastAbility[slot] = now
+		local dir = flatDir(root, arg2)
+		local mult, color = s.rarity.mult, s.rarity.color
 		if s.power == "Espírito Guardião" then
-			ensureSpirit(p, s.rarity.color)
-			task.spawn(spiritBarrage, p, s.rarity.mult, flatDir(root, aimDir))
+			ensureSpirit(p, color)
+			if slot == "Q" then
+				task.spawn(spiritBarrage, p, mult, dir)
+			elseif slot == "E" then
+				task.spawn(spiritLongPunch, p, mult, dir)
+			else
+				spiritCounter(p, dir)
+			end
 		else
-			task.spawn(drillDash, p, s.rarity.mult, s.rarity.color, flatDir(root, aimDir))
+			if slot == "Q" then
+				task.spawn(drillDash, p, mult, color, dir)
+			elseif slot == "E" then
+				task.spawn(drillUppercut, p, mult, color, dir)
+			else
+				task.spawn(giantDrill, p, mult, color)
+			end
 		end
 	elseif action == "Dodge" then
 		if now - s.lastDodge < T.dodgeCooldown then
