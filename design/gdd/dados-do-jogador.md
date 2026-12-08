@@ -2,7 +2,7 @@
 
 > **Status**: Designed (pending review)
 > **Author**: Renan + Claude
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-08 (ADR-0002)
 > **Last Verified**: 2026-12-08
 > **Implements Pillar**: Pilar 1 (O poder é seu): o poder que o jogador conquistou nunca pode sumir
 > **Creative Director Review (CD-GDD-ALIGN)**: SKIPPED 2026-12-08 — lean mode
@@ -42,7 +42,6 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 | `flags` | Tutorial feito, primeira entrada, Fragmento grátis recebido | Tutorial |
 | `stats` | Tempo de jogo, poderes rolados, chefes vencidos (para métricas) | Métricas |
 | `settings` | Volumes por grupo, tremor, clarões, números de aliados | HUD e interface, Efeitos e sons |
-| `session` | Trava: `serverId` e `lockedAt` | Este sistema |
 
 **Regras**
 
@@ -50,12 +49,12 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 2. **Só o servidor lê e grava.** O cliente recebe uma cópia do que precisa mostrar.
 3. **Salva-se só ids e números**, nunca nomes ou textos (o Catálogo dá os nomes).
 4. **Toda gravação usa `UpdateAsync`**, que lê o valor atual antes de gravar. Nunca `SetAsync` em dados existentes (recomendação oficial: [boas práticas de data stores](https://create.roblox.com/docs/cloud-services/data-stores/best-practices)).
-5. **Trava de sessão ao entrar:** o servidor grava seu `serverId` e a hora em `session`. Se outro servidor ainda tem a trava e ela tem menos de `lockExpiry` (5 min), este servidor tenta de novo algumas vezes (ver Formulas). Se a trava não liberar, o jogador recebe "Seus dados ainda estão sendo salvos em outro servidor. Entre de novo em alguns segundos." e é desconectado sem nada ser gravado.
-6. **Toda gravação confere a trava:** se `session.serverId` não é este servidor, a gravação é cancelada (outro servidor assumiu) e o caso vai para o log.
+5. **Trava de sessão ao entrar** (ProfileStore, [ADR-0002](../../docs/architecture/adr-0002-salvamento-do-jogador.md)): o servidor pega a trava da chave. Se outro servidor ainda tem a trava, este pede que ele grave e solte; o jogador espera na tela de carregamento. Se o outro não responder em ~45 s (servidor caiu), este assume a trava. Se nada der certo em `loadTimeout` (60 s), vale a regra 8. A trava fica nos metadados da ProfileStore, fora do formato salvo.
+6. **Toda gravação confere a trava:** se outro servidor assumiu, a gravação é cancelada, o caso vai para o log e o jogador, se ainda estiver neste servidor, recebe "Seus dados foram abertos em outro servidor." e é desconectado.
 7. **Quando salvar:**
    - **Automático** a cada `autosaveInterval` (180 s), com um atraso aleatório inicial por jogador para os servidores não salvarem todos juntos.
    - **Importante:** logo depois de rolar um poder, despertar, comprar ou concluir missão, com um intervalo mínimo de `minWriteGap` (7 s) entre gravações da mesma chave; se cair dentro do intervalo, a gravação fica marcada e acontece assim que o intervalo acabar.
-   - **Ao sair:** grava e libera a trava (`session` vazio).
+   - **Ao sair:** grava e libera a trava (`EndSession` da ProfileStore).
    - **Servidor fechando:** em `BindToClose`, grava todos os jogadores em paralelo e libera as travas.
 8. **Falha ao carregar = não joga.** Se o carregamento falhar depois das tentativas, o jogador recebe "Não conseguimos carregar seus dados. Tente entrar de novo." e é desconectado. Nada é gravado para esse jogador.
 9. **Jogador novo** (chave não existe): cria o registro padrão: nível 1, 0 MultiChips, `fragments.poder = 1` (o Fragmento grátis do onboarding), nenhum poder, versão atual do formato.
@@ -95,7 +94,9 @@ Todos os sistemas mudam os dados por funções deste sistema (ex.: `addPower`, `
 
 ## Formulas
 
-**1. Espera entre tentativas (carregar, gravar, pegar a trava)**
+> *ADR-0002:* as fórmulas 1 e 2 agora são as constantes da ProfileStore. A fórmula 1 ficou só como referência; a 2 virou o teste de configuração abaixo.
+
+**1. Espera entre tentativas (carregar, gravar, pegar a trava) — substituída pela ProfileStore**
 
 The retry_delay formula is defined as:
 
@@ -113,7 +114,9 @@ The retry_delay formula is defined as:
 **Output Range:** 1 a 8,5 s por espera. Total máximo antes de desistir: 1+2+4+8+8 = 23 s (+ até 2,5 s de jitter).
 **Example:** tentativa 3 = min(1 × 4, 8) + 0,3 = 4,3 s.
 
-**2. Margem da trava de sessão**
+**2. Margem da trava de sessão — substituída (ADR-0002)**
+
+Com a ProfileStore, a regra vira: `assumeDead (630 s) > autosaveInterval + espalhamento` e `loadTimeout ≥ 5 + 40 + 10 s`. O texto abaixo é o original, mantido como referência.
 
 The lock_margin formula is defined as:
 
@@ -150,8 +153,8 @@ The save_size formula is defined as:
 
 ## Edge Cases
 
-- **If o servidor cai sem salvar** (crash): o jogador perde no máximo o que fez desde a última gravação (até 180 s, ou até 7 s depois de um evento importante). A trava fica presa até `lockExpiry` (5 min); ao entrar de novo antes disso, as tentativas (fórmula 1) podem não bastar e ele vê a mensagem da regra 5. *Decisão aceita: 5 min de espera rara é melhor que risco de duplicação.*
-- **If o jogador sai e entra logo em outro servidor**: o servidor novo espera a trava liberar com as tentativas da fórmula 1 (até ~23 s). A gravação de saída normalmente termina antes disso.
+- **If o servidor cai sem salvar** (crash): o jogador perde no máximo o que fez desde a última gravação (até 180 s, ou até 7 s depois de um evento importante). Ao entrar de novo, espera até ~45 s na tela de carregamento e o servidor novo assume a trava (ADR-0002).
+- **If o jogador sai e entra logo em outro servidor**: o servidor novo pede a trava ao antigo, que grava e solta; normalmente leva poucos segundos.
 - **If uma gravação falha em todas as tentativas**: os dados continuam em memória, marcados como "não salvos"; a próxima gravação automática tenta de novo. Se a falha for na saída, tudo vai para o log com o UserId.
 - **If o jogador rola um Insano e o servidor cai em menos de 7 s**: a gravação importante acontece **imediatamente** se a última gravação foi há mais de `minWriteGap`; no pior caso perde-se esse único resultado. O Fragmento gasto também volta, porque gasto e prêmio estão na mesma gravação (nunca gravar um sem o outro).
 - **If o DataStore do Roblox está fora do ar** (incidente da plataforma): ninguém consegue carregar e todos veem a mensagem da regra 8. Nenhum save é tocado.
@@ -177,15 +180,14 @@ The save_size formula is defined as:
 |---|---|---|---|---|
 | autosaveInterval | 180 s | 60–240 s | Mais progresso perdido num crash; pode quebrar a margem da trava | Gasta o orçamento de pedidos do DataStore |
 | minWriteGap | 7 s | 6–15 s | Mais risco no pior caso do Insano | Passa do limite de escrita por chave |
-| lockExpiry | 300 s | > autosaveInterval + 30 s | Jogador espera mais depois de um crash | Risco de dois servidores com o mesmo jogador |
-| retryCount / retryBase / retryMax | 5 / 1 s / 8 s | 3–7 / 0,5–2 s / 4–16 s | Jogador espera muito numa falha | Desiste cedo demais em falha passageira |
+| loadTimeout | 60 s | 55–120 s | Jogador espera muito numa falha | Desiste antes de a ProfileStore assumir uma trava presa |
 | powerStorageCap | 30 | 20–100 | Inventário enorme, roleta perde peso | Jogador frustrado sem espaço |
 
-*Interação:* `autosaveInterval` e `lockExpiry` dependem um do outro (fórmula 2).
+*Interação:* `loadTimeout` depende das constantes da ProfileStore (fórmula 2, ADR-0002). As esperas e a expiração da trava são da biblioteca.
 
 ## Visual/Audio Requirements
 
-Não se aplica. Só as mensagens de erro (regras 5 e 8) e a tela de carregamento, desenhadas no HUD.
+Não se aplica. Só as mensagens de erro (regras 6 e 8) e a tela de carregamento, desenhadas no HUD.
 
 ## Game Feel
 
@@ -193,7 +195,7 @@ Não se aplica.
 
 ## UI Requirements
 
-Tela de carregamento enquanto o estado é "Carregando"; as duas mensagens de erro das regras 5 e 8, em português, com tom calmo e sem culpar o jogador. Detalhes no GDD de HUD e interface.
+Tela de carregamento enquanto o estado é "Carregando"; as duas mensagens de erro das regras 6 e 8, em português, com tom calmo e sem culpar o jogador. Detalhes no GDD de HUD e interface.
 
 ## Cross-References
 
@@ -209,14 +211,12 @@ Tela de carregamento enquanto o estado é "Carregando"; as duas mensagens de err
 
 - **GIVEN** um jogador sem registro, **WHEN** ele entra, **THEN** é criado um registro com nível 1, 0 MultiChips, `fragments.poder = 1`, nenhum poder e `schemaVersion = 1`.
 - **GIVEN** um registro salvo com 3 poderes, **WHEN** o jogador sai e entra de novo, **THEN** os 3 poderes voltam com os mesmos `uid`, `powerId` e `rarityId`, e o mapa `mastery` volta igual.
-- **GIVEN** um DataStore falso que falha 5 vezes no carregamento, **WHEN** o jogador entra, **THEN** ele é desconectado com a mensagem da regra 8 e nenhuma gravação acontece.
-- **GIVEN** um DataStore falso que falha 2 vezes e depois funciona, **WHEN** o jogador entra, **THEN** os dados carregam e as esperas foram de ~1 s e ~2 s (fórmula 1).
-- **GIVEN** a trava de outro servidor com 60 s de idade, **WHEN** o jogador entra e a trava não libera em 5 tentativas, **THEN** ele vê a mensagem da regra 5 e nada é gravado.
-- **GIVEN** uma trava de outro servidor com 301 s de idade, **WHEN** o jogador entra, **THEN** o servidor assume a trava e carrega os dados.
-- **GIVEN** um registro cuja trava agora é de outro servidor, **WHEN** este servidor tenta gravar, **THEN** a gravação é cancelada e o log registra o caso.
+- **GIVEN** um armazenamento falso cujo `StartSessionAsync` devolve `nil`, **WHEN** o jogador entra, **THEN** ele é desconectado com a mensagem da regra 8 e nenhuma gravação acontece.
+- **GIVEN** um armazenamento falso que demora mais que `loadTimeout`, **WHEN** o jogador entra, **THEN** o `Cancel` devolve `true` e vale a regra 8.
+- **GIVEN** um perfil cuja sessão foi assumida por outro servidor (`OnLastSave("External")`), **WHEN** isso acontece com o jogador no servidor, **THEN** ele é desconectado com a mensagem da regra 6 e nenhuma mudança é aceita depois.
 - **GIVEN** uma gravação há 3 s, **WHEN** o jogador rola um poder, **THEN** a gravação acontece 4 s depois (completando 7 s), com o Fragmento gasto e o poder novo juntos.
 - **GIVEN** um registro de `schemaVersion = 2` num servidor que só conhece a 1, **WHEN** o jogador joga e sai, **THEN** nenhuma gravação é feita.
-- **GIVEN** a configuração com autosaveInterval 300 e lockExpiry 300, **WHEN** o teste de configuração roda, **THEN** ele falha (fórmula 2 com margem ≤ 0).
+- **GIVEN** a configuração com `loadTimeout` 40, **WHEN** o teste de configuração roda, **THEN** ele falha (fórmula 2).
 - **GIVEN** um registro com `currency = −50`, **WHEN** carrega, **THEN** `currency` vira 0.
 
 *Integração / playtest (Studio com API ligada, DataStore `PlayerData_dev`):*
@@ -229,7 +229,7 @@ Tela de carregamento enquanto o estado é "Carregando"; as duas mensagens de err
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Usar uma biblioteca pronta de salvamento (como ProfileStore) ou código próprio | ADR (roblox-specialist) | Fase Technical Setup |
+| ~~Usar uma biblioteca pronta de salvamento (como ProfileStore) ou código próprio~~ | Resolvido: ProfileStore + módulo `PlayerData` ([ADR-0002](../../docs/architecture/adr-0002-salvamento-do-jogador.md)) | — |
 | Ferramenta de suporte para restaurar save de um jogador | Alpha (Métricas/suporte) | Antes do lançamento público |
 | ~~O que acontece com um poder repetido~~ | Resolvido: cada cópia é um item e ocupa espaço; pode ser liberada ([roleta-de-fragmentos.md](roleta-de-fragmentos.md), regras 13–14) | — |
 | Valor final de `powerStorageCap` e do Pass | Economia / Loja | GDD de Economia |

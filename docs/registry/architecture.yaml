@@ -74,6 +74,16 @@ state_ownership:
       - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
     added: 2026-12-08
     revised: ""
+  - state: player_save_data
+    status: active
+    owner_system: dados-do-jogador
+    adr: docs/architecture/adr-0002-salvamento-do-jogador.md
+    interface: "PlayerData module only; other systems call its mutation functions; clients get a read-only view via State"
+    write_access: server-only
+    referenced_by:
+      - docs/architecture/adr-0002-salvamento-do-jogador.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -125,6 +135,23 @@ interfaces:
     signal_signature: "Enemy attributes TelegraphShape, TelegraphCFrame, TelegraphSize, then TelegraphEndsAt (server time) last"
     referenced_by:
       - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+    revised: ""
+  - contract: player_data_mutations
+    status: active
+    pattern: direct_call
+    producer: dados-do-jogador
+    consumers:
+      - roleta-de-fragmentos
+      - economia
+      - nivel-e-espacos
+      - treino-e-despertar
+      - missoes-e-npc
+      - rede-e-validacao
+    adr: docs/architecture/adr-0002-salvamento-do-jogador.md
+    signal_signature: "PlayerData:applyRoll/addCurrency/spendCurrency/addFragments/setEquipped/addMasteryXp/awaken/releasePower/updateQuest/grantReceipt (sync, atomic, false unless Loaded); requestImportantSave; saveNowAsync(player, purchaseId); Changed(player, view)"
+    referenced_by:
+      - docs/architecture/adr-0002-salvamento-do-jogador.md
     added: 2026-12-08
     revised: ""
 
@@ -207,6 +234,16 @@ api_decisions:
       - docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
     added: 2026-12-08
     revised: ""
+  - purpose: player_data_persistence
+    status: active
+    api: "ProfileStore 1.0.3 (vendored, Apache-2.0) wrapped by PlayerData; store PlayerData / PlayerData_dev in Studio; key player_<UserId>"
+    not: "Hand-written DataStore session locking; ProfileService; DataStore2"
+    adr: docs/architecture/adr-0002-salvamento-do-jogador.md
+    reason: "Session locking with MessagingService release, autosave and BindToClose already solved and widely used"
+    referenced_by:
+      - docs/architecture/adr-0002-salvamento-do-jogador.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -250,6 +287,18 @@ forbidden_patterns:
     description: "Enemy telegraphs never go through UnreliableRemoteEvent (Fx)."
     why: "A lost packet would let an enemy hit a player who never saw the warning."
     adr: docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md
+    added: 2026-12-08
+  - pattern: direct_datastore_access
+    status: active
+    description: "No module but PlayerData touches DataStoreService or ProfileStore; never SetAsync on player data."
+    why: "A second writer bypasses the session lock and can duplicate or wipe powers."
+    adr: docs/architecture/adr-0002-salvamento-do-jogador.md
+    added: 2026-12-08
+  - pattern: yield_inside_data_mutation
+    status: active
+    description: "PlayerData mutation functions never yield between reading and writing profile.Data."
+    why: "A save in the gap could store the spent Fragment without the new power, or the reverse."
+    adr: docs/architecture/adr-0002-salvamento-do-jogador.md
     added: 2026-12-08
 
 # Example:
