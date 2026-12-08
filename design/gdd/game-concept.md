@@ -155,7 +155,7 @@ O fã reconhece a inspiração, mas tudo tem nome e visual próprios.
 
 Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Roblox monetization](https://create.roblox.com/docs/production/monetization).
 
-- **Developer Products**: pacotes de Fragmentos de Flecha; poções de sorte e de XP por tempo; re-rolar atributo de um poder. A roleta paga mostra a % de cada resultado e trata jogadores com itens aleatórios pagos restritos via `PolicyService` ([regra de itens aleatórios pagos](https://create.roblox.com/docs/production/monetization/paid-random-items)). Poções de sorte mostram numericamente o efeito e atualizam a % exibida.
+- **Developer Products**: pacotes de Fragmentos de Flecha; poções de sorte e de XP por tempo; re-rolar atributo de um poder. A roleta paga mostra a % de cada resultado e trata jogadores com itens aleatórios pagos restritos via `PolicyService` ([regra de itens aleatórios pagos](https://create.roblox.com/docs/production/monetization/paid-random-items)). Poções de sorte mostram numericamente o efeito e atualizam a % exibida. **Decisão (Renan, 2026-12-08):** poções de sorte pagas existem, mas **fracas** (bônus pequeno, ex.: +10% relativo na chance de raro) e as mesmas poções também caem jogando, para não quebrar o pilar 2.
 - **Passes**: armazenamento extra de poderes; roleta mais rápida ou com animação especial; cosméticos (aura, cor do Espírito, efeito da Broca); XP 2x permanente.
 - **Servidores privados**: mensalidade em Robux para jogar com amigos.
 - **Depois do lançamento**: assinatura mensal (bônus diário de Fragmentos); ganhos do Roblox Plus.
