@@ -1,7 +1,9 @@
 # ADR-0001: Acerto e esquiva com latência (lag)
 
 ## Status
-Accepted (2026-12-08, Renan; atraso alto, esquiva com lag e celular a validar no playtest do Vertical Slice)
+Accepted
+
+> Aceito por Renan em 2026-12-08. Atraso alto, esquiva com lag e celular ainda serão validados no playtest do Vertical Slice (ver Validation Criteria).
 
 ## Date
 2026-12-08
