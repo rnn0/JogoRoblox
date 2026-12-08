@@ -80,5 +80,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/personagem-e-controles/story-003-personagem-camera-e-renascer.md`; `production/epics/personagem-e-controles/story-005-esquiva.md`; épicos Combate e Habilidades Q/E/R, histórias de M1 e dos dois poderes (ainda não escritas)
+- Depends on: `production/epics/personagem-e-controles/story-003-personagem-camera-e-renascer.md`; `production/epics/personagem-e-controles/story-005-esquiva.md`; `production/epics/combate/story-007-golpe-do-jogador.md`; épico Habilidades Q/E/R, histórias dos dois poderes (ainda não escritas)
 - Unlocks: nenhuma

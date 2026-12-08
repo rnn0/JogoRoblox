@@ -79,5 +79,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/area-1-e-mundo/story-001-dados-do-mapa.md`; épico Combate, história do `Damage.apply` (ainda não escrita); épico Inimigos e IA, história do `leashRange` (ainda não escrita)
+- Depends on: `production/epics/area-1-e-mundo/story-001-dados-do-mapa.md`; `production/epics/combate/story-005-dano-e-critico.md`; épico Inimigos e IA, história do `leashRange` (ainda não escrita)
 - Unlocks: nenhuma

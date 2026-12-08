@@ -83,5 +83,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md` (`MovementGuard:reset`); épico Combate, história de `Health`/`CombatState` (ainda não escrita)
+- Depends on: `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md` (`MovementGuard:reset`); `production/epics/combate/story-003-vida-e-regeneracao.md`; `production/epics/combate/story-004-estados-de-combate.md`
 - Unlocks: `production/epics/personagem-e-controles/story-006-sentir-os-controles.md`
