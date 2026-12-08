@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/chefes.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Chefes)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories chefes`
+> **Stories**: 7 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -28,6 +28,18 @@ O chefe vive numa **arena** dentro da Área 1. A luta começa quando um jogador 
 | TR-boss-002 | Rugido empurra jogadores 6 studs | ADR-0004 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Vida por tamanho do grupo e reinício da luta](story-001-vida-por-grupo-e-reinicio.md) | Logic | Ready | ADR-0007 |
+| 002 | [Ataques, fase 2 e fúria](story-002-ataques-e-fases.md) | Logic | Ready | ADR-0001 |
+| 003 | [Postura quebrada e anel seguro do Golpe Supremo](story-003-postura-e-anel-seguro.md) | Logic | Ready | ADR-0007 |
+| 004 | [Renascer do chefe, aviso no servidor e arena fechada](story-004-renascer-e-aviso.md) | Logic | Ready | ADR-0007 |
+| 005 | [O Colosso no mundo (Studio)](story-005-colosso-no-mundo.md) | Integration | Ready | ADR-0005 |
+| 006 | [Brutamontes Elite (mini-chefe)](story-006-brutamontes-elite.md) | Logic | Ready | ADR-0007 |
+| 007 | [Playtest da luta contra O Colosso](story-007-playtest-dos-chefes.md) | Visual/Feel | Ready | ADR-0001 |
 
 ## Definition of Done
 

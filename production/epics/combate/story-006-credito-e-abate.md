@@ -82,4 +82,4 @@
 ## Dependencies
 
 - Depends on: `production/epics/combate/story-005-dano-e-critico.md`
-- Unlocks: histórias de Economia, Missões e Treino que usam o abate (ainda não escritas)
+- Unlocks: `production/epics/economia/story-002-recompensa-por-abate.md`; `production/epics/missoes-e-npc/story-002-derrotar-explorar-tecnica.md`; `production/epics/treino-e-despertar/story-001-maestria-por-poder.md`

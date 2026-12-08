@@ -76,4 +76,4 @@
 ## Dependencies
 
 - Depends on: `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`
-- Unlocks: histórias do épico Chefes (ainda não escritas)
+- Unlocks: `production/epics/chefes/story-003-postura-e-anel-seguro.md`; `production/epics/chefes/story-006-brutamontes-elite.md`

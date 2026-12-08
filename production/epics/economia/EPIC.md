@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/economia.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Economia)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories economia`
+> **Stories**: 7 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -29,6 +29,18 @@ O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPC
 | TR-econ-003 | Tabelas em dados lidos pelo servidor | ADR-0006 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Tabelas da economia e sorteio de Fragmento por abate](story-001-tabelas-da-economia.md) | Logic | Ready | ADR-0006 |
+| 002 | [Recompensa por abate](story-002-recompensa-por-abate.md) | Logic | Ready | ADR-0007 |
+| 003 | [Mercador e limites diários](story-003-mercador-e-limites.md) | Logic | Ready | ADR-0007 |
+| 004 | [Poções de sorte e de XP](story-004-pocoes.md) | Logic | Ready | ADR-0007 |
+| 005 | [Fragmento no mapa (regras)](story-005-fragmento-no-mapa.md) | Logic | Ready | ADR-0003 |
+| 006 | [Fragmento no mapa no Studio](story-006-fragmento-no-mapa-no-studio.md) | Integration | Ready | ADR-0003 |
+| 007 | [Playtest do ritmo de Fragmentos](story-007-playtest-de-ritmo.md) | Config/Data | Ready | ADR-0006 |
 
 ## Definition of Done
 

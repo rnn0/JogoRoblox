@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/missoes-e-npc.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Missões e NPC)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories missoes-e-npc`
+> **Stories**: 8 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -28,6 +28,19 @@ O jogador fala com um NPC (tecla F: o aviso aparece a 8 studs e o servidor aceit
 | TR-quest-002 | Itens de Coletar só para um jogador | ADR-0007 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Aceitar, desistir e entregar missões](story-001-aceitar-e-entregar.md) | Logic | Ready | ADR-0003 |
+| 002 | [Objetivos Derrotar, Explorar e Técnica](story-002-derrotar-explorar-tecnica.md) | Logic | Ready | ADR-0007 |
+| 003 | [Objetivo Coletar (item só para um jogador)](story-003-coletar.md) | Logic | Ready | ADR-0007 |
+| 004 | [Recompensa de missão e contador de Fragmento](story-004-recompensa-e-contador.md) | Logic | Ready | ADR-0002 |
+| 005 | [Contratos e espera entre eles](story-005-contratos.md) | Logic | Ready | ADR-0002 |
+| 006 | [Elite e Chefe nas missões](story-006-elite-e-chefe-na-missao.md) | Integration | Ready | ADR-0007 |
+| 007 | [Dados das missões e missão de boas-vindas](story-007-dados-das-missoes.md) | Logic | Ready | ADR-0006 |
+| 008 | [NPCs na praça e teste dos primeiros 10 minutos](story-008-npcs-e-playtest.md) | Visual/Feel | Ready | ADR-0003 |
 
 ## Definition of Done
 
