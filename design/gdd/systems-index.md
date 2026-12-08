@@ -77,6 +77,8 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 | **Alpha** | All features present in rough form. Complete mechanical scope, placeholder content OK. | Alpha (~22 semanas) | Design THIRD |
 | **Full Vision** | Polish, edge cases, nice-to-haves, and content-complete features. | Pós-lançamento | Design as needed |
 
+> **Lista de cortes** (Renan, 2026-12-08, gate Systems Design → Technical Setup): se o acerto sob latência ou o salvamento atrasar 2+ semanas, passam para o Vertical Slice, nesta ordem: Mercador e poções, Fragmentos no mapa, histórias de NPC além da do Duda Topete, Liberar.
+
 > **Nota de escopo** (MVP): 16 sistemas para ~10–12 semanas, desenvolvedor solo no primeiro jogo. Cada sistema é pequeno, mas o MVP deve ser reavaliado depois dos 5 primeiros GDDs. Missões diárias e semanais ficaram no Vertical Slice para não inchar o MVP; elas recompensam com Fragmentos, moeda e XP de poder (ficar mais forte pelo treino, nunca venda de poder — Pilar 2).
 
 ---
