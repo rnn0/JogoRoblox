@@ -26,7 +26,8 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 **Canais**
 
 1. **Do cliente para o servidor**, um `RemoteEvent` por área, em `ReplicatedStorage/Remotes`:
-   - `Combat`: `M1(aimDir)`, `Ability(slot, aimDir)`, `Dodge(moveDir)`
+   - `Combat`: `M1(aimDir, origin, pressTime)`, `Ability(slot, aimDir, origin, pressTime)`, `Dodge(moveDir, pressTime)` (`pressTime` = `GetServerTimeNow()` do botão; [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md))
+   - `Net`: `Ping(serverTime)` do servidor a cada 2 s; o cliente devolve na hora (mede o atraso de cada jogador)
    - `Roll`: `Roll(fragmentType)`
    - `Quest`: `Accept(questId)`, `TurnIn(questId)`, `Abandon(questId)`, `PickUpFragment(spawnId)`
    - `Loadout`: `Equip(slotIndex, powerUid)`, `Unequip(slotIndex)`, `SetActive(slotIndex)` (teclas 1/2/3), `Release(powerUid)` (Liberar)
@@ -49,10 +50,10 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 
 **Combate**
 
-10. **Acerto decidido no servidor:** a área de acerto é calculada a partir da posição do personagem no servidor, na direção de mira recebida, com tamanho do Catálogo. O cliente nunca diz quem acertou.
+10. **Acerto decidido no servidor:** a área de acerto é calculada pelo servidor, a partir da `origin` mandada pelo cliente se ela estiver a até `originTolerance` (6 studs) da posição do personagem no servidor (senão, da posição do servidor), na direção de mira recebida, com tamanho do Catálogo. O cliente nunca diz quem acertou ([ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md)).
 11. **Previsão no cliente:** o cliente toca a animação, o som e mostra a área de acerto na hora em que o botão é apertado (sem esperar o servidor). O número de dano e o efeito de impacto só aparecem quando o servidor confirma.
-12. **Esquiva:** o cliente move o personagem (física do Roblox é do cliente para o próprio personagem), mas a invencibilidade só vale se o servidor aceitou a esquiva (cooldown e estado). Distância da esquiva é checada pela regra 14.
-13. **Atraso alto:** a técnica para ser justo com ping alto (ex.: voltar no tempo a posição dos inimigos) é decidida no ADR-0001. Até lá vale a regra 10 sem compensação, como no protótipo.
+12. **Esquiva:** o cliente move o personagem (física do Roblox é do cliente para o próprio personagem), mas a invencibilidade só vale se o servidor aceitou a esquiva (cooldown e estado), e conta a partir da hora em que o botão foi apertado, limitada pelo ping do jogador (regra 13). Distância da esquiva é checada pela regra 14.
+13. **Atraso alto ([ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md)):** o servidor volta no tempo a posição dos inimigos para conferir golpes do jogador e espera um pouco antes de aplicar golpes de inimigos, aceitando a hora da esquiva. Nos dois casos só o quanto o ping de cada jogador explica, nunca mais que `maxRewind` 0,25 s.
 
 **Movimento**
 
@@ -243,7 +244,7 @@ Só as mensagens "Alguém pegou primeiro!", "Você tirou X enquanto estava fora"
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Compensação de atraso no acerto (voltar posições no tempo ou não) | ADR-0001 | Fase Technical Setup (primeiro ADR) |
+| ~~Compensação de atraso no acerto (voltar posições no tempo ou não)~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Proposed) | — |
 | Usar o recurso "Server Authority" do Roblox para movimento | ADR (roblox-specialist), conferir estado atual do recurso | Fase Technical Setup |
 | Painel de logs de suspeita para revisão humana | Métricas e analytics | Alpha |
 | Biblioteca pronta de rede ou código próprio | ADR | Fase Technical Setup |
