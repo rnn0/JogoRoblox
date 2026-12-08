@@ -1,7 +1,9 @@
 # ADR-0007: Vida, dano, estados do jogador e evento de abate
 
 ## Status
-Proposed
+Accepted
+
+> Aceito por Renan em 2026-12-08 (card). Valores continuam em dados; ajustar números não exige novo ADR.
 
 ## Date
 2026-12-08
