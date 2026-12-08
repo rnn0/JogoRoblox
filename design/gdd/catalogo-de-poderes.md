@@ -46,7 +46,7 @@ O catálogo é uma tabela de dados lida pelo servidor (e copiada para o cliente 
 | Estilo | Cor | Mundo | Poder (id) | M1 | Q | E | R |
 |---|---|---|---|---|---|---|---|
 | Espírito Guardião | #22E3D0 | mundo do Espírito | Guardião de Punho (`espirito_punho`) | a distância (o espírito faz o combo) | Rajada | Soco Distante | Contra-ataque |
-| Espírito Guardião | #22E3D0 | mundo do Espírito | Guardião Atirador (`espirito_atirador`) | a distância | Disparo Teleguiado | Chuva de Balas | Tiro Ricochete |
+| Espírito Guardião | #22E3D0 | mundo do Espírito | Guardião do Tempo (`espirito_tempo`) | a distância (o espírito faz o combo) | Lâminas Suspensas | Soco Temporal | Tempo Parado |
 | Broca Espiral | #2BE36B | mundo da Broca | Broca Espiral (`broca_espiral`) | perto | Investida | Broca Ascendente | Broca Gigante |
 | Broca Espiral | #2BE36B | mundo da Broca | Núcleo Espiral (`broca_nucleo`) | perto | Punho Foguete | Escudo Giratório | Perfuração Total |
 
@@ -123,7 +123,7 @@ The power_pick_chance formula is defined as:
 | conjunto | lista | 1+ poderes ativos | calculated | Todos os ativos (Fragmento de Poder) ou os ativos de um estilo (Fragmento de mundo) |
 
 **Output Range:** maior que 0 e até 1. Com conjunto vazio a soma é 0 (divisão por zero): esse Fragmento fica bloqueado (ver Edge Cases).
-**Example:** Fragmento de Poder no MVP, 4 poderes com peso 1 = 25% cada. Fragmento do mundo do Espírito = 50% Guardião de Punho, 50% Guardião Atirador.
+**Example:** Fragmento de Poder no MVP, 4 poderes com peso 1 = 25% cada. Fragmento do mundo do Espírito = 50% Guardião de Punho, 50% Guardião do Tempo.
 
 *Esta % é a que a roleta mostra ao jogador por poder; a Roleta calcula a % de raridade em separado e as duas vêm do mesmo dado do servidor.*
 
@@ -222,7 +222,7 @@ O catálogo não tem tela própria. Ele fornece os textos e cores que a roleta, 
 - **GIVEN** baseDamage 20, raridade Comum e awakenMult 1,50, **WHEN** o dano é calculado, **THEN** o resultado (30) é maior que o do mesmo golpe Insano não desperto (25).
 - **GIVEN** baseDamage 5 (mínimo), Comum, não desperto, **WHEN** o dano é calculado, **THEN** o resultado é 5 (nunca 0).
 - **GIVEN** 4 poderes ativos com rollWeight 1, **WHEN** o Fragmento de Poder pede as chances, **THEN** cada poder tem 25% e a soma é 100%.
-- **GIVEN** o Fragmento do mundo do Espírito, **WHEN** pede o conjunto, **THEN** só aparecem `espirito_punho` e `espirito_atirador`, 50% cada.
+- **GIVEN** o Fragmento do mundo do Espírito, **WHEN** pede o conjunto, **THEN** só aparecem `espirito_punho` e `espirito_tempo`, 50% cada.
 - **GIVEN** todos os poderes de um estilo com `active = false`, **WHEN** o Fragmento daquele mundo é usado, **THEN** o uso é recusado, o Fragmento não é gasto e a mensagem "Nenhum poder disponível para este Fragmento" é enviada.
 - **GIVEN** um poder retirado que o jogador já tem, **WHEN** o jogador o equipa, **THEN** ele funciona normalmente, e ele não aparece em nenhum conjunto de sorteio.
 - **GIVEN** um catálogo com uma habilidade de cooldown 0, **WHEN** o servidor tenta carregar, **THEN** ele recusa a versão nova, mantém a anterior e mostra o erro.
@@ -245,7 +245,7 @@ O catálogo não tem tela própria. Ele fornece os textos e cores que a roleta, 
 |---|---|---|
 | Valor final do `awakenMult` (suposto 1,50) | Treino e Despertar (GDD) | Ao escrever o GDD de Treino e Despertar |
 | O que acontece ao tirar um poder repetido | Roleta de Fragmentos (GDD) | Ao escrever o GDD da Roleta |
-| Nomes finais dos 2 poderes novos (Guardião Atirador, Núcleo Espiral) e das suas habilidades | Renan | Antes de produzir arte |
+| Nomes finais dos 2 poderes novos (Guardião do Tempo, Núcleo Espiral) e das suas habilidades | Renan | Antes de produzir arte |
 | `budgetTarget` final (40 é provisório) | Combate + Inimigos e IA | Depois do primeiro teste de balanceamento |
 | Qual mundo é a Área 1 do MVP (Espírito ou Broca) | Renan / Área 1 e mundo | Ao escrever o GDD de Área 1 |
 | Formato dos dados no código (ModuleScript, tipos Luau) | ADR | Na fase Technical Setup |

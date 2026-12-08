@@ -9,7 +9,7 @@
 
 ## Summary
 
-Este documento define as regras comuns de toda habilidade (recarga, preparação, área visível, projéteis, avanços) e os números das 12 habilidades e 4 golpes M1 dos poderes do MVP. É onde cada poder ganha um jeito próprio de lutar: o Guardião de Punho bate de média distância, o Atirador de longe, a Broca Espiral avança e levanta inimigos, o Núcleo Espiral troca ataque por proteção. Todos ficam dentro do mesmo orçamento de dano, então nenhum é a escolha óbvia.
+Este documento define as regras comuns de toda habilidade (recarga, preparação, área visível, projéteis, avanços) e os números das 12 habilidades e 4 golpes M1 dos poderes do MVP. É onde cada poder ganha um jeito próprio de lutar: o Guardião de Punho bate de média distância, o Guardião do Tempo congela inimigos e bate neles parados, a Broca Espiral avança e levanta inimigos, o Núcleo Espiral troca ataque por proteção. Todos ficam dentro do mesmo orçamento de dano, então nenhum é a escolha óbvia.
 
 > **Quick reference** — Layer: `Core` · Priority: `MVP` · Key deps: `Combate`, `Catálogo de poderes`
 
@@ -28,12 +28,13 @@ Cada poder tem um **M1** (combo de 4 golpes) e **3 habilidades** em Q, E e R. Um
 1. **Recarga começa no uso** (quando o servidor aceita), não no fim da habilidade.
 2. **Preparação:** durante o `windup`, a área aparece (contorno sólido, preenchimento 20%, cor do estilo) e o golpe sai no fim. Habilidade com `windup` 0 mostra a área por 0,15 s no momento do golpe, para todo golpe ser legível (regra do protótipo: "toda habilidade mostra sua área").
 3. **Uma habilidade por vez:** não dá para usar outra durante a preparação ou a duração de uma habilidade. M1 também fica bloqueado. Esquiva só pode cancelar a habilidade antes do golpe sair (a recarga é gasta mesmo assim).
-4. **Mira:** a direção é fixada no momento do uso (fórmula de mira de Personagem e controles). Exceção: projéteis teleguiados corrigem a rota sozinhos.
+4. **Mira:** a direção é fixada no momento do uso (fórmula de mira de Personagem e controles). Sem exceções no MVP.
 5. **Projéteis:** simulados no servidor como uma sequência de raios por passo (`projectileSpeed`), acertam o primeiro inimigo (ou atravessam, se `pierce`), somem ao bater em parede ou ao atingir o alcance. O cliente desenha o projétil.
 6. **Avanços:** o cliente move o personagem (física do próprio personagem); o servidor acerta quem estiver no caminho, de ponta a ponta, com largura definida, e dá a folga de movimento à Rede (distância + 4).
 7. **Área no alvo:** centrada no ponto do mouse, limitada ao `range` (se o mouse está mais longe, vai até o limite na mesma direção).
 8. **Defesa:** contra-ataque (Combate, regra 12) e escudo (reduz o dano recebido por um tempo; único uso de redução de dano no MVP).
-9. **Teclas:** Q = habilidade de uso frequente (recarga curta), E = utilidade ou controle, R = a mais forte (recarga longa). Vale para todo poder futuro, para o jogador saber o que esperar.
+9. **Controle de tempo (Guardião do Tempo):** *Congelado* = o inimigo para totalmente (não anda, não ataca; um aviso de ataque em andamento pausa e continua depois do mesmo ponto). O dano que um inimigo congelado leva é **guardado** e aplicado **todo de uma vez** quando o tempo volta, com um número grande somado e uma reação `pesado` (o momento clipável do estilo). O crítico é sorteado por acerto, normalmente. Depois de descongelar, o inimigo fica **imune a congelamento** por `freezeImmunity` (4 s), para grupos não travarem inimigos para sempre. **Chefes não congelam:** ficam 50% mais lentos (andar e aviso) pelo mesmo tempo, e o dano entra na hora (postura normal). *Lento* (Soco Temporal) = 40% mais devagar para andar e para encher o aviso. Jogadores nunca são congelados nem lentos.
+10. **Teclas:** Q = habilidade de uso frequente (recarga curta), E = utilidade ou controle, R = a mais forte (recarga longa). Vale para todo poder futuro, para o jogador saber o que esperar.
 
 **Os 4 poderes do MVP**
 
@@ -50,14 +51,14 @@ Dano por acerto antes de raridade, despertar e crítico. `dps` = dano total ÷ r
 
 *\*Contra-ataque conta 50% no orçamento, porque só causa dano se o inimigo atacar na janela.*
 
-*Guardião Atirador* (`espirito_atirador`, Espírito, M1 a distância: tiros até 30 studs)
+*Guardião do Tempo* (`espirito_tempo`, Espírito, M1 a distância: o espírito bate a 7 studs; escolhido pelo Renan em 2026-12-08 no lugar do Atirador, que não existe no anime de referência)
 
 | Tecla | Habilidade | Tipo | Área | Windup | Dano × acertos | Recarga | Reação | dps |
 |---|---|---|---|---|---|---|---|---|
-| M1 | Tiros do Guardião | projétil | raio fino, 30 studs, 120 studs/s | 0 | 5, 5, 5, 10 | 0,3 por tiro | leve, final pesado | 20,8 |
-| Q | Disparo Teleguiado | projétil teleguiado | 3 projéteis, 35 studs | 0,2 | 12 × 3 | 5 s | leve | 7,2 |
-| E | Chuva de Balas | área no alvo | círculo raio 8, até 25 studs | 0,5 | 5 × 6 (em 1,5 s) | 7 s | nenhuma | 4,3 |
-| R | Tiro Ricochete | projétil | 40 studs; pula para até 2 alvos a 12 studs | 0,4 | 45 × 1 por alvo | 8 s | pesado | 5,6 |
+| M1 | Combo do Guardião | golpe | caixa 5×5×6 a 7 studs | 0 | 5, 5, 5, 10 | 0,3 por golpe | leve, final pesado | 20,8 |
+| Q | Lâminas Suspensas | projétil | leque de 5 lâminas em cone de 30°, 25 studs, 100 studs/s | 0,15 | 8 × 3 (num alvo só, ~3 lâminas acertam) | 5 s | leve | 4,8 |
+| E | Soco Temporal | golpe em linha | linha 3 de largura × 10 | 0,2 | 30 × 1 + lento 40% por 2 s | 5 s | pesado | 6,0 |
+| R | Tempo Parado | controle em volta | círculo raio 14 no personagem; congela 2,0 s | 0,5 | 7 × 10 (o espírito soca durante o congelamento) | 16 s | pesado (ao voltar o tempo) | 4,4 |
 
 *Broca Espiral* (`broca_espiral`, Broca, M1 de perto: 4 studs)
 
@@ -84,7 +85,7 @@ Dano por acerto antes de raridade, despertar e crítico. `dps` = dano total ÷ r
 | Poder | Soma dps | × 1,025 (crítico) | Dentro de 36–44? |
 |---|---|---|---|
 | Guardião de Punho | 38,8 | 39,8 | Sim |
-| Guardião Atirador | 37,9 | 38,9 | Sim |
+| Guardião do Tempo | 36,0 | 36,9 | Sim (no limite de baixo: o valor dele está no controle) |
 | Broca Espiral | 39,0 | 40,0 | Sim |
 | Núcleo Espiral | 38,3 | 39,3 | Sim |
 
@@ -165,13 +166,14 @@ The ability_cadence formula is defined as:
 
 ## Edge Cases
 
-- **If o Disparo Teleguiado não tem inimigo a 35 studs**: os projéteis vão em linha reta na mira e somem no alcance.
-- **If o Tiro Ricochete acerta o único inimigo perto**: não pula; dano só nele.
+- **If dois Guardiões do Tempo usam Tempo Parado juntos**: o congelamento não acumula nem renova; o inimigo fica imune 4 s depois do primeiro.
+- **If o inimigo congelado morreria com o dano guardado**: ele morre no instante em que o tempo volta, e o crédito do abate segue a regra normal (Combate, regra 16).
+- **If o jogador que parou o tempo morre ou sai durante o congelamento**: o tempo volta na hora e o dano guardado é aplicado.
+- **If um inimigo congelado estava no meio de um aviso**: o aviso pausa e continua do mesmo ponto; o jogador vê o cronômetro parado (leitura clara).
 - **If a Investida bate numa parede**: o avanço para ali; quem estava no caminho até a parede leva dano; a folga de movimento é a distância percorrida.
 - **If a Broca Ascendente lança um chefe**: chefes não são lançados (só levam dano e postura).
 - **If o Contra-ataque não ativa**: nada acontece; a recarga é gasta (o risco é parte da habilidade).
 - **If o Escudo Giratório está ativo e o jogador esquiva**: o escudo continua; a invencibilidade da esquiva vale por cima.
-- **If a Chuva de Balas é usada com o mouse no céu**: a área vai para 25 studs na direção da mira, no chão.
 - **If o jogador troca de poder durante uma habilidade ativa**: proibido (Personagem e controles); a troca espera o fim.
 - **If um projétil está no ar quando o jogador morre**: o projétil continua e o dano conta (ele já tinha saído).
 - **If dois avanços de jogadores se cruzam**: jogadores não colidem entre si no combate; cada um segue seu caminho.
@@ -195,6 +197,7 @@ Cada célula das tabelas de poder é um knob, com as faixas da fórmula 1 e a re
 
 | Knob | Valor | Faixa segura | Muito alto | Muito baixo |
 |---|---|---|---|---|
+| Duração do Tempo Parado / freezeImmunity | 2,0 s / 4 s | 1,5–3,0 s / ≥ 2× a duração | Inimigos travados, luta sem risco | Clipe curto demais, perde a graça |
 | shieldReduction | 50% | 30–60% | Núcleo vira tanque imortal | Escudo não vale a habilidade |
 | targetsFactor (defesa condicional) | 0,5 | 0,3–0,7 | Contra-ataque fica fraco demais no dano | Poder fica acima do orçamento na prática |
 | Ritmo alvo (fórmula 3) | 2–3 s | 1,5–4 s | Luta vira só M1 | Spam de habilidades, sem decisão |
@@ -204,7 +207,7 @@ Cada célula das tabelas de poder é um knob, com as faixas da fórmula 1 e a re
 
 ## Visual/Audio Requirements
 
-*Lente do art-director:* toda habilidade mostra a forma real da área (círculo, cone, retângulo, linha) na cor do estilo, antes ou no momento do golpe (art bible, Princípio 2). Espírito: o espírito aparece, faz o golpe e some/fica perto (turquesa #22E3D0). Broca: a broca cresce e gira, partes verdes (#2BE36B) com núcleo Neon. A Broca Gigante é o "momento clipável" do estilo Broca: a broca deve ficar maior que o personagem. A Broca Ascendente precisa mostrar o círculo no chão antes de lançar (feedback do Renan no protótipo). Projéteis do Atirador deixam rastro curto na cor do estilo. Cada R tem um som próprio, mais grave.
+*Lente do art-director:* toda habilidade mostra a forma real da área (círculo, cone, retângulo, linha) na cor do estilo, antes ou no momento do golpe (art bible, Princípio 2). Espírito: o espírito aparece, faz o golpe e some/fica perto (turquesa #22E3D0). Broca: a broca cresce e gira, partes verdes (#2BE36B) com núcleo Neon. A Broca Gigante é o "momento clipável" do estilo Broca: a broca deve ficar maior que o personagem. A Broca Ascendente precisa mostrar o círculo no chão antes de lançar (feedback do Renan no protótipo). Tempo Parado é o momento clipável do Espírito: som de relógio no windup, uma onda turquesa sai do personagem, tudo dentro do raio perde a cor (inimigos e efeitos parados no ar), o espírito soca em sequência, e ao voltar o tempo aparece um número grande somado com estouro. As Lâminas Suspensas ficam paradas no ar por 0,15 s antes de voar. Cada R tem um som próprio, mais grave.
 
 📌 **Asset Spec** — rodar `/asset-spec system:habilidades-qer` depois do art bible completo.
 
@@ -233,14 +236,15 @@ Barra com 3 ícones (Q, E, R) e o da esquiva, com a recarga em contagem regressi
 
 *Testes automáticos (lógica):*
 
-- **GIVEN** os 4 poderes do MVP, **WHEN** o teste de orçamento roda, **THEN** cada um fica entre 36 e 44 de dano médio por segundo com crítico (Punho 39,8; Atirador 38,9; Broca 40,0; Núcleo 39,3).
+- **GIVEN** os 4 poderes do MVP, **WHEN** o teste de orçamento roda, **THEN** cada um fica entre 36 e 44 de dano médio por segundo com crítico (Punho 39,8; Tempo 36,9; Broca 40,0; Núcleo 39,3).
 - **GIVEN** a Rajada usada em 10 s, **WHEN** o jogador pede de novo em 15,9 s, **THEN** é negado; em 16,0 s, aceito.
 - **GIVEN** uma habilidade em preparação, **WHEN** o jogador pede outra habilidade ou M1, **THEN** é negado.
 - **GIVEN** uma habilidade em preparação, **WHEN** o jogador esquiva, **THEN** a habilidade é cancelada sem golpe e a recarga continua contando.
-- **GIVEN** o Tiro Ricochete e 3 inimigos a 10 studs um do outro, **WHEN** acerta o primeiro, **THEN** os 3 levam 45 cada.
+- **GIVEN** 3 inimigos a 10 studs e 1 chefe a 12 studs, **WHEN** o Tempo Parado é usado, **THEN** os 3 inimigos ficam parados por 2,0 s e o chefe fica 50% mais lento por 2,0 s.
+- **GIVEN** um inimigo congelado que levou 70 de dano, **WHEN** o tempo volta, **THEN** a vida cai 70 de uma vez, aparece um número único de 70 e o inimigo fica imune a congelamento por 4 s.
+- **GIVEN** um inimigo congelado no meio de um aviso a 40%, **WHEN** o tempo volta, **THEN** o aviso continua de 40%.
 - **GIVEN** o Escudo Giratório ativo, **WHEN** um golpe de 20 acerta, **THEN** o jogador perde 10.
 - **GIVEN** a Investida contra uma parede a 10 studs, **WHEN** sai, **THEN** o personagem para na parede e a checagem de movimento não gera suspeita.
-- **GIVEN** a Chuva de Balas com o mouse a 40 studs, **WHEN** é usada, **THEN** o centro da área fica a 25 studs na direção da mira.
 
 *Visual / playtest (evidência em `production/qa/evidence/`):*
 
