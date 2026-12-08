@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/efeitos-e-sons.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Efeitos e sons de combate)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories efeitos-e-sons`
+> **Stories**: 6 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -27,6 +27,17 @@ Tudo que é efeito roda **no cliente**. O cliente do jogador que bateu mostra o 
 | TR-fx-003 | Som de impacto só com confirmação | ADR-0003 ✅ |
 
 **Untraced / parciais**: TR-fx-002 (⚠️)
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Orçamento de efeitos, prioridades e pool](story-001-orcamento-e-pool.md) | Logic | Ready | ADR-0006 |
+| 002 | [Tremor, números de dano e câmera lenta](story-002-tremor-numeros-e-camera-lenta.md) | Logic | Ready | ADR-0006 |
+| 003 | [Grupos de som, distância e som de impacto](story-003-sons-e-volume.md) | Logic | Ready | ADR-0003 |
+| 004 | [Efeitos dos outros jogadores pelo Fx](story-004-efeitos-dos-outros-jogadores.md) | Integration | Ready | ADR-0003 |
+| 005 | [Impactos e momentos clipáveis](story-005-impactos-e-momentos.md) | Visual/Feel | Ready | ADR-0003 |
+| 006 | [Playtest dos efeitos (enjoo e esquiva perfeita)](story-006-playtest-dos-efeitos.md) | Visual/Feel | Ready | ADR-0005 |
 
 ## Definition of Done
 
