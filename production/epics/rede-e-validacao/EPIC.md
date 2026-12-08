@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/rede-e-validacao.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Rede e validação no servidor)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories rede-e-validacao`
+> **Stories**: 5 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -31,6 +31,16 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 | TR-net-006 | Compensação de atraso | ADR-0001 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [NetSchema, remotes por ação e validadores de formato](story-001-esquema-e-validadores.md) | Logic | Ready | ADR-0003 |
+| 002 | [Limite de frequência, recargas no relógio do servidor e checagem de estado](story-002-frequencia-recarga-e-estado.md) | Logic | Ready | ADR-0003 |
+| 003 | [Suspeita, queda no tempo e kick](story-003-suspeita-e-kick.md) | Logic | Ready | ADR-0003 |
+| 004 | [MovementGuard — checagem de velocidade, subida, voo e parede](story-004-checagem-de-movimento.md) | Logic | Ready | ADR-0004 |
+| 005 | [Teste com 200 ms de atraso e disputa pelo mesmo Fragmento](story-005-teste-com-ping-alto.md) | Integration | Ready | ADR-0003 |
 
 ## Definition of Done
 

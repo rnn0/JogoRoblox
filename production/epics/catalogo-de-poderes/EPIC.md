@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/catalogo-de-poderes.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Catálogo de poderes)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories catalogo-de-poderes`
+> **Stories**: 4 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -25,6 +25,15 @@ O catálogo é uma tabela de dados lida pelo servidor (e copiada para o cliente 
 | TR-catalog-002 | Ids nunca mudam nem são apagados; save guarda só ids | ADR-0002 (validação guarda ids desconhecidos) ✅ |
 
 **Untraced / parciais**: TR-catalog-001 (falta como o catálogo é carregado e validado ao ligar)
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Projeto Rojo e catálogo do MVP carregando com validação](story-001-carregar-catalogo-mvp.md) | Logic | Ready | ADR-0006 |
+| 002 | [Fórmula de dano de uma habilidade](story-002-formula-de-dano.md) | Logic | Ready | ADR-0007 |
+| 003 | [Conjuntos de sorteio de cada Fragmento e poderes retirados](story-003-conjuntos-de-sorteio.md) | Logic | Ready | ADR-0006 |
+| 004 | [Ids desconhecidos no save (poder perdido, raridade Comum)](story-004-ids-desconhecidos-no-save.md) | Logic | Ready | ADR-0002 |
 
 ## Definition of Done
 

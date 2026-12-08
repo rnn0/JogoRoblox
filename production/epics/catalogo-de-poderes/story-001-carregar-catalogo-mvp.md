@@ -1,0 +1,92 @@
+# Story 001: Projeto Rojo e catálogo do MVP carregando com validação
+
+> **Epic**: Catálogo de poderes
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Logic
+> **Estimate**: M
+> **Manifest Version**: 2026-12-08
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/gdd/catalogo-de-poderes.md`
+**Requirement**: `TR-catalog-001`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0006: Organização do código e testes
+**ADR Decision Summary**: Projeto Rojo com `src/server`, `src/client`, `src/shared`, `src/packages`; um único script de entrada por lado; valores de jogo em `src/shared/Config/`; testes `*.spec.luau` em `tests/` com o `TestKit`.
+**ADR Version**: 2026-12-08
+
+**Engine**: Roblox (live) | **Risk**: LOW
+**Engine Notes**: Rojo 7.7.0 via Rokit; `require` por instância, sem `require` por texto.
+
+**Control Manifest Rules (this layer)**:
+- Required: só `Main.server.luau`/`Main.client.luau` como scripts; módulos com estado recebem `new(deps)`; valores em `src/shared/Config/`; todo módulo de lógica com `.spec.luau`
+- Forbidden: `require` de `prototypes/`; instâncias criadas à mão nas pastas do Rojo
+- Guardrail: o catálogo carrega uma vez ao ligar o servidor; nada por quadro
+
+---
+
+## Acceptance Criteria
+
+*From GDD `design/gdd/catalogo-de-poderes.md`, scoped to this story (e ADR-0006 Validation Criteria para o projeto):*
+
+- [ ] `rojo build default.project.json` e `rojo build test.project.json` funcionam; o lugar de teste imprime `[Testes] N ok, 0 falharam` ao apertar Run (ADR-0006).
+- [ ] **GIVEN** o catálogo do MVP, **WHEN** o servidor liga, **THEN** ele carrega 2 estilos, 4 poderes, 12 habilidades e 5 raridades, sem erro no Output.
+- [ ] **GIVEN** um catálogo com uma habilidade de cooldown 0, **WHEN** o servidor tenta carregar, **THEN** ele recusa a versão nova, mantém a anterior e mostra o erro.
+- [ ] **GIVEN** cada poder ativo, **WHEN** o teste de orçamento roda, **THEN** `power_dps` fica entre 36 e 44.
+
+---
+
+## Implementation Notes
+
+*Derived from ADR-0006 Implementation Guidelines:*
+
+- Se o esqueleto do projeto ainda não existe, criar `default.project.json`, `test.project.json`, `src/server/Main.server.luau`, `src/client/Main.client.luau`, `tests/TestKit/` e `tests/runner/TestRunner.server.luau` como o ADR-0006 descreve (o `TestMode` faz os `Main` saírem sem iniciar nada). Rodar `/test-setup` antes ajuda.
+- Catálogo como dados em `src/shared/Config/Catalog.luau` (estilos, poderes, habilidades, raridades, tipos de Fragmento), com os valores das tabelas do GDD e de `habilidades-qer.md`.
+- Um módulo puro `CatalogValidator` confere: ids únicos; `cooldown > 0`, `baseDamage > 0`, `rarityMult > 0`, `rollWeight > 0`; toda habilidade de dano tem forma de área. Recusa o catálogo inteiro se algo falha (Edge Cases do GDD) e mantém o anterior.
+- `power_dps` (fórmula 3 do Catálogo) calculado num helper puro, usado só no teste de orçamento.
+- Ids nunca mudam nem são apagados (regra 6).
+
+---
+
+## Out of Scope
+
+- Story 002: fórmula de dano.
+- Story 003: conjuntos de sorteio.
+- Story 004: ids desconhecidos no save.
+
+---
+
+## Files
+
+- `default.project.json`, `test.project.json`
+- `src/server/Main.server.luau`, `src/client/Main.client.luau`
+- `src/shared/Config/Catalog.luau`
+- `src/shared/Catalog/CatalogValidator.luau`
+- `tests/TestKit/init.luau`, `tests/runner/TestRunner.server.luau`
+- `tests/unit/catalog/CatalogValidator.spec.luau`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/catalog/CatalogValidator.spec.luau` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: None
+- Unlocks: `production/epics/catalogo-de-poderes/story-002-formula-de-dano.md`, `production/epics/catalogo-de-poderes/story-003-conjuntos-de-sorteio.md`

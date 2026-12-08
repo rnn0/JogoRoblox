@@ -5,9 +5,9 @@ Engine: Roblox (live)
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
-| Catálogo de poderes | Foundation | catalog | catalogo-de-poderes.md | Not yet created | Ready |
-| Dados do jogador e salvamento | Foundation | data | dados-do-jogador.md | Not yet created | Ready |
-| Rede e validação no servidor | Foundation | net | rede-e-validacao.md | Not yet created | Ready |
+| Catálogo de poderes | Foundation | catalog | catalogo-de-poderes.md | 4 stories | Ready |
+| Dados do jogador e salvamento | Foundation | data | dados-do-jogador.md | 4 stories | Ready |
+| Rede e validação no servidor | Foundation | net | rede-e-validacao.md | 5 stories | Ready |
 | Personagem e controles | Foundation | char | personagem-e-controles.md | Not yet created | Ready |
 | Área 1 e mundo | Foundation | world | area-1-e-mundo.md | Not yet created | Ready |
 | Combate | Core | combat | combate.md | Not yet created | Ready |
