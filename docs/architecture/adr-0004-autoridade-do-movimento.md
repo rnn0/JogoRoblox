@@ -1,7 +1,9 @@
 # ADR-0004: Quem manda no movimento do personagem
 
 ## Status
-Proposed
+Accepted
+
+> Aceito por Renan em 2026-12-08. As verificações no Studio (correção chega ao cliente; 200 ms sem suspeita) ficam para quando o código existir.
 
 ## Date
 2026-12-08
