@@ -1,7 +1,9 @@
 # ADR-0006: Organização do código e testes
 
 ## Status
-Proposed
+Accepted
+
+> Aceito por Renan em 2026-12-08. A primeira história de código cria os dois `project.json`, o `TestKit`, o workflow e o `place/Despertar.rbxl` (ver Migration Plan).
 
 ## Date
 2026-12-08
