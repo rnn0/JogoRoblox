@@ -372,6 +372,16 @@ api_decisions:
       - docs/architecture/adr-0005-orcamento-do-servidor.md
     added: 2026-12-08
     revised: ""
+  - purpose: project_layout_and_tests
+    status: active
+    api: "Rojo default.project.json (src/server->ServerScriptService.Server, src/client->StarterPlayerScripts.Client, src/shared->ReplicatedStorage.Shared, src/packages->ServerStorage.Packages); map in place/Despertar.rbxl; tests/*.spec.luau with in-house TestKit via test.project.json (TestMode attribute)"
+    not: "Jest Lua/Wally in MVP; one Script per system; tests inside src"
+    adr: docs/architecture/adr-0006-organizacao-do-codigo-e-testes.md
+    reason: "No package manager for a first game; prototype runner already worked in Studio"
+    referenced_by:
+      - docs/architecture/adr-0006-organizacao-do-codigo-e-testes.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -451,6 +461,18 @@ forbidden_patterns:
     description: "No system creates its own while-true loop or a task per enemy/hit; one game Heartbeat calls systems inside PerfMonitor:measure (PathQueue tasks are the only exception)."
     why: "Hidden loops escape the frame budget and cannot be measured."
     adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+  - pattern: extra_entry_scripts
+    status: active
+    description: "src has exactly two Scripts (Main.server.luau, Main.client.luau); everything else is a ModuleScript; stateful modules get dependencies via new(deps)."
+    why: "Loose scripts make start order and dependencies hidden and untestable."
+    adr: docs/architecture/adr-0006-organizacao-do-codigo-e-testes.md
+    added: 2026-12-08
+  - pattern: require_prototypes
+    status: active
+    description: "Nothing in src requires anything under prototypes/; useful prototype code is copied and reviewed."
+    why: "Prototype code is throwaway and unreviewed."
+    adr: docs/architecture/adr-0006-organizacao-do-codigo-e-testes.md
     added: 2026-12-08
 
 # Example:
