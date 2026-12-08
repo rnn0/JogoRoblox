@@ -19,7 +19,7 @@
 | **Genre** | RPG de ação / luta (estilo "battlegrounds") com coleção de poderes |
 | **Platform** | Roblox: PC primeiro (teclado e mouse), celular em seguida; console fora do escopo inicial |
 | **Target Audience** | Fãs de anime que gostam de progressão e desafio (ver Target Player Profile) |
-| **Player Count** | Multiplayer em servidor compartilhado: PvE cooperativo, PvP opcional em arena |
+| **Player Count** | Multiplayer em servidor compartilhado. **Foco no PvE** (missões, chefes, raides cooperativos); PvP é secundário, opcional, em arena |
 | **Session Length** | 30 a 90 minutos |
 | **Monetization** | Free-to-play: Developer Products, Passes, servidores privados (ver Monetization) |
 | **Estimated Scope** | Lançamento (MVP + Vertical Slice): Médio (~6 meses, solo). Visão completa: Grande (12+ meses, solo, via atualizações) |
@@ -84,7 +84,7 @@
 - [x] **Achievers**: colecionar poderes raros, subir de nível, despertar tudo
 - [ ] **Explorers**: secundário no início, **importante no endgame** (nota do Renan): descobrir sinergias secretas entre estilos, Fragmentos e segredos escondidos, despertares ocultos
 - [ ] **Socializers**: secundário no início, **importante no endgame** (nota do Renan): raides em grupo, clãs ou equipes, servidores privados, mostrar setups
-- [x] **Killers/Competitors**: arena PvP e, no futuro, ranking
+- [ ] **Killers/Competitors**: secundário: arena PvP opcional e, no futuro, ranking. *O foco do jogo é o PvE (Renan, 2026-12-08).*
 
 ### Flow State Design
 
@@ -113,7 +113,7 @@ O nível do personagem libera o 2º e o 3º espaço de poder. Cada poder sobe de
 - **Curiosity**: próximo despertar ainda não visto; estilos novos anunciados; no endgame, segredos e sinergias escondidas para descobrir.
 - **Investment**: poderes raros e treinados que o jogador não quer perder.
 - **Social**: amigos para chefes em grupo; mostrar o setup; no endgame, raides que exigem equipe.
-- **Mastery**: chefes difíceis, arena PvP.
+- **Mastery**: chefes difíceis (principal); arena PvP opcional.
 
 ---
 
