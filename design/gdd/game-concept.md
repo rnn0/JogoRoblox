@@ -242,14 +242,16 @@ Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Rob
 
 **Required for MVP**:
 1. Luta: M1 em combo, 3 habilidades (Q/E/R), esquiva (Shift), mira no mouse, área de acerto visível.
-2. 2 estilos (Espírito Guardião, Broca Espiral), ~4 poderes cada, de Comum a Insano.
+2. 2 estilos (Espírito Guardião, Broca Espiral), 2 a 3 poderes cada (cada poder com 3 habilidades), de Comum a Insano.
 3. Roleta de Fragmentos com % visível.
 4. 1 área com 1 NPC de missões, 3 tipos de inimigo e 1 chefe.
 5. Nível do personagem, 2º espaço de poder, 1 despertar por poder.
 6. Progresso salvo (DataStore).
-7. Arena PvP pequena e 1 Developer Product (pacote de Fragmentos).
+
+*MVP enxugado em 2026-12-08 (decisão do Renan, a partir do gate Concept → Systems Design): arena PvP e a primeira compra passam para o Vertical Slice.*
 
 **Explicitly NOT in MVP** (defer to later):
+- Arena PvP e compras (Developer Products, Passes): Vertical Slice.
 - 3º espaço de poder, 2º despertar, outros estilos (Alquimia, Esferas Elementais, Ki).
 - Raides em grupo, ranking, troca entre jogadores, assinatura.
 - Controles de celular polidos (PC primeiro).
@@ -259,7 +261,7 @@ Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Rob
 | Tier | Content | Features | Timeline |
 | ---- | ---- | ---- | ---- |
 | **MVP** | 1 área, 2 estilos, 1 chefe | Luta, roleta, nível, despertar, save | ~10 semanas |
-| **Vertical Slice** | 1 área polida | MVP + 3º espaço, 2º chefe, compras e passes, celular básico | ~16 semanas |
+| **Vertical Slice** | 1 área polida | MVP + arena PvP, 3º espaço, 2º chefe, compras e passes, celular básico | ~16 semanas |
 | **Alpha** | 2 áreas | Todos os sistemas do lançamento, arte provisória | ~22 semanas |
 | **Full Vision** | 4+ áreas, 5 estilos | Raides, ranking, assinatura, eventos | 12+ meses (atualizações pós-lançamento) |
 
