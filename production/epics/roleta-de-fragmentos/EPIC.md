@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/roleta-de-fragmentos.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Roleta de Fragmentos)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories roleta-de-fragmentos`
+> **Stories**: 6 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -31,6 +31,17 @@ Cada rolagem gasta 1 Fragmento e faz **dois sorteios independentes no servidor**
 | TR-roll-005 | Itens aleatórios pagos conforme a política do jogador (VS) | — ⚠️ parcial |
 
 **Untraced / parciais**: TR-roll-005 (GAP (Vertical Slice, ADR da Loja))
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Chances da raridade, poção e garantia](story-001-chances-da-raridade.md) | Logic | Ready | ADR-0007 |
+| 002 | [Rolar, contar a garantia e gravar junto](story-002-rolar-e-gravar.md) | Logic | Ready | ADR-0002 |
+| 003 | [Tabela de chances (Detalhes)](story-003-tabela-de-chances.md) | Logic | Ready | ADR-0006 |
+| 004 | [Pedido de rolar e avisos no servidor](story-004-pedido-e-avisos.md) | Integration | Ready | ADR-0003 |
+| 005 | [Painel da roleta e revelação](story-005-painel-e-revelacao.md) | UI | Ready | ADR-0003 |
+| 006 | [Liberar um poder por MultiChips](story-006-liberar-poder.md) | Logic | Ready | ADR-0002 |
 
 ## Definition of Done
 

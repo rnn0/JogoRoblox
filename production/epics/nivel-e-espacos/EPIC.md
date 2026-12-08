@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/nivel-e-espacos.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Nível do personagem e espaços de poder)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories nivel-e-espacos`
+> **Stories**: 5 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -25,6 +25,16 @@ O nível do personagem é a progressão "de conta": mostra o quanto o jogador j�
 | TR-level-001 | Nível, XP e espaços mudados só pelo servidor | ADR-0002 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Curva de XP e subir de nível](story-001-curva-de-xp.md) | Logic | Ready | ADR-0002 |
+| 002 | [Espaços de poder e equipar](story-002-espacos-e-equipar.md) | Logic | Ready | ADR-0002 |
+| 003 | [Vida pelo nível e soco básico sem poder](story-003-vida-e-soco-basico.md) | Integration | Ready | ADR-0007 |
+| 004 | [Trocar o poder ativo (1/2/3)](story-004-trocar-poder-ativo.md) | Logic | Ready | ADR-0003 |
+| 005 | [Tempo até o 2º espaço com jogadores novos](story-005-tempo-ate-o-segundo-espaco.md) | Integration | Ready | N/A |
 
 ## Definition of Done
 
