@@ -4,7 +4,7 @@
 
 # Protótipo: luta + roleta (Despertar Multiverso)
 
-**Status:** em andamento (escrito, ainda não jogado no Roblox Studio)
+**Status:** concluído em 2026-12-08, veredito **PROCEED** (ver [REPORT.md](REPORT.md))
 
 ## Hipótese
 
@@ -69,4 +69,4 @@ Testando sozinho no Studio não há lag de rede. Isso mostra se a luta é **inte
 
 ## Descobertas
 
-_(preencher depois de jogar)_
+Controles e habilidades respondem bem; Rajada do Espírito e Broca Ascendente foram as mais divertidas; a Broca Ascendente precisa de área de acerto visível; faltam efeitos e modelos. Detalhes em [REPORT.md](REPORT.md).
