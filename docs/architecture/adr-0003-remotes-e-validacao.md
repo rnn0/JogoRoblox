@@ -1,7 +1,9 @@
 # ADR-0003: Remotes e validação de pedidos no servidor
 
 ## Status
-Proposed
+Accepted
+
+> Aceito por Renan em 2026-12-08. O teste com Network Simulator a 200 ms fica para quando o código existir (ver Validation Criteria).
 
 ## Date
 2026-12-08
