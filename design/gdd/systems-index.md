@@ -9,7 +9,7 @@
 
 ## Overview
 
-Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q/E/R, esquiva), ganha Fragmentos, rola poderes na roleta e treina cada poder até despertar, para vencer chefes cada vez mais difíceis. A base é um **catálogo de poderes em dados**, os **dados do jogador salvos** e uma **camada de rede com o servidor como autoridade** (combate, roleta e compras validados no servidor). Em cima disso ficam o combate e as habilidades (Pilar 3: *Luta que exige mão*), a roleta e a economia (Pilar 2: *Sorte abre, treino fecha*), a progressão por nível, espaços de poder e despertar (Pilar 1: *O poder é seu*), e o conteúdo PvE (inimigos, chefes, missões, Área 1). Efeitos, sons e HUD embrulham tudo seguindo o art bible (área de acerto sempre visível, vermelho só para perigo). O foco é PvE; PvP é opcional e fica para o Vertical Slice. Missões diárias e semanais (pedido do Renan, 2026-12-08) dão a sensação de progresso constante e motivo para voltar todo dia. Gates TD-SYSTEM-BOUNDARY, PR-SCOPE e CD-SYSTEMS pulados (modo lean).
+Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q/E/R, esquiva), ganha Fragmentos, rola poderes na roleta e treina cada poder até despertar, para vencer chefes cada vez mais difíceis. A base é um **catálogo de poderes em dados**, os **dados do jogador salvos** e uma **camada de rede com o servidor como autoridade** (combate, roleta e compras validados no servidor). Em cima disso ficam o combate e as habilidades (Pilar 3: *Luta que exige mão*), a roleta e a economia (Pilar 2: *Sorte abre, treino fecha*), a progressão por nível, espaços de poder e despertar (Pilar 1: *O poder é seu*), e o conteúdo PvE (inimigos, chefes, missões, Área 1). Efeitos, sons e HUD embrulham tudo seguindo o art bible (área de acerto sempre visível, vermelho só para perigo). O foco é PvE; PvP é opcional e fica para o Vertical Slice. **Fragmentos de Poder** (decisão do Renan, 2026-12-08) substituem a flecha: o comum sorteia entre todos os estilos e o **Fragmento de mundo** sorteia só os poderes do estilo daquele mundo. Cada área é um **mundo inspirado num anime**, com NPCs inspirados nos personagens que dão missões com esses Fragmentos; Fragmentos também **aparecem aleatoriamente no mapa** com aviso ao servidor (dentro de Economia). A regra **momento clipável** vale para todos os sistemas: Roleta, Treino e Despertar e Efeitos de combate têm cada um um momento bom para clipe de 15 segundos. Missões diárias e semanais (pedido do Renan, 2026-12-08) dão a sensação de progresso constante e motivo para voltar todo dia. Gates TD-SYSTEM-BOUNDARY, PR-SCOPE e CD-SYSTEMS pulados (modo lean).
 
 ---
 
@@ -30,7 +30,7 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 | 11 | Nível do personagem e espaços de poder | Progression | MVP | Not Started | — | Dados do jogador, Catálogo de poderes |
 | 12 | Treino e Despertar | Progression | MVP | Not Started | — | Habilidades Q/E/R, Nível e espaços, Dados do jogador |
 | 13 | Missões e NPC | Narrative | MVP | Not Started | — | Inimigos e IA, Nível e espaços, Dados do jogador |
-| 14 | Economia (moeda, drops de Fragmentos, poções) | Economy | MVP | Not Started | — | Roleta, Inimigos e IA, Dados do jogador |
+| 14 | Economia (moeda, Fragmentos de Poder e de mundo, Fragmentos no mapa, poções) | Economy | MVP | Not Started | — | Roleta, Inimigos e IA, Dados do jogador |
 | 15 | Efeitos e sons de combate (inferred) | Audio | MVP | Not Started | — | Combate, Habilidades Q/E/R |
 | 16 | HUD e interface | UI | MVP | Not Started | — | Combate, Habilidades Q/E/R, Roleta, Nível e espaços |
 | 17 | Missões diárias e semanais | Progression | Vertical Slice | Not Started | — | Missões e NPC, Economia, Dados do jogador |
@@ -48,6 +48,7 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 | 29 | Eventos sazonais | Meta | Full Vision | Not Started | — | Missões diárias e semanais, Economia |
 | 30 | Segredos do endgame (exploração) | Gameplay | Full Vision | Not Started | — | Área 1 e mundo, Sinergias entre estilos |
 | 31 | Novos estilos (Alquimia, Esferas Elementais, Ki) | Gameplay | Full Vision | Not Started | — | Catálogo de poderes, Habilidades Q/E/R |
+| 32 | Loja de Fragmentos rotativa | Economy | Vertical Slice | Not Started | — | Economia, Roleta, Dados do jogador |
 
 ---
 
@@ -145,6 +146,7 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 | 19 | Arena PvP | Vertical Slice | Feature | game-designer | S |
 | 20 | Controles de celular | Vertical Slice | Presentation | ux-designer | S |
 | 21 | Tutorial e primeiros minutos | Vertical Slice | Polish | ux-designer, game-designer | S |
+| 22 | Loja de Fragmentos rotativa | Vertical Slice | Feature | economy-designer | S |
 
 Alpha e Full Vision: projetar quando o Vertical Slice estiver pronto.
 
@@ -172,12 +174,12 @@ Alpha e Full Vision: projetar quando o Vertical Slice estiver pronto.
 
 | Metric | Count |
 |--------|-------|
-| Total systems identified | 31 |
+| Total systems identified | 32 |
 | Design docs started | 0 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
 | MVP systems designed | 0/16 |
-| Vertical Slice systems designed | 0/5 |
+| Vertical Slice systems designed | 0/6 |
 
 ---
 

@@ -62,10 +62,13 @@
 
 ### Core Mechanics (Systems we build)
 1. Luta em tempo real, mirando no mouse: clique = combo de M1 (4 golpes), Q/E/R = 3 habilidades por poder, Shift = esquiva com invencibilidade curta. Toda habilidade mostra claramente a área que acerta.
-2. Roleta de Fragmentos de Flecha, aberta por um botão na tela com animação de revelação: sorteia um poder com raridade (Comum, Raro, Épico, Lendário, Insano), com a % de cada resultado visível.
+2. Roleta de **Fragmentos de Poder**, aberta por um botão na tela com animação de revelação: sorteia um poder com raridade (Comum, Raro, Épico, Lendário, Insano), com a % de cada resultado visível. Dois tipos de Fragmento (decisão do Renan, 2026-12-08): o **Fragmento de Poder** comum sorteia entre todos os estilos; o **Fragmento de mundo** sorteia só os poderes do estilo daquele mundo.
 3. Setup de poderes: 1 espaço no início; 2º e 3º espaços liberados por nível do personagem; sinergias entre estilos.
 4. Treino e despertar: cada poder ganha XP lutando e desperta em formas mais fortes.
 5. Missões e chefes PvE, com arena PvP opcional.
+6. **Mundos inspirados**: cada área é um mundo inspirado num anime (ligado a um estilo), com NPCs inspirados nos personagens daquele anime. Os NPCs dão missões que recompensam com Fragmentos de Poder e Fragmentos daquele mundo. (Como nomear NPCs e mapas: ver Pilar 4.)
+7. **Fragmentos no mapa**: de tempos em tempos um Fragmento de Poder brilhante aparece num ponto aleatório do mundo, com aviso para o servidor todo; quem chegar primeiro pega. Sorte que se conquista jogando (Pilar 2) e momento de corrida no servidor (inspirado na fruta que aparece no mapa em jogos do gênero).
+8. **Momento clipável** (regra de design, 2026-12-08): cada sistema importante tem um momento que fica bonito num clipe de 15 segundos: revelação de um Insano com aviso ao servidor, transformação curta do Despertar, câmera lenta curta no contra-ataque perfeito e no golpe final no chefe, corrida pelo Fragmento no mapa. O jogo cresce por clipes no TikTok e Shorts.
 
 ---
 
@@ -101,7 +104,7 @@
 Lutar: M1 em sequência, habilidades no Q/E/R, esquiva no Shift no momento certo. Tem que ser gostoso sozinho: impacto, números de dano, inimigo arremessado, som forte.
 
 ### Short-Term (5-15 minutes)
-Pegar missão com um NPC, limpar um grupo de inimigos ou um mini-chefe, ganhar XP, dinheiro e chance de Fragmento de Flecha. O "só mais uma" vem da chance de Fragmento.
+Pegar missão com um NPC, limpar um grupo de inimigos ou um mini-chefe, ganhar XP, dinheiro e chance de Fragmento de Poder. O "só mais uma" vem da chance de Fragmento.
 
 ### Session-Level (30-120 minutes)
 Algumas missões, o chefe da área, uma rodada de roleta com os Fragmentos juntados, testar o poder novo na arena. Pontos de parada naturais depois de cada chefe; motivo para voltar: o próximo despertar ou o próximo Fragmento.
@@ -114,6 +117,8 @@ O nível do personagem libera o 2º e o 3º espaço de poder. Cada poder sobe de
 - **Investment**: poderes raros e treinados que o jogador não quer perder.
 - **Social**: amigos para chefes em grupo; mostrar o setup; no endgame, raides que exigem equipe.
 - **Mastery**: chefes difíceis (principal); arena PvP opcional.
+- **Corrida e surpresa**: Fragmentos que aparecem no mapa; loja de Fragmentos com estoque rotativo (Vertical Slice) dá motivo de voltar para conferir.
+- **Divulgação**: momentos clipáveis viram vídeos curtos que trazem jogadores novos.
 
 ---
 
@@ -139,6 +144,8 @@ O fã reconhece a inspiração, mas tudo tem nome e visual próprios.
 
 *Design test*: se um nome ou visual lembra demais o original, muda.
 
+*Mundos e NPCs (decisão do Renan, 2026-12-08)*: NPCs e mapas inspirados nos animes são **arquétipos com nome próprio**. O fã reconhece pelo visual, pose e papel, mas o nome é nosso e o mapa é um cenário inspirado (ex.: cidade costeira dos anos 80), nunca a recriação de um lugar do anime. Nome com letra trocada não vale.
+
 *Nota do Renan (2026-12-08): os pilares podem ser flexibilizados num futuro distante.*
 
 ### Anti-Pillars (What This Game Is NOT)
@@ -155,7 +162,7 @@ O fã reconhece a inspiração, mas tudo tem nome e visual próprios.
 
 Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Roblox monetization](https://create.roblox.com/docs/production/monetization).
 
-- **Developer Products**: pacotes de Fragmentos de Flecha; poções de sorte e de XP por tempo; re-rolar atributo de um poder. A roleta paga mostra a % de cada resultado e trata jogadores com itens aleatórios pagos restritos via `PolicyService` ([regra de itens aleatórios pagos](https://create.roblox.com/docs/production/monetization/paid-random-items)). Poções de sorte mostram numericamente o efeito e atualizam a % exibida. **Decisão (Renan, 2026-12-08):** poções de sorte pagas existem, mas **fracas** (bônus pequeno, ex.: +10% relativo na chance de raro) e as mesmas poções também caem jogando, para não quebrar o pilar 2.
+- **Developer Products**: pacotes de Fragmentos de Poder; poções de sorte e de XP por tempo; re-rolar atributo de um poder. A roleta paga mostra a % de cada resultado e trata jogadores com itens aleatórios pagos restritos via `PolicyService` ([regra de itens aleatórios pagos](https://create.roblox.com/docs/production/monetization/paid-random-items)). Poções de sorte mostram numericamente o efeito e atualizam a % exibida. **Decisão (Renan, 2026-12-08):** poções de sorte pagas existem, mas **fracas** (bônus pequeno, ex.: +10% relativo na chance de raro) e as mesmas poções também caem jogando, para não quebrar o pilar 2.
 - **Passes**: armazenamento extra de poderes; roleta mais rápida ou com animação especial; cosméticos (aura, cor do Espírito, efeito da Broca); XP 2x permanente.
 - **Servidores privados**: mensalidade em Robux para jogar com amigos.
 - **Depois do lançamento**: assinatura mensal (bônus diário de Fragmentos); ganhos do Roblox Plus.
@@ -243,10 +250,11 @@ Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Rob
 **Required for MVP**:
 1. Luta: M1 em combo, 3 habilidades (Q/E/R), esquiva (Shift), mira no mouse, área de acerto visível.
 2. 2 estilos (Espírito Guardião, Broca Espiral), 2 a 3 poderes cada (cada poder com 3 habilidades), de Comum a Insano.
-3. Roleta de Fragmentos com % visível.
-4. 1 área com 1 NPC de missões, 3 tipos de inimigo e 1 chefe.
+3. Roleta de Fragmentos de Poder com % visível, incluindo o Fragmento do mundo da Área 1.
+4. 1 área (o mundo inspirado de um dos dois estilos) com 1 NPC de missões, 3 tipos de inimigo e 1 chefe; Fragmentos que aparecem no mapa.
 5. Nível do personagem, 2º espaço de poder, 1 despertar por poder.
 6. Progresso salvo (DataStore).
+7. Momentos clipáveis básicos: revelação de Insano com aviso ao servidor e transformação do Despertar.
 
 *MVP enxugado em 2026-12-08 (decisão do Renan, a partir do gate Concept → Systems Design): arena PvP e a primeira compra passam para o Vertical Slice.*
 
