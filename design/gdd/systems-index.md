@@ -30,7 +30,7 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 | 11 | Nível do personagem e espaços de poder | Progression | MVP | Not Started | — | Dados do jogador, Catálogo de poderes |
 | 12 | Treino e Despertar | Progression | MVP | Not Started | — | Habilidades Q/E/R, Nível e espaços, Dados do jogador |
 | 13 | Missões e NPC | Narrative | MVP | Not Started | — | Inimigos e IA, Nível e espaços, Dados do jogador |
-| 14 | Economia (moeda, Fragmentos de Poder e de mundo, Fragmentos no mapa, poções) | Economy | MVP | Not Started | — | Roleta, Inimigos e IA, Dados do jogador |
+| 14 | Economia (moeda, Fragmentos de Poder e de mundo, Fragmentos no mapa, poções) | Economy | MVP | Designed | [economia.md](economia.md) | Roleta, Inimigos e IA, Dados do jogador |
 | 15 | Efeitos e sons de combate (inferred) | Audio | MVP | Not Started | — | Combate, Habilidades Q/E/R |
 | 16 | HUD e interface | UI | MVP | Not Started | — | Combate, Habilidades Q/E/R, Roleta, Nível e espaços |
 | 17 | Missões diárias e semanais | Progression | Vertical Slice | Not Started | — | Missões e NPC, Economia, Dados do jogador |
@@ -175,10 +175,10 @@ Alpha e Full Vision: projetar quando o Vertical Slice estiver pronto.
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 32 |
-| Design docs started | 8 |
+| Design docs started | 9 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 8/16 |
+| MVP systems designed | 9/16 |
 | Vertical Slice systems designed | 0/6 |
 
 ---
