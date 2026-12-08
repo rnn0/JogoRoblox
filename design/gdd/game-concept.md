@@ -207,7 +207,7 @@ Tudo que se compra também pode ser conseguido jogando. Fonte das opções: [Rob
 - **Direção**: "Anime de impacto": formas simples, efeitos exagerados.
 - **Regra visual**: o personagem é simples; o poder é o que brilha.
 - **Princípios**: (1) cada estilo tem uma cor e uma forma próprias (Espírito: silhueta humanoide translúcida; Broca: espirais e verde-energia), *teste: dá pra saber o estilo pela silhueta?*; (2) raridade se lê pela aura, *teste: dá pra ver a raridade de longe?*; (3) impacto vale mais que detalhe, *teste: o golpe parece forte sem som?*
-- **Cores**: fundos dessaturados; poderes saturados e brilhantes; raridades com cores fixas (cinza, azul, roxo, dourado, vermelho-arco-íris para Insano).
+- **Cores**: fundos dessaturados; poderes saturados e brilhantes; raridades com cores fixas (cinza, azul royal, roxo, ouro-âmbar e "Prisma Negro" para Insano). Vermelho é reservado para perigo. Versão final no [art bible](../art/art-bible.md).
 
 ---
 
