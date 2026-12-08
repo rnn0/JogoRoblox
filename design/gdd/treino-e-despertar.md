@@ -9,15 +9,15 @@
 
 ## Summary
 
-Cada poder tem uma **Maestria** que sobe enquanto o jogador luta com ele. A maestria abre as habilidades E e R e, no nível 10, permite o **Despertar**: uma prova contra o chefe da área e um custo em MultiChips. O poder desperto muda de forma (o espírito ganha nova forma, a broca cresce), fica 50% mais forte e com áreas maiores. É o sistema que faz um poder Comum treinado superar um Insano sem treino, e um dos momentos clipáveis do jogo.
+Cada poder tem uma **Maestria** que sobe enquanto o jogador luta com ele. No nível 10 de maestria ela permite o **Despertar**: uma prova contra o chefe da área e um custo em MultiChips. O poder desperto muda de forma (o espírito ganha nova forma, a broca cresce), fica 50% mais forte e com áreas maiores. É o sistema que faz um poder Comum treinado superar um Insano sem treino, e um dos momentos clipáveis do jogo.
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Habilidades Q/E/R`, `Nível e espaços de poder`, `Dados do jogador e salvamento`
 
 ## Overview
 
-A Maestria é guardada **por tipo de poder** (`powerId`), não por cópia: se o jogador treinou a Broca Espiral Comum e depois tira uma Broca Espiral Lendária, a Lendária já vem com toda a maestria e o Despertar. Assim, a sorte nunca apaga o treino (Pilar 2). O poder ativo ganha XP de maestria junto com o XP de personagem. Com o treino, as habilidades abrem uma por vez (Q na hora, E no nível 3, R no 6), o que também ensina o poder aos poucos. No nível 10 de maestria aparece a **Prova do Despertar**: derrotar o chefe da área com esse poder ativo. Depois, pagando o custo, o poder desperta com uma transformação curta e exagerada, feita para clipe.
+A Maestria é guardada **por tipo de poder** (`powerId`), não por cópia: se o jogador treinou a Broca Espiral Comum e depois tira uma Broca Espiral Lendária, a Lendária já vem com toda a maestria e o Despertar. Assim, a sorte nunca apaga o treino (Pilar 2). O poder ativo ganha XP de maestria junto com o XP de personagem. Todas as habilidades (M1, Q, E e R) vêm liberadas assim que o jogador consegue o poder (decisão do Renan, 2026-12-08); a maestria leva ao Despertar. No nível 10 de maestria aparece a **Prova do Despertar**: derrotar o chefe da área com esse poder ativo. Depois, pagando o custo, o poder desperta com uma transformação curta e exagerada, feita para clipe.
 
-*Escolhas de enquadramento (modo guided): visão do jogador + números; sem ADR; Player Fantasy não escrito (opcional no nível standard). A abertura das habilidades pelo treino segue a opção recomendada no cartão; se o Renan escolher "todas liberadas", só a regra 4 muda.*
+*Escolhas de enquadramento (modo guided): visão do jogador + números; sem ADR; Player Fantasy não escrito (opcional no nível standard). Habilidades: o Renan escolheu "todas liberadas" (2026-12-08); a regra 4 foi reescrita.*
 
 ## Detailed Design
 
@@ -26,16 +26,13 @@ A Maestria é guardada **por tipo de poder** (`powerId`), não por cópia: se o 
 1. **Maestria por poder:** cada `powerId` que o jogador já teve tem `mastery = {level, xp, awakened}` no save (`awakened` é um número: 0 ou 1 no MVP; regra 8). Vale para todas as cópias desse poder (qualquer raridade). Liberar todas as cópias **não** apaga a maestria: se ele tirar o poder de novo, continua de onde parou.
 2. **Ganhar XP de maestria:** o poder **ativo** ganha a mesma quantidade de XP que o personagem ganha (inimigos, chefes, missões), multiplicada por 2 com a Poção de XP. Poderes equipados mas não ativos não ganham. XP de abate só com crédito no abate (Combate, regra 16) e com dano nos últimos 10 s (Combate, Edge Cases: sem AFK); XP de missão conta para o poder ativo na hora da entrega (Missões e NPC, regra 5).
 3. **Subir de maestria:** como o nível de personagem, com `mastery_to_next(M)` (fórmula 1); excedente passa adiante; máximo `masteryCap` 10 no MVP.
-4. **Habilidades abrem com a maestria:**
+4. **Habilidades liberadas desde o início** (decisão do Renan, 2026-12-08): M1, Q, E e R funcionam assim que o jogador consegue o poder. A maestria não abre habilidades; ela marca o caminho até o Despertar:
 
-| Maestria | Abre | Tempo usando o poder (≈4.000 XP/h) |
+| Maestria | O que acontece | Tempo usando o poder (≈4.000 XP/h) |
 |---|---|---|
-| 1 | M1 e **Q** | na hora |
-| 3 | **E** | ~7 min |
-| 6 | **R** | ~45 min |
+| 1 | Poder completo (M1, Q, E, R) | na hora |
 | 10 | **Prova do Despertar** | ~2,8 h |
 
-   A revelação da Roleta mostra as 3 habilidades, com E e R marcadas "Maestria 3" e "Maestria 6" (o jogador vê o que vem pela frente).
 5. **Prova do Despertar** (maestria 10): o jogador recebe a missão "Prova do Despertar: derrote [chefe da área] com [poder] ativo". Conta se ele tiver crédito no abate do chefe com esse poder ativo no momento do golpe final. Pode ser feita em grupo.
 6. **Despertar:** depois da prova, no NPC Mestre (Área 1), paga `awakenCost` (5.000 MultiChips) e confirma. Toca a **transformação** (regra 9), e `awakened = 1`.
 7. **O que o Despertar muda** (para todas as cópias do poder):
@@ -61,7 +58,7 @@ Por poder (`powerId`):
 
 | Sistema | Relação |
 |---|---|
-| Habilidades Q/E/R | Quais habilidades estão abertas; áreas maiores no Despertar |
+| Habilidades Q/E/R | Áreas maiores e dano no Despertar (todas as habilidades já vêm liberadas) |
 | Catálogo de poderes | Formas de Despertar; `awakenMult` entra na fórmula de dano |
 | Combate | Crédito, anti-AFK, dano com `awakenMult` |
 | Nível e espaços | Poder ativo; XP vem junto com o de personagem |
@@ -86,7 +83,7 @@ The mastery_to_next formula is defined as:
 | masteryBase | int | 120 | data file | XP da maestria 1 para 2 |
 | masteryExponent | float | 1,4 | data file | Curva |
 
-**Output Range:** 120 (1→2) a 2.601 (9→10). Total até a maestria 3 = 437; até a 6 = 2.974; até a 10 = **11.084**.
+**Output Range:** 120 (1→2) a 2.601 (9→10). Total até a maestria 10 = **11.084**.
 **Example:** 11.084 / 4.000 XP/h ≈ 2,8 h usando o poder até a Prova.
 
 **2. Força relativa (checagem do Pilar 2)**
@@ -128,7 +125,6 @@ The hours_to_awaken formula is defined as:
 - **If está no máximo da maestria (10) e ainda não despertou**: o XP de maestria para de contar até despertar (no MVP o máximo é 10 de qualquer forma).
 - **If não tem 5.000 MultiChips**: o botão Despertar mostra quanto falta; a prova cumprida fica guardada.
 - **If é atacado durante a transformação**: não pode acontecer: o Mestre fica numa área segura e a transformação deixa o jogador invencível.
-- **If o poder tem habilidade E bloqueada e o jogador aperta E**: aparece "Abre na Maestria 3" perto do ícone, sem gastar nada.
 - **If um save antigo do protótipo/teste guarda `xp` por cópia**: na migração para o formato final, a maior maestria entre as cópias vira a do `powerId`.
 - **If a Poção de XP está ativa**: dobra o XP de maestria também (regra 2).
 
@@ -146,14 +142,13 @@ The hours_to_awaken formula is defined as:
 
 **Dependem deste sistema:** Catálogo e Combate (usam `awakenMult`), Missões e NPC (Prova e Mestre), HUD, Efeitos e sons, Sinergias (Alpha), Raides (Alpha).
 
-*Mudança em Dados do jogador:* `xp` e `awakenLevel` saem de cada cópia em `ownedPowers` e passam para `mastery[powerId] = {level, xp, awakened}` (atualizado lá). *Mudança em Habilidades Q/E/R:* a frase "as 3 habilidades vêm liberadas" é trocada pela regra 4 daqui (atualizado lá).
+*Mudança em Dados do jogador:* `xp` e `awakenLevel` saem de cada cópia em `ownedPowers` e passam para `mastery[powerId] = {level, xp, awakened}` (atualizado lá). *Habilidades Q/E/R:* as 3 habilidades vêm liberadas desde o início (regra 4; decisão do Renan, 2026-12-08).
 
 ## Tuning Knobs
 
 | Knob | Valor | Faixa segura | Muito alto | Muito baixo |
 |---|---|---|---|---|
 | masteryBase / masteryExponent | 120 / 1,4 | 80–200 / 1,2–1,7 | Treino vira grind | Despertar banal |
-| Maestria do E / R | 3 / 6 | 2–4 / 4–8 | Poder parece incompleto por muito tempo | Treino sem sentido |
 | awakenMult | 1,50 | 1,35–1,70 | Sem despertar fica inútil | Despertar não compensa; Insano sem treino passa (Pilar 2 exige > 1,25) |
 | awakenAreaScale | 1,20 | 1,0–1,35 | Áreas enormes, sem mira | — |
 | awakenCost | 5.000 | 3.000–10.000 | Trava o Despertar no dinheiro | MultiChips sem uso |
@@ -163,17 +158,17 @@ The hours_to_awaken formula is defined as:
 
 ## Visual/Audio Requirements
 
-*Lente do art-director:* a transformação é o momento mais "anime" do jogo: zoom, onda de energia na cor do estilo, a forma desperta aparecendo maior, nome em letras grandes. Forma desperta segue o art bible (Princípio 3: Despertar muda a forma, raridade muda a cor). Barra de maestria fina na cor do estilo abaixo do ícone do poder. Cadeado com "M3"/"M6" nas habilidades fechadas. Som: subida de energia + impacto + coro curto.
+*Lente do art-director:* a transformação é o momento mais "anime" do jogo: zoom, onda de energia na cor do estilo, a forma desperta aparecendo maior, nome em letras grandes. Forma desperta segue o art bible (Princípio 3: Despertar muda a forma, raridade muda a cor). Barra de maestria fina na cor do estilo abaixo do ícone do poder. Som: subida de energia + impacto + coro curto.
 
 📌 **Asset Spec** — rodar `/asset-spec system:treino-e-despertar` para as formas despertas dos 4 poderes.
 
 ## Game Feel
 
-Abrir o E e o R deve parecer um presente: som curto, ícone acendendo, aviso "Nova habilidade: [nome] (E)". O Despertar deve parecer o final de um episódio.
+Cada nível de maestria tem um aviso curto com som; chegar à maestria 10 (Prova liberada) é um aviso grande. O Despertar deve parecer o final de um episódio.
 
 ## UI Requirements
 
-Barra de maestria por poder; cadeados nas habilidades; tela do Mestre com prova, custo e botão Despertar; aviso de nova habilidade; aviso de Despertar no chat.
+Barra de maestria por poder; tela do Mestre com prova, custo e botão Despertar; aviso de Prova liberada; aviso de Despertar no chat.
 
 📌 **UX Flag — Treino e Despertar**: rodar `/ux-design` para a tela do Mestre e a barra de maestria.
 
@@ -183,7 +178,7 @@ Barra de maestria por poder; cadeados nas habilidades; tela do Mestre com prova,
 |---|---|---|
 | awakenMult 1,50 | [catalogo-de-poderes.md](catalogo-de-poderes.md) fórmula 1 | Confirma a suposição de lá |
 | Pilar 2 | `design/gdd/game-concept.md` | Comum desperto > Insano sem treino |
-| Habilidades abertas | [habilidades-qer.md](habilidades-qer.md) | Regra 4 daqui |
+| Habilidades liberadas | [habilidades-qer.md](habilidades-qer.md) | Regra 4 daqui |
 | Crédito, anti-AFK | [combate.md](combate.md) | Regra 16 e Edge Cases |
 | Custo | [economia.md](economia.md) regra 8 | 5.000 |
 | Forma × cor | `design/art/art-bible.md` seção 1 | Princípio 3 |
@@ -192,8 +187,8 @@ Barra de maestria por poder; cadeados nas habilidades; tela do Mestre com prova,
 
 *Testes automáticos (lógica):*
 
-- **GIVEN** maestria 1 com 0 XP, **WHEN** o poder ativo ganha 437 XP, **THEN** fica na maestria 3 e o E abre.
-- **GIVEN** um poder na maestria 2, **WHEN** o jogador aperta E, **THEN** nada é usado e aparece "Abre na Maestria 3".
+- **GIVEN** maestria 1 com 0 XP, **WHEN** o poder ativo ganha 437 XP, **THEN** fica na maestria 3.
+- **GIVEN** um poder recém-tirado (maestria 1), **WHEN** o jogador aperta Q, E e R, **THEN** as três funcionam.
 - **GIVEN** 2 poderes equipados, **WHEN** o ativo mata um Capanga, **THEN** só o ativo ganha 12 XP de maestria.
 - **GIVEN** Poção de XP ativa, **WHEN** mata um Capanga, **THEN** personagem e poder ativo ganham 24 XP cada.
 - **GIVEN** Broca Espiral Comum desperta, **WHEN** o jogador tira Broca Espiral Lendária, **THEN** a nova cópia já está desperta e com a mesma maestria.
@@ -211,7 +206,7 @@ Barra de maestria por poder; cadeados nas habilidades; tela do Mestre com prova,
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Habilidades abrem com o treino ou todas liberadas | Renan (cartão de decisão) | Agora |
+| ~~Habilidades abrem com o treino ou todas liberadas~~ | Resolvido: todas liberadas (Renan, 2026-12-08) | — |
 | 2º Despertar: o que muda | Alpha | Alpha |
 | Habilidade nova no Despertar (além de dano e área)? | Renan / Habilidades | Vertical Slice |
 | Visual exato das 4 formas despertas | Arte | Fase de arte |

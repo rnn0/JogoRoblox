@@ -39,7 +39,7 @@ ADR-0001 hit detection under latency (attacker and defender) · ADR-0002 player 
 3. Run `/estimate` on the 3 L systems during Technical Setup; if the total passes 12 weeks, run `/scope-check` before the first sprint.
 
 ### Accepted Risks
-Accepted by Renan on 2026-12-08 ("Avançar com lista de cortes"). Concerns 1–8 accepted as risks to handle in Technical Setup. Concern 3 partly closed the same day: XP potion limited to 2 per day. **Cut list** (moves to the Vertical Slice if hit detection or saving slips 2+ weeks, in this order): Mercador and potions, Fragmentos no mapa, NPC stories beyond one (keep Duda Topete), Liberar.
+Accepted by Renan on 2026-12-08 ("Avançar com lista de cortes"). Concerns 1–8 accepted as risks to handle in Technical Setup. Concern 3 closed the same day: XP potion limited to 2 per day, and all abilities unlocked from the start (no mastery gate). **Cut list** (moves to the Vertical Slice if hit detection or saving slips 2+ weeks, in this order): Mercador and potions, Fragmentos no mapa, NPC stories beyond one (keep Duda Topete), Liberar.
 
 ## Stage
 Systems Design → **Technical Setup**

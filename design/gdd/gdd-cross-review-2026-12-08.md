@@ -66,7 +66,7 @@ Nenhum.
 800 MultiChips por 15 min: manter uma sempre ativa custa ~3.200/h de ~4.740/h ganhos e dobra o XP de nível e de maestria. Todas as metas de tempo (2º espaço em ~2,8 h, Despertar em 3–6 h) caem pela metade para quem faz isso. **Resolvido:** o Renan escolheu limite de 2 por dia (2026-12-08), aplicado em economia.md.
 
 ⚠️ D-02 Kit parcial no começo (treino-e-despertar.md regra 4 × catalogo-de-poderes.md fórmula 3 × combate.md fórmula 4)
-Se E e R abrem com a maestria (cartão de decisão ainda aberto), um poder novo luta com ~29/s em vez de ~40/s: o Capanga leva ~4 s em vez de 3 s. Não quebra nada, mas o orçamento de dano e o alvo de 3 s precisam dizer se valem para o kit completo ou para o começo. Resolver junto com o cartão.
+**Resolvido:** o Renan escolheu "todas liberadas" (2026-12-08). Todo poder luta com o kit completo desde o início, então o orçamento de dano (36–44/s) e o alvo de 3 s por Capanga valem desde o primeiro minuto. Treino e Despertar, Habilidades e HUD foram atualizados.
 
 ⚠️ D-03 Estilo de longe × de perto (habilidades-qer.md)
 Espírito bate a 7 studs, Broca a 4, com dano total quase igual (39,8 × 40,0/s). Longe é mais seguro pelo mesmo dano: risco de estratégia dominante. A Broca tem avanço, lançamento e escudo como compensação; medir no playtest (tempo de vida e escolha de poder por estilo).
@@ -113,16 +113,16 @@ Nenhum restante. Dois foram achados e corrigidos (C-06 no cenário 3, C-07 no ce
 
 ### GDDs Flagged for Revision
 
-Nenhum fica marcado: as inconsistências foram corrigidas nesta revisão (logs em `design/gdd/reviews/`). As decisões D-01 e D-02 são do Renan e mudam números em economia.md, treino-e-despertar.md e catalogo-de-poderes.md quando forem tomadas.
+Nenhum fica marcado: as inconsistências foram corrigidas nesta revisão (logs em `design/gdd/reviews/`). As decisões D-01 e D-02 foram tomadas pelo Renan no mesmo dia e aplicadas.
 
 | GDD | Reason | Type | Priority |
 |-----|--------|------|----------|
-| treino-e-despertar.md, catalogo-de-poderes.md | Kit parcial e orçamento de dano (D-02), espera decisão | Design Theory | Warning |
+| — | Nenhum | — | — |
 
 ---
 
 ### Verdict: CONCERNS
 
-Nenhum bloqueio restante; ficam os avisos D-01 a D-06, dois deles com decisão do Renan pendente.
+Nenhum bloqueio restante; D-01 e D-02 resolvidos pelo Renan; ficam os avisos D-03 a D-06.
 
 *Nota sobre o modo:* revisão em modo lean, numa sessão só. As fases 2 e 3 do skill (consistência e teoria de design) foram feitas aqui mesmo, sem agentes especialistas; nenhuma fase deixou de rodar.

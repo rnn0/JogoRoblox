@@ -15,6 +15,6 @@ Reviewed-Content-Hash: design/registry/entities.yaml dfeacb02917f751cb1dfd88cf49
 Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
 Reviewed-Content-Hash: design/gdd/game-concept.md 4d23322ea74840b21338688ead0590ba487447ed
 Reviewed-Content-Hash: design/gdd/combate.md 29d276de0d8f85ce1546e68cb88d3dfd4a52d331
-Reviewed-Content-Hash: design/gdd/habilidades-qer.md 416790ace95b6d5fa3fcf7339b3f1f249ca2a46b
+Reviewed-Content-Hash: design/gdd/habilidades-qer.md bad9b0adb3c950cecfcea129af8d1f0a3e87e056
 Reviewed-Content-Hash: design/gdd/rede-e-validacao.md afdbeb05fd51d3acd37a708f1da900b9248ad93f
 Reviewed-Content-Hash: design/gdd/chefes.md 30334cc85a395b23fcb483cf0f08557aa51663ab

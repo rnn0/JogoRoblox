@@ -31,4 +31,4 @@ Reviewed-Content-Hash: design/gdd/personagem-e-controles.md 125444dafc997f8d6937
 Reviewed-Content-Hash: design/gdd/catalogo-de-poderes.md 4ac3b8d73c27b7dea61f1cf9c9a239457b4b0b18
 Reviewed-Content-Hash: design/gdd/chefes.md 30334cc85a395b23fcb483cf0f08557aa51663ab
 Reviewed-Content-Hash: design/gdd/nivel-e-espacos.md a6a5ae66b121f5577be0c36d7d4f559712ec65ba
-Reviewed-Content-Hash: design/gdd/habilidades-qer.md 416790ace95b6d5fa3fcf7339b3f1f249ca2a46b
+Reviewed-Content-Hash: design/gdd/habilidades-qer.md bad9b0adb3c950cecfcea129af8d1f0a3e87e056

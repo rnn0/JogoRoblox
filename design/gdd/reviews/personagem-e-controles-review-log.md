@@ -27,5 +27,5 @@ Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c7571
 Reviewed-Content-Hash: design/gdd/game-concept.md 4d23322ea74840b21338688ead0590ba487447ed
 Reviewed-Content-Hash: design/gdd/rede-e-validacao.md afdbeb05fd51d3acd37a708f1da900b9248ad93f
 Reviewed-Content-Hash: design/gdd/catalogo-de-poderes.md 4ac3b8d73c27b7dea61f1cf9c9a239457b4b0b18
-Reviewed-Content-Hash: design/gdd/hud-e-interface.md bf27fd81e7dfccde1df8f406e0ddcf7be40199da
+Reviewed-Content-Hash: design/gdd/hud-e-interface.md 629e6732ba5085544c13ab0a6309c1bc2e093249
 Reviewed-Content-Hash: design/gdd/area-1-e-mundo.md d3d5a0c3bf6f3f073a1df95ac75bf218c408d073

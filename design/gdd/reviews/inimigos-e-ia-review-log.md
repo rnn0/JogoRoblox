@@ -17,6 +17,6 @@ Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c7571
 Reviewed-Content-Hash: design/gdd/game-concept.md 4d23322ea74840b21338688ead0590ba487447ed
 Reviewed-Content-Hash: design/gdd/combate.md 29d276de0d8f85ce1546e68cb88d3dfd4a52d331
 Reviewed-Content-Hash: design/gdd/area-1-e-mundo.md d3d5a0c3bf6f3f073a1df95ac75bf218c408d073
-Reviewed-Content-Hash: design/gdd/habilidades-qer.md 416790ace95b6d5fa3fcf7339b3f1f249ca2a46b
+Reviewed-Content-Hash: design/gdd/habilidades-qer.md bad9b0adb3c950cecfcea129af8d1f0a3e87e056
 Reviewed-Content-Hash: design/gdd/chefes.md 30334cc85a395b23fcb483cf0f08557aa51663ab
-Reviewed-Content-Hash: design/gdd/economia.md 79cb0ee3a99f04cb425e41221e896c3e88a3e6e2
+Reviewed-Content-Hash: design/gdd/economia.md 7ef2adc2fab246a6c9154081bf5ddba0d1179864

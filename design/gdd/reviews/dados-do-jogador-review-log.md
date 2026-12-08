@@ -16,5 +16,5 @@ Reviewed-Content-Hash: design/registry/entities.yaml dfeacb02917f751cb1dfd88cf49
 Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
 Reviewed-Content-Hash: design/gdd/game-concept.md 4d23322ea74840b21338688ead0590ba487447ed
 Reviewed-Content-Hash: design/gdd/catalogo-de-poderes.md 4ac3b8d73c27b7dea61f1cf9c9a239457b4b0b18
-Reviewed-Content-Hash: design/gdd/treino-e-despertar.md c609ae333610ee98f433d1608801dd9f9bb7720d
+Reviewed-Content-Hash: design/gdd/treino-e-despertar.md a0a138a66bffae6ca5a95b5b83cae13bd12b921e
 Reviewed-Content-Hash: design/gdd/roleta-de-fragmentos.md f9a9634ab440e1e288c39142f132165134ea20f0

@@ -28,6 +28,6 @@ Reviewed-Content-Hash: design/gdd/game-concept.md 4d23322ea74840b21338688ead0590
 Reviewed-Content-Hash: design/gdd/catalogo-de-poderes.md 4ac3b8d73c27b7dea61f1cf9c9a239457b4b0b18
 Reviewed-Content-Hash: design/gdd/dados-do-jogador.md d60b0b3120577fb53f6b8803c2a08e006bab933a
 Reviewed-Content-Hash: design/gdd/personagem-e-controles.md 125444dafc997f8d69374222de9935b27564ebb5
-Reviewed-Content-Hash: design/gdd/economia.md 79cb0ee3a99f04cb425e41221e896c3e88a3e6e2
-Reviewed-Content-Hash: design/gdd/treino-e-despertar.md c609ae333610ee98f433d1608801dd9f9bb7720d
+Reviewed-Content-Hash: design/gdd/economia.md 7ef2adc2fab246a6c9154081bf5ddba0d1179864
+Reviewed-Content-Hash: design/gdd/treino-e-despertar.md a0a138a66bffae6ca5a95b5b83cae13bd12b921e
 Reviewed-Content-Hash: design/gdd/nivel-e-espacos.md a6a5ae66b121f5577be0c36d7d4f559712ec65ba

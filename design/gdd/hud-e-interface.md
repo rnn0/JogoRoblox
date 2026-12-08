@@ -28,7 +28,7 @@ Na luta, a tela fica quase limpa: vida e XP embaixo à esquerda, a barra de habi
 | Lugar | Elemento | Quando aparece |
 |---|---|---|
 | Embaixo, esquerda | Vida (barra + número) e barra de XP com nível | Sempre |
-| Embaixo, centro | **Barra de habilidades**: espaços de poder 1/2/3 (ativo destacado), Q, E, R, esquiva (Shift), com recarga e cadeados | Sempre |
+| Embaixo, centro | **Barra de habilidades**: espaços de poder 1/2/3 (ativo destacado), Q, E, R, esquiva (Shift), com recarga | Sempre |
 | Embaixo, direita | Botão **ROLAR PODER** com o número de Fragmentos | Sempre (cinza se não há Fragmento ou em combate) |
 | Topo, direita | MultiChips; Fragmentos por tipo; poções ativas com tempo | Sempre |
 | Direita, meio | Painel da missão (objetivo e contagem) e seta até a zona | Com missão ativa |
@@ -38,7 +38,7 @@ Na luta, a tela fica quase limpa: vida e XP embaixo à esquerda, a barra de habi
 | Topo, esquerda | Nome da zona ao entrar (3 s) e minimapa pequeno | Nome ao entrar; minimapa sempre |
 
 1. **Área livre:** o retângulo central (60% da largura × 60% da altura) fica livre de HUD fixo durante a luta; só elementos sobre o mundo (números, avisos inimigos) aparecem ali. O HUD fixo ocupa no máximo `hudCoverMax` 15% da tela (fórmula 3).
-2. **Barra de habilidades:** cada ícone mostra a tecla, a recarga como "relógio" escurecendo + segundos restantes (com 1 casa abaixo de 1 s), um brilho curto quando fica pronta, e um cadeado com "M3"/"M6" se ainda não abriu (Treino e Despertar). A esquiva mostra a recarga e pisca quando é devolvida pela esquiva perfeita.
+2. **Barra de habilidades:** cada ícone mostra a tecla, a recarga como "relógio" escurecendo + segundos restantes (com 1 casa abaixo de 1 s), um brilho curto quando fica pronta. A esquiva mostra a recarga e pisca quando é devolvida pela esquiva perfeita.
 3. **Vida:** barra na cor branca sobre painel escuro; o pedaço perdido fica vermelho por 0,5 s e depois some (mostra o tamanho do golpe). Abaixo de 25%, borda da tela pulsa com rachaduras (art bible: dano tem reforço além do vermelho).
 4. **Barras de inimigos:** pequenas sobre a cabeça, só depois do primeiro dano, somem 5 s depois do último. Elite e chefe têm nome.
 5. **Avisos de recompensa** (Combate: "Ajude mais para ganhar recompensa") aparecem pequenos sobre a barra de vida do inimigo, não no centro.
@@ -63,7 +63,7 @@ Na luta, a tela fica quase limpa: vida e XP embaixo à esquerda, a barra de habi
 
 **Avisos (fila)**
 
-10. Avisos grandes entram numa **fila** com prioridade: (1) seu Insano/Lendário, (2) Fragmento no mapa, (3) Insano de outro jogador, (4) nível novo / nova habilidade / espaço novo, (5) missão concluída. Um por vez, cada um com seu tempo (fórmula 2). Avisos de prioridade 1–2 passam na frente dos outros.
+10. Avisos grandes entram numa **fila** com prioridade: (1) seu Insano/Lendário, (2) Fragmento no mapa, (3) Insano de outro jogador, (4) nível novo / Prova do Despertar liberada / espaço novo, (5) missão concluída. Um por vez, cada um com seu tempo (fórmula 2). Avisos de prioridade 1–2 passam na frente dos outros.
 11. Avisos pequenos (MultiChips ganhos, XP) aparecem como "+25" subindo perto da barra de XP, sem fila, somados em 0,5 s.
 12. O chat do Roblox recebe os avisos do servidor (Insano, Despertar, chefe vai renascer) com texto curto.
 
@@ -94,7 +94,7 @@ Na luta, a tela fica quase limpa: vida e XP embaixo à esquerda, a barra de habi
 | Sistema | O que o HUD mostra |
 |---|---|
 | Combate | Vida, barras de inimigos, números, "PERFEITO!", aviso de crédito |
-| Habilidades Q/E/R, Treino e Despertar | Barra de habilidades, cadeados, maestria, tela do Mestre |
+| Habilidades Q/E/R, Treino e Despertar | Barra de habilidades, maestria, tela do Mestre |
 | Nível e espaços | XP, nível, espaços 1/2/3, tela Poderes |
 | Roleta | Tela da roleta, Detalhes, cartão |
 | Economia | Contadores, Mercador, poções, aviso do Fragmento, barra de 1,5 s |
