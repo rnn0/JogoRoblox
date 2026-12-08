@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/combate.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Combate)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories combate`
+> **Stories**: 10 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -30,6 +30,21 @@ Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com form
 | TR-combat-006 | Crítico sorteado no servidor por acerto | ADR-0003 (servidor decide), ADR-0007 ✅ |
 
 **Untraced / parciais**: None
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Relógio comum e compensação de lag](story-001-relogio-e-compensacao.md) | Logic | Ready | ADR-0001 |
+| 002 | [Histórico de posições, formas de acerto e linha de visão](story-002-historico-e-formas.md) | Logic | Ready | ADR-0001 |
+| 003 | [Vida, regeneração e espelho para a tela](story-003-vida-e-regeneracao.md) | Logic | Ready | ADR-0007 |
+| 004 | [Estados de combate no servidor](story-004-estados-de-combate.md) | Logic | Ready | ADR-0007 |
+| 005 | [Aplicar dano (Damage.apply) e crítico](story-005-dano-e-critico.md) | Logic | Ready | ADR-0007 |
+| 006 | [Crédito do abate e sinal de abate](story-006-credito-e-abate.md) | Logic | Ready | ADR-0007 |
+| 007 | [Golpe do jogador do pedido ao dano](story-007-golpe-do-jogador.md) | Integration | Ready | ADR-0001 |
+| 008 | [Aviso de inimigo com ritmo e espera do defensor](story-008-aviso-e-espera-do-defensor.md) | Logic | Ready | ADR-0001 |
+| 009 | [Postura de chefe](story-009-postura-de-chefe.md) | Logic | Ready | ADR-0007 |
+| 010 | [Aviso vermelho na tela e teste com jogadores](story-010-aviso-na-tela-e-teste.md) | Visual/Feel | Ready | ADR-0007 |
 
 ## Definition of Done
 

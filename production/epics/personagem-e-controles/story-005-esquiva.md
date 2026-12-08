@@ -81,5 +81,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/personagem-e-controles/story-004-bloqueios-por-estado.md`; `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`; `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md`; épico Combate, histórias de `LagComp` e `CombatState` (ainda não escritas)
+- Depends on: `production/epics/personagem-e-controles/story-004-bloqueios-por-estado.md`; `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`; `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md`; `production/epics/combate/story-001-relogio-e-compensacao.md`; `production/epics/combate/story-004-estados-de-combate.md`
 - Unlocks: `production/epics/personagem-e-controles/story-006-sentir-os-controles.md`, `production/epics/rede-e-validacao/story-005-teste-com-ping-alto.md`

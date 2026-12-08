@@ -1,0 +1,84 @@
+# Story 005: Aplicar dano (Damage.apply) e crítico
+
+> **Epic**: Combate
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: M
+> **Manifest Version**: 2026-12-08
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/gdd/combate.md`
+**Requirement**: `TR-combat-006`, `TR-combat-004`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0007: Vida, dano, estados do jogador e evento de abate (seções 3 e 7)
+**ADR Decision Summary**: `Damage.apply(hit)` é o único caminho para tirar vida, na ordem: morto/protegido → esquiva/contra → crítico (`rng` injetado) → escudo → congelado (guarda) → postura → vida → crédito → reação → morte. `Fx` e `Result` saem depois, com o resultado final.
+**ADR Version**: 2026-12-08
+
+**Engine**: Roblox (live) | **Risk**: LOW
+**Engine Notes**: `rng` = `Random.new()` do servidor; specs com semente fixa.
+
+**Control Manifest Rules (this layer)**:
+- Required: todo dano por `Damage.apply`; todo sorteio pelo `rng` injetado
+- Forbidden: `math.random`; um segundo caminho de dano
+- Guardrail: Combate 1,5 ms/quadro
+
+---
+
+## Acceptance Criteria
+
+*From GDD `design/gdd/combate.md`, scoped to this story:*
+
+- [ ] **GIVEN** sorteio de crítico injetado como verdadeiro e dano 25, **WHEN** o golpe acerta, **THEN** o dano é 38; **GIVEN** sorteio falso, **THEN** 25.
+- [ ] **GIVEN** `critChance` 0,05 e 100.000 acertos simulados com semente fixa, **WHEN** conta os críticos, **THEN** ficam entre 4,8% e 5,2%.
+- [ ] **GIVEN** uma habilidade com `hits = 5` e um inimigo que morre no 3º, **WHEN** termina, **THEN** só 3 acertos foram aplicados e nenhum dano foi para outro alvo.
+- [ ] **GIVEN** um inimigo que acabou de renascer, **WHEN** leva um golpe em menos de 1 s, **THEN** não há dano (proteção de nascimento).
+
+---
+
+## Implementation Notes
+
+- `Damage.new(deps)` com `health`, `state`, `credit`, `events`, `rng`, `config` e `isProtected` (a praça segura entra por aqui, Área 1 história 003).
+- Passos de escudo, congelado e postura chamam ganchos vazios até as histórias que os trazem (009 para postura; Habilidades para escudo e congelar); a ordem fica fixa desde já.
+- Arredondar só no fim (`round`), nunca abaixo de 0.
+
+---
+
+## Out of Scope
+
+- História 006: crédito e sinal de abate (aqui só chama `credit:add`).
+- História 009: postura de chefe.
+
+---
+
+## Files
+
+- `src/server/Combat/Damage.luau`
+- `src/shared/Types/Combat.luau` (`DamageHit`, `DamageOutcome`)
+- `tests/unit/combat/Damage.spec.luau`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/combat/Damage.spec.luau` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/combate/story-003-vida-e-regeneracao.md`; `production/epics/combate/story-004-estados-de-combate.md`; `production/epics/catalogo-de-poderes/story-002-formula-de-dano.md`
+- Unlocks: `production/epics/combate/story-006-credito-e-abate.md`, `production/epics/combate/story-007-golpe-do-jogador.md`, `production/epics/area-1-e-mundo/story-003-praca-segura.md`
