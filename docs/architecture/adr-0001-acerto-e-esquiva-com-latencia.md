@@ -34,7 +34,7 @@ Com ping, o jogador vê os inimigos um pouco no passado e o servidor recebe a es
 | **Depends On** | None (é o primeiro ADR) |
 | **Enables** | ADR-0003 (remotes e validação: assinaturas dos pedidos de combate), ADR-0004 (quem manda no movimento: este ADR não depende dele) |
 | **Blocks** | Épicos de Combate, Habilidades Q/E/R, Inimigos e IA e Chefes: não começam antes deste ADR ser Accepted |
-| **Ordering Note** | O teste num servidor publicado (Validation Criteria) deve rodar antes de aceitar. Se o acerto atrasar 2+ semanas, vale a lista de cortes do gate (Mercador/poções, Fragmentos no mapa, histórias extras de NPC, Liberar) |
+| **Ordering Note** | O teste em servidor real pelo PC (Validation Criteria) deve rodar antes de aceitar; o teste no celular fica para o Vertical Slice. Se o acerto atrasar 2+ semanas, vale a lista de cortes do gate (Mercador/poções, Fragmentos no mapa, histórias extras de NPC, Liberar) |
 
 ## Context
 
@@ -222,7 +222,7 @@ RttEstimator:get(): number
 
 ## Risks
 - **`interpAllowance` errado** → golpes passam ou erram por 1–2 studs. Mitigação: regra das duas posições + medir no teste publicado e ajustar o dado.
-- **Studio não simula igual ao servidor real** → números bons em casa e ruins online. Mitigação: o teste de aceite roda num servidor publicado, com celular em 4G.
+- **Studio não simula igual ao servidor real** → números bons em casa e ruins online. Mitigação: o teste de aceite roda em Team Test (servidor real + atraso simulado) e no jogo publicado; o celular real entra no playtest do Vertical Slice.
 - **Muitos inimigos** → gravar posições pesa. Mitigação: 20 Hz, um laço só; orçamento abaixo; se passar, cair para 15 Hz.
 - **PvP no Vertical Slice** → jogadores atacando jogadores precisam rebobinar jogadores também, e a espera do defensor fica de mão dupla. Mitigação: `PositionHistory` já serve para personagens; um ADR próprio de PvP antes da Arena.
 - **Relógio `GetServerTimeNow` fora de sincronia** (troca de rede no celular): a engine suaviza e nunca volta para trás, então ele demora para convergir em vez de saltar. Nesse meio tempo, pedidos caem no limite e usam `receiveTime`; só se perde a compensação.
@@ -260,7 +260,8 @@ O protótipo (`prototypes/luta-roleta-concept/`) não é migrado; ele continua c
 ## Validation Criteria
 - **Unidade:** `acceptedTime` corta em `playerRewind` (nunca acima de 0,25 s); `HitShapes` acerta/erra nas bordas da caixa orientada; `dodgeCovers` dá perfeita com esquiva 0,10 s antes de `T` e normal com 0,30 s antes (casos do Combate); `sampleAt` interpola entre duas amostras; `defenderGrace` nunca passa de 0,25 s.
 - **Studio (atraso simulado 0 / 100 / 200 / 300 ms):** registrar por golpe se decidiu a posição rebobinada ou a atual, e por golpe inimigo a margem da esquiva.
-- **Servidor publicado (teste do gate):** Renan no PC + celular em 4G, 10 min na Área de teste. Aceita se: ≥ 95% dos golpes que "pegaram na tela" registram; nenhuma esquiva apertada visivelmente antes do aviso encher leva dano com ping ≤ 250 ms; pelo menos 1 esquiva perfeita no celular.
+- **Servidor real (teste do gate):** Renan não tem celular com 4G, então o aceite usa o PC: Team Test (servidor real do Roblox) com a rede simulada do Studio no perfil Ruim (150/150 ms, jitter 100 ms, perda 0,5%), somada ao ping real, e uma rodada no jogo publicado sem simulação. Aceita se: ≥ 95% dos golpes que "pegaram na tela" registram; nenhuma esquiva apertada visivelmente antes do aviso encher leva dano; pelo menos 1 esquiva perfeita na rodada Ruim.
+- **Celular (pendente, não bloqueia o aceite):** repetir a rodada sem simulação com um celular real no primeiro playtest do Vertical Slice. Se falhar, ajustar o `LagCompConfig` (dados), sem mudar a decisão. O risco que sobra é a variação de rede do celular (troca de antena, picos), que a simulação só imita em parte.
 - **Trapaça:** um cliente que manda `pressTime` 5 s no passado ganha +1 suspeita e nenhum rebobinar além de 0,25 s; um cliente com 40 ms de ping que manda `pressTime` 0,2 s no passado só volta ~0,07 s (`rtt/2 + rewindMargin`).
 
 ## Related

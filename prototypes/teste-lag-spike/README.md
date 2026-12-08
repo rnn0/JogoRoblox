@@ -39,22 +39,28 @@ Depois:
 3. Aperte **Play**. Em cada rodada, jogue **3 minutos com a compensação LIGADA**, aperte **L** para zerar, troque com **C** e jogue **3 minutos DESLIGADA**. Antes de zerar, tire um print do painel.
 4. Tente acertar o inimigo **enquanto ele anda** e esquivar **bem no fim** do aviso vermelho.
 
-## Como rodar num servidor publicado (o teste que conta)
+## Como rodar num servidor de verdade (o teste que conta, só no PC)
 
-1. No Studio, com o lugar aberto: **Arquivo → Publicar no Roblox**. Crie uma experiência nova chamada, por exemplo, "Teste de Lag". Pode deixar **privada**: o dono pode entrar.
-2. Entre no jogo pelo **PC** (site ou app do Roblox, menu **Criações**) e jogue como no passo 3 acima, sem simulação (o lag é o real).
-3. Entre pelo **celular usando 4G** (Wi-Fi desligado), na mesma conta ou com um amigo. Se o 4G for bom demais, teste num lugar com sinal fraco.
-4. Os registros detalhados do servidor ficam no **console do desenvolvedor** (F9 no PC → aba **Servidor**).
+Sem celular, o jeito de juntar **servidor real do Roblox + ping ruim** é o **Team Test**: o jogo roda num servidor do Roblox, e a simulação de rede do Studio soma ao seu ping real.
+
+1. No Studio, com o lugar aberto: **Arquivo → Publicar no Roblox**. Crie uma experiência nova, por exemplo "Teste de Lag". Pode deixar **privada**.
+2. Ainda em **Configurações do Studio → Network**, deixe a rodada **Ruim** (150/150 ms, jitter 100 ms, perda 0,5%).
+3. Na aba **Testar**, escolha **Team Test** e depois **Entrar no jogo** (*Start / Join Game*). O Studio abre uma janela de jogador ligada a um servidor real.
+4. Jogue as duas rodadas de 3 minutos (compensação ligada e desligada), com print do painel em cada uma.
+5. Sem simulação: entre no jogo publicado pelo **app do Roblox no PC** (menu **Criações**) e jogue 3 minutos com a compensação ligada. É o seu ping de verdade.
+6. Os registros do servidor ficam no **console do desenvolvedor** (F9 → aba **Servidor**).
+
+O celular fica para depois: quando alguém com celular puder jogar (um amigo, no playtest do Vertical Slice), repetimos a rodada 5 com ele.
 
 ## O que me mandar
 
-Os prints do painel de cada rodada (Studio boa, Studio ruim, PC publicado, celular 4G), com a compensação ligada e desligada, e o que você **sentiu**: algum golpe "atravessou" o inimigo? Alguma esquiva que você jurava que pegou levou dano? Com os números eu ajusto o `Config` e marco o ADR-0001 como aceito ou proponho mudanças.
+Os prints do painel de cada rodada (Studio boa, Studio ruim, Team Test ruim, jogo publicado no PC), com a compensação ligada e desligada, e o que você **sentiu**: algum golpe "atravessou" o inimigo? Alguma esquiva que você jurava que pegou levou dano? Com os números eu ajusto o `Config` e marco o ADR-0001 como aceito ou proponho mudanças.
 
 ## Critérios (do ADR-0001)
 
 - Golpes que pegaram na tela, registrados COM compensação: **≥ 95%** com ping ≤ 200 ms.
 - Esquivas a tempo na tela, salvas COM compensação: **100%** com ping ≤ 250 ms.
-- Pelo menos **1 esquiva perfeita** no celular.
+- Pelo menos **1 esquiva perfeita** na rodada Ruim do Team Test (o celular fica para o playtest do Vertical Slice).
 - "Acertos que NÃO pegaram na tela" devem ser raros (o servidor não deve dar golpes de graça).
 
 ## Arquivos
