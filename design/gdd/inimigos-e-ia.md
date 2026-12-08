@@ -55,7 +55,7 @@ Inimigos vivem em **acampamentos** espalhados pelo mundo. Ficam parados ou andan
 
 12. Inimigos são do servidor (dono da física = servidor), para jogadores não moverem inimigos com exploit.
 13. Um inimigo sem jogador a menos de `simRange` (120 studs) **dorme**: não pensa nem anda. Isso mantém o servidor leve.
-14. A IA pensa a cada `thinkInterval` (0,2 s), não a cada frame.
+14. A IA pensa a cada `thinkInterval` (0,2 s), não a cada frame, por turnos espalhados entre os quadros; no máximo 60 inimigos acordados no servidor, e `PathfindingService` passa por uma fila ([ADR-0005](../../docs/architecture/adr-0005-orcamento-do-servidor.md)).
 15. **Recompensa:** cada tipo tem um id de tabela de recompensa (`rewardTable`) que a Economia define (XP, moeda, chance de Fragmento). Quem recebe é decidido pelo crédito do Combate (regra 16).
 
 ### States and Transitions
@@ -227,4 +227,4 @@ Barra de vida pequena sobre o inimigo depois que leva dano; nome do tipo ao mira
 | Visual final dos 3 tipos (o mundo já foi decidido: Espírito, [area-1-e-mundo.md](area-1-e-mundo.md)) | Arte | Fase de arte |
 | ~~Mini-chefe entra no MVP?~~ | Resolvido: Brutamontes Elite ([chefes.md](chefes.md), regra 11) | — |
 | ~~Tabelas de recompensa por tipo~~ | Resolvido ([economia.md](economia.md), regra 1) | — |
-| Limite de inimigos acordados por servidor (60 é palpite) | Performance / ADR | Technical Setup |
+| ~~Limite de inimigos acordados por servidor (60 é palpite)~~ | Resolvido: `maxAwakeEnemies` 60 + chefe, pensar espalhado por turnos, fila de caminho ([ADR-0005](../../docs/architecture/adr-0005-orcamento-do-servidor.md)) | — |

@@ -217,7 +217,70 @@ interfaces:
 # Register a budget when an ADR explicitly claims a frame time allocation.
 # The registry lets /architecture-review verify the total doesn't exceed the target.
 
-performance_budgets: []
+performance_budgets:
+  - system: server_total
+    status: active
+    budget_ms: 8.0
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    notes: "Server Heartbeat 60 Hz target; our scripts avg <= 8 ms, p95 <= 12 ms with 16 players; Studio stress pass at 4 ms"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
+  - system: inimigos-e-ia
+    status: active
+    budget_ms: 3.0
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    notes: "AI think staggered (12 slots / 0.2 s), maxAwakeEnemies 60, PathQueue 8/s, 4 in flight"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
+  - system: combate
+    status: active
+    budget_ms: 1.5
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    notes: "Hit tests, LagComp, 20 Hz position history"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
+  - system: chefes
+    status: active
+    budget_ms: 0.5
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    notes: "Boss AI"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
+  - system: movement_guard
+    status: active
+    budget_ms: 0.5
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    notes: "ADR-0004 rays"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
+  - system: rede-e-validacao
+    status: active
+    budget_ms: 0.5
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    notes: "RemoteGate + PlayerData + State coalescing"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
+  - system: missoes-economia
+    status: active
+    budget_ms: 0.5
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    notes: "Event-driven, no per-frame loops"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -299,6 +362,16 @@ api_decisions:
       - docs/architecture/adr-0004-autoridade-do-movimento.md
     added: 2026-12-08
     revised: ""
+  - purpose: enemy_model
+    status: active
+    api: "Humanoid + MoveTo with unused states disabled; SetNetworkOwner(nil) on spawn and on wake; anchored root while asleep; PathfindingService only via PathQueue"
+    not: "Per-enemy while loops or task.delay; server TweenService on moving parts"
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
+    reason: "Simplest pathing for a first game within a 3 ms AI slice; revisit if the stress test fails"
+    referenced_by:
+      - docs/architecture/adr-0005-orcamento-do-servidor.md
+    added: 2026-12-08
+    revised: ""
 
 # Example:
 #
@@ -372,6 +445,12 @@ forbidden_patterns:
     description: "Any dodge, dash, knockback or launch on a player is paired with MovementGuard:grant; any game teleport/respawn with MovementGuard:reset."
     why: "Otherwise honest players get pulled back and gain suspicion."
     adr: docs/architecture/adr-0004-autoridade-do-movimento.md
+    added: 2026-12-08
+  - pattern: per_entity_loops
+    status: active
+    description: "No system creates its own while-true loop or a task per enemy/hit; one game Heartbeat calls systems inside PerfMonitor:measure (PathQueue tasks are the only exception)."
+    why: "Hidden loops escape the frame budget and cannot be measured."
+    adr: docs/architecture/adr-0005-orcamento-do-servidor.md
     added: 2026-12-08
 
 # Example:

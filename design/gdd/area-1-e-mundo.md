@@ -124,7 +124,7 @@ The enemies_per_player formula is defined as:
 
 **3. Custo de desempenho (regra de projeto)**
 
-`ativosNoServidor = inimigos acordados + chefe ≤ 80`. Com 73 inimigos no máximo mais o chefe = 74, dentro do limite; inimigos sem jogador a 120 studs dormem (Inimigos e IA, regra 13), então na prática ficam bem menos acordados.
+`ativosNoServidor = inimigos acordados (≤ maxAwakeEnemies 60) + chefe` ([ADR-0005](../../docs/architecture/adr-0005-orcamento-do-servidor.md)). Com 73 inimigos no máximo, se mais de 60 tiverem jogador perto, os mais longe de qualquer jogador dormem e os extras de escala param de nascer; inimigos sem jogador a 120 studs dormem (Inimigos e IA, regra 13), então na prática ficam bem menos acordados. Meta do servidor: 60 quadros/s com 16 jogadores.
 
 ## Edge Cases
 
