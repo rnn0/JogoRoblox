@@ -1,0 +1,1267 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX3"><Properties><string name="Name">Workspace</string></Properties><Item class="Part" referent="RBX1"><Properties><string name="Name">Baseplate</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>-8</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>512</X><Y>16</Y><Z>512</Z></Vector3><Color3uint8 name="Color3uint8">4284702562</Color3uint8></Properties></Item><Item class="SpawnLocation" referent="RBX2"><Properties><string name="Name">SpawnLocation</string><bool name="Anchored">true</bool><CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3><Color3uint8 name="Color3uint8">4288914085</Color3uint8></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX7"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX6"><Properties><string name="Name">LagTestShared</string></Properties><Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+-- Values from docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md and the combat GDDs.
+
+return {
+	-- ADR-0001 (LagCompConfig)
+	maxRewind = 0.25,
+	rewindMargin = 0.05,
+	rttCapMargin = 0.10,
+	maxDefenderGrace = 0.25,
+	defenderGraceMargin = 0.03,
+	interpAllowance = 0.10,
+	hitTolerance = 1,
+	originTolerance = 6,
+	lateDodgeGrace = 0.03,
+	historyHz = 20,
+	historySeconds = 1.0,
+	pingInterval = 2,
+	rttAlpha = 0.2,
+	formatPastLimit = 2,
+	formatFutureLimit = 0.5,
+	cooldownGrace = 0.08,
+
+	-- Personagem e controles / Combate
+	dodgeIFrames = 0.4,
+	perfectWindow = 0.15,
+	dodgeCooldown = 1.2,
+	dodgeSpeed = 60,
+	dodgeDuration = 0.22,
+	m1Cooldown = 0.3,
+	m1Reach = 7,
+	m1Width = 5,
+	m1Height = 5,
+
+	-- Inimigo de teste (Capanga do protótipo)
+	enemyWalkSpeed = 14,
+	enemyStrafeDistance = 10,
+	enemyStrafeTime = 1.5,
+	enemyAttackEvery = 3.0,
+	enemyWindup = 0.6,
+	enemyAttackRadius = 8,
+	enemyRange = 40,
+	enemyDamage = 10,
+	enemyHitbox = Vector3.new(4, 5.5, 3),
+	enemyHome = Vector3.new(0, 3, -25),
+}
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5"><Properties><string name="Name">HitShapes</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+-- Pure-Luau shape tests on recorded CFrames (ADR-0001: never GetPartBoundsInBox for rewound targets).
+
+local HitShapes = {}
+
+local EPS = 1e-6
+
+-- Oriented box vs oriented box, separating axis test (15 axes).
+-- tolerance grows the target box on every side.
+function HitShapes.boxOverlapsBox(
+	areaCFrame: CFrame,
+	areaSize: Vector3,
+	targetCFrame: CFrame,
+	targetSize: Vector3,
+	tolerance: number
+): boolean
+	local ea = areaSize / 2
+	local eb = targetSize / 2 + Vector3.new(tolerance, tolerance, tolerance)
+	local a = { areaCFrame.XVector, areaCFrame.YVector, areaCFrame.ZVector }
+	local b = { targetCFrame.XVector, targetCFrame.YVector, targetCFrame.ZVector }
+	local ae = { ea.X, ea.Y, ea.Z }
+	local be = { eb.X, eb.Y, eb.Z }
+	local t = targetCFrame.Position - areaCFrame.Position
+
+	local function separated(axis: Vector3): boolean
+		if axis:Dot(axis) < EPS then
+			return false
+		end
+		local ra = ae[1] * math.abs(a[1]:Dot(axis)) + ae[2] * math.abs(a[2]:Dot(axis)) + ae[3] * math.abs(a[3]:Dot(axis))
+		local rb = be[1] * math.abs(b[1]:Dot(axis)) + be[2] * math.abs(b[2]:Dot(axis)) + be[3] * math.abs(b[3]:Dot(axis))
+		return math.abs(t:Dot(axis)) > ra + rb
+	end
+
+	for i = 1, 3 do
+		if separated(a[i]) or separated(b[i]) then
+			return false
+		end
+	end
+	for i = 1, 3 do
+		for j = 1, 3 do
+			if separated(a[i]:Cross(b[j])) then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+-- Sphere vs oriented box.
+function HitShapes.sphereOverlapsBox(
+	center: Vector3,
+	radius: number,
+	targetCFrame: CFrame,
+	targetSize: Vector3,
+	tolerance: number
+): boolean
+	local half = targetSize / 2 + Vector3.new(tolerance, tolerance, tolerance)
+	local p = targetCFrame:PointToObjectSpace(center)
+	local closest = Vector3.new(
+		math.clamp(p.X, -half.X, half.X),
+		math.clamp(p.Y, -half.Y, half.Y),
+		math.clamp(p.Z, -half.Z, half.Z)
+	)
+	return (p - closest).Magnitude <= radius
+end
+
+-- Point inside a flat circle on the ground (enemy telegraph), height ignored.
+function HitShapes.pointInFlatCircle(point: Vector3, center: Vector3, radius: number): boolean
+	local dx = point.X - center.X
+	local dz = point.Z - center.Z
+	return dx * dx + dz * dz <= radius * radius
+end
+
+-- The M1 box in front of the origin, along a flat aim direction.
+function HitShapes.m1Box(origin: Vector3, aimDir: Vector3, reach: number, width: number, height: number): (CFrame, Vector3)
+	local flat = Vector3.new(aimDir.X, 0, aimDir.Z)
+	if flat.Magnitude < EPS then
+		flat = Vector3.new(0, 0, -1)
+	end
+	local cf = CFrame.lookAt(origin, origin + flat.Unit) * CFrame.new(0, 0, -reach / 2)
+	return cf, Vector3.new(width, height, reach)
+end
+
+return HitShapes
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX14"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX13"><Properties><string name="Name">LagTest</string></Properties><Item class="Script" referent="RBX8"><Properties><string name="Name">LagTestServer</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+--
+-- One enemy walks side to side and attacks with a red telegraph. Every M1 and every enemy strike is
+-- judged twice: with ADR-0001's compensation and without it (as the first prototype did). The
+-- mode chosen with C decides what really happens; both results go to the player's screen and Output.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("LagTestShared")
+local Config = require(Shared:WaitForChild("Config"))
+local HitShapes = require(Shared:WaitForChild("HitShapes"))
+local LagComp = require(script.Parent.LagComp)
+local PositionHistory = require(script.Parent.PositionHistory)
+local RttEstimator = require(script.Parent.RttEstimator)
+local Tests = require(script.Parent.Tests)
+
+local IS_STUDIO = RunService:IsStudio()
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+-- 1. Unit tests -----------------------------------------------------------------------------
+do
+	local passed, failed, lines = Tests.run()
+	for _, line in lines do
+		warn(line)
+	end
+	print(string.format("[TesteLag] Testes de unidade: %d ok, %d falharam", passed, failed))
+	workspace:SetAttribute("UnitTests", string.format("%d ok, %d falharam", passed, failed))
+end
+
+-- 2. Remotes --------------------------------------------------------------------------------
+local remotes = Instance.new("Folder")
+remotes.Name = "LagTestRemotes"
+local CombatRemote = Instance.new("RemoteEvent")
+CombatRemote.Name = "Combat"
+CombatRemote.Parent = remotes
+local PingRemote = Instance.new("RemoteEvent")
+PingRemote.Name = "Ping"
+PingRemote.Parent = remotes
+local ResultRemote = Instance.new("RemoteEvent")
+ResultRemote.Name = "Result"
+ResultRemote.Parent = remotes
+remotes.Parent = ReplicatedStorage
+
+local compensationOn = true
+workspace:SetAttribute("CompensationOn", compensationOn)
+
+-- 3. Enemy (a real Humanoid, so replication matches the real game) -------------------------
+local enemy = Players:CreateHumanoidModelFromDescription(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+enemy.Name = "Alvo"
+local enemyHumanoid = enemy:FindFirstChildOfClass("Humanoid") :: Humanoid
+local enemyRoot = enemy:FindFirstChild("HumanoidRootPart") :: BasePart
+enemyHumanoid.WalkSpeed = Config.enemyWalkSpeed
+enemyHumanoid.MaxHealth = 1e9
+enemyHumanoid.Health = 1e9
+enemyHumanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+enemy:PivotTo(CFrame.new(Config.enemyHome))
+enemy.Parent = workspace
+-- ADR-0001: enemies never belong to a client.
+for _, d in enemy:GetDescendants() do
+	if d:IsA("BasePart") and not d.Anchored then
+		d:SetNetworkOwner(nil)
+	end
+end
+
+local history = PositionHistory.new(math.ceil(Config.historyHz * Config.historySeconds))
+
+-- One Heartbeat loop: record history and run scheduled decisions.
+type Scheduled = { at: number, run: () -> () }
+local queue: { Scheduled } = {}
+local function schedule(at: number, run: () -> ())
+	table.insert(queue, { at = at, run = run })
+end
+
+local recordAccumulator = 0
+RunService.Heartbeat:Connect(function(dt: number)
+	recordAccumulator += dt
+	local step = 1 / Config.historyHz
+	if recordAccumulator >= step then
+		recordAccumulator -= step
+		if recordAccumulator > step then
+			recordAccumulator = 0
+		end
+		history:record(now(), enemyRoot.CFrame, Config.enemyHitbox)
+	end
+	local t = now()
+	local i = 1
+	while i <= #queue do
+		local item = queue[i]
+		if item.at <= t then
+			table.remove(queue, i)
+			item.run()
+		else
+			i += 1
+		end
+	end
+end)
+
+-- 4. Per-player state ---------------------------------------------------------------------
+type PlayerState = {
+	rtt: RttEstimator.RttEstimator,
+	pings: { [number]: number },
+	nextPingId: number,
+	lastM1Receive: number,
+	lastDodgeReceive: number,
+	lastDodgeAccepted: number,
+	lastDodgeRaw: number,
+}
+local states: { [Player]: PlayerState } = {}
+
+local function addPlayer(player: Player)
+	states[player] = {
+		rtt = RttEstimator.new(Config.rttAlpha),
+		pings = {},
+		nextPingId = 0,
+		lastM1Receive = -math.huge,
+		lastDodgeReceive = -math.huge,
+		lastDodgeAccepted = -math.huge,
+		lastDodgeRaw = -math.huge,
+	}
+end
+Players.PlayerAdded:Connect(addPlayer)
+for _, player in Players:GetPlayers() do
+	addPlayer(player)
+end
+Players.PlayerRemoving:Connect(function(player: Player)
+	states[player] = nil
+end)
+
+local function effectiveRtt(player: Player, state: PlayerState): number
+	local enginePing: number? = nil
+	if not IS_STUDIO then
+		enginePing = player:GetNetworkPing()
+	end
+	return LagComp.capRtt(state.rtt:get(), enginePing, Config)
+end
+
+local function rootOf(player: Player): BasePart?
+	local character = player.Character
+	if not character then
+		return nil
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return nil
+	end
+	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- Echo pings
+task.spawn(function()
+	while true do
+		task.wait(Config.pingInterval)
+		for player, state in states do
+			state.nextPingId += 1
+			state.pings[state.nextPingId] = now()
+			state.pings[state.nextPingId - 10] = nil
+			PingRemote:FireClient(player, state.nextPingId)
+		end
+	end
+end)
+
+PingRemote.OnServerEvent:Connect(function(player: Player, id: any)
+	local state = states[player]
+	if not state or typeof(id) ~= "number" then
+		return
+	end
+	local sent = state.pings[id]
+	if sent then
+		state.pings[id] = nil
+		state.rtt:addSample(now() - sent)
+		player:SetAttribute("RttMs", math.floor(effectiveRtt(player, state) * 1000 + 0.5))
+	end
+end)
+
+-- 5. Player M1 ------------------------------------------------------------------------------
+local losParams = RaycastParams.new()
+losParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function lineOfSight(from: Vector3, to: Vector3): boolean
+	local ignore: { Instance } = { enemy }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	losParams.FilterDescendantsInstances = ignore
+	return workspace:Raycast(from, to - from, losParams) == nil
+end
+
+local function handleM1(player: Player, state: PlayerState, aimDir: any, origin: any, pressTime: any, clientSaw: any)
+	if typeof(aimDir) ~= "Vector3" or typeof(origin) ~= "Vector3" or typeof(pressTime) ~= "number" then
+		return
+	end
+	if aimDir ~= aimDir or origin ~= origin or aimDir.Magnitude < 0.9 or aimDir.Magnitude > 1.1 then
+		return
+	end
+	local receive = now()
+	if receive - state.lastM1Receive < Config.m1Cooldown - Config.cooldownGrace then
+		return
+	end
+	state.lastM1Receive = receive
+	local root = rootOf(player)
+	if not root then
+		return
+	end
+
+	local rtt = effectiveRtt(player, state)
+	local accepted, formatOk = LagComp.acceptedTime(pressTime, receive, rtt, Config)
+
+	-- With compensation: client origin within tolerance, enemy rewound OR current.
+	local usedOrigin = origin
+	if (origin - root.Position).Magnitude > Config.originTolerance then
+		usedOrigin = root.Position
+	end
+	local areaCF, areaSize = HitShapes.m1Box(usedOrigin, aimDir, Config.m1Reach, Config.m1Width, Config.m1Height)
+	local view = LagComp.viewTime(accepted, receive, rtt, Config)
+	local pastCF, pastSize = history:sampleAt(view)
+	local hitPast = pastCF ~= nil
+		and pastSize ~= nil
+		and HitShapes.boxOverlapsBox(areaCF, areaSize, pastCF, pastSize, Config.hitTolerance)
+	local hitNow = HitShapes.boxOverlapsBox(areaCF, areaSize, enemyRoot.CFrame, Config.enemyHitbox, Config.hitTolerance)
+	local withComp = (hitPast or hitNow) and lineOfSight(usedOrigin, enemyRoot.Position)
+
+	-- Without compensation (first prototype): server's copy of the player, enemy as it is now.
+	local plainCF, plainSize = HitShapes.m1Box(root.Position, aimDir, Config.m1Reach, Config.m1Width, Config.m1Height)
+	local withoutComp = HitShapes.boxOverlapsBox(plainCF, plainSize, enemyRoot.CFrame, Config.enemyHitbox, 0)
+
+	local applied = if compensationOn then withComp else withoutComp
+	local decidedBy = if hitPast and hitNow then "as duas" elseif hitPast then "rebobinada" elseif hitNow then "atual" else "nenhuma"
+	local rewindMs = math.floor((receive - view) * 1000 + 0.5)
+
+	ResultRemote:FireClient(player, "M1", {
+		applied = applied,
+		withComp = withComp,
+		withoutComp = withoutComp,
+		clientSaw = clientSaw == true,
+		decidedBy = decidedBy,
+		rewindMs = rewindMs,
+		rttMs = math.floor(rtt * 1000 + 0.5),
+		formatOk = formatOk,
+	})
+	print(string.format(
+		"[TesteLag] M1 %s | tela=%s com=%s sem=%s | posição=%s | rebobinou %d ms | rtt %d ms",
+		player.Name,
+		tostring(clientSaw == true),
+		tostring(withComp),
+		tostring(withoutComp),
+		decidedBy,
+		rewindMs,
+		math.floor(rtt * 1000 + 0.5)
+	))
+end
+
+-- 6. Player dodge ---------------------------------------------------------------------------
+local function handleDodge(player: Player, state: PlayerState, pressTime: any)
+	if typeof(pressTime) ~= "number" then
+		return
+	end
+	local receive = now()
+	if receive - state.lastDodgeReceive < Config.dodgeCooldown - Config.cooldownGrace then
+		return
+	end
+	local accepted = LagComp.acceptedTime(pressTime, receive, effectiveRtt(player, state), Config)
+	state.lastDodgeReceive = receive
+	state.lastDodgeAccepted = accepted
+	if pressTime == pressTime and math.abs(pressTime - receive) < Config.formatPastLimit then
+		state.lastDodgeRaw = pressTime
+	else
+		state.lastDodgeRaw = receive
+	end
+end
+
+CombatRemote.OnServerEvent:Connect(function(player: Player, action: any, a: any, b: any, c: any, d: any)
+	local state = states[player]
+	if not state then
+		return
+	end
+	if action == "M1" then
+		handleM1(player, state, a, b, c, d)
+	elseif action == "Dodge" then
+		handleDodge(player, state, a)
+	elseif action == "Toggle" then
+		compensationOn = not compensationOn
+		workspace:SetAttribute("CompensationOn", compensationOn)
+		print("[TesteLag] Compensação " .. (if compensationOn then "LIGADA" else "DESLIGADA") .. " por " .. player.Name)
+	end
+end)
+
+-- 7. Enemy strike: decided twice --------------------------------------------------------------
+local function strikePlayer(player: Player, state: PlayerState, center: Vector3, strikeTime: number)
+	-- Without compensation: at strikeTime, server position, dodge counted from when it arrived.
+	local root = rootOf(player)
+	if not root then
+		return
+	end
+	local inAreaPlain = HitShapes.pointInFlatCircle(root.Position, center, Config.enemyAttackRadius)
+	local dodgedPlain = state.lastDodgeReceive <= strikeTime and strikeTime < state.lastDodgeReceive + Config.dodgeIFrames
+	local hurtPlain = inAreaPlain and not dodgedPlain
+
+	-- What the player's own screen showed: dodge pressed before the fill ended (synced clock).
+	local screenDodged = state.lastDodgeRaw <= strikeTime and strikeTime < state.lastDodgeRaw + Config.dodgeIFrames
+	local screenMarginMs = math.floor((strikeTime - state.lastDodgeRaw) * 1000 + 0.5)
+
+	local rtt = effectiveRtt(player, state)
+	local grace = LagComp.defenderGrace(rtt, Config)
+	schedule(strikeTime + grace, function()
+		local laterRoot = rootOf(player)
+		if not laterRoot or not states[player] then
+			return
+		end
+		local inArea = HitShapes.pointInFlatCircle(laterRoot.Position, center, Config.enemyAttackRadius)
+		local safe, perfect = LagComp.dodgeCovers(state.lastDodgeAccepted, strikeTime, Config)
+		local hurtComp = inArea and not safe
+
+		local hurt = if compensationOn then hurtComp else hurtPlain
+		if hurt then
+			local humanoid = (laterRoot.Parent :: Model):FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				humanoid:TakeDamage(Config.enemyDamage)
+			end
+		end
+		ResultRemote:FireClient(player, "Strike", {
+			hurt = hurt,
+			hurtComp = hurtComp,
+			hurtPlain = hurtPlain,
+			inArea = inArea,
+			screenDodged = screenDodged,
+			screenMarginMs = screenMarginMs,
+			perfect = inArea and safe and perfect,
+			graceMs = math.floor(grace * 1000 + 0.5),
+		})
+		print(string.format(
+			"[TesteLag] Golpe no %s | área=%s esquivou_na_tela=%s (margem %d ms) | com=%s sem=%s perfeita=%s | espera %d ms",
+			player.Name,
+			tostring(inArea),
+			tostring(screenDodged),
+			screenMarginMs,
+			if hurtComp then "levou" else "salvo",
+			if hurtPlain then "levou" else "salvo",
+			tostring(inArea and safe and perfect),
+			math.floor(grace * 1000 + 0.5)
+		))
+	end)
+end
+
+local function nearestPlayer(): (Player?, BasePart?)
+	local best: Player? = nil
+	local bestRoot: BasePart? = nil
+	local bestDist = Config.enemyRange
+	for _, player in Players:GetPlayers() do
+		local root = rootOf(player)
+		if root then
+			local dist = (root.Position - enemyRoot.Position).Magnitude
+			if dist < bestDist then
+				best, bestRoot, bestDist = player, root, dist
+			end
+		end
+	end
+	return best, bestRoot
+end
+
+task.spawn(function()
+	local side = 1
+	local lastAttack = now()
+	while true do
+		-- Walk side to side (a moving target is what makes rewinding matter).
+		side = -side
+		enemyHumanoid:MoveTo(Config.enemyHome + Vector3.new(side * Config.enemyStrafeDistance, 0, 0))
+		task.wait(Config.enemyStrafeTime)
+
+		if now() - lastAttack >= Config.enemyAttackEvery then
+			local target, targetRoot = nearestPlayer()
+			if target and targetRoot then
+				lastAttack = now()
+				enemyHumanoid:MoveTo(enemyRoot.Position)
+				local center = Vector3.new(targetRoot.Position.X, 0, targetRoot.Position.Z)
+				local startsAt = now()
+				local strikeTime = startsAt + Config.enemyWindup
+				local diameter = Config.enemyAttackRadius * 2
+				enemy:SetAttribute("TelegraphShape", "circle")
+				enemy:SetAttribute("TelegraphCFrame", CFrame.new(center))
+				enemy:SetAttribute("TelegraphSize", Vector3.new(diameter, 0.2, diameter))
+				enemy:SetAttribute("TelegraphStartsAt", startsAt)
+				enemy:SetAttribute("TelegraphEndsAt", strikeTime) -- last, per ADR-0001
+				schedule(strikeTime, function()
+					for player, state in states do
+						strikePlayer(player, state, center, strikeTime)
+					end
+				end)
+				task.wait(Config.enemyWindup + 0.3)
+			end
+		end
+	end
+end)
+
+print("[TesteLag] Servidor pronto. Compensação LIGADA (tecla C troca).")
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX9"><Properties><string name="Name">LagComp</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+-- Pure time rules of ADR-0001. Every time and ping is passed in, so tests need no running game.
+
+local LagComp = {}
+
+export type Config = {
+	maxRewind: number,
+	rewindMargin: number,
+	rttCapMargin: number,
+	maxDefenderGrace: number,
+	defenderGraceMargin: number,
+	interpAllowance: number,
+	lateDodgeGrace: number,
+	formatPastLimit: number,
+	formatFutureLimit: number,
+	dodgeIFrames: number,
+	perfectWindow: number,
+}
+
+local function isFinite(x: number): boolean
+	return x == x and x ~= math.huge and x ~= -math.huge
+end
+
+-- How far back a player's own press time may be moved: one upload trip plus a margin, capped.
+function LagComp.playerRewind(rtt: number, cfg: Config): number
+	return math.min(math.max(rtt, 0) / 2 + cfg.rewindMargin, cfg.maxRewind)
+end
+
+-- How far back enemy positions may be rewound: what the player saw (round trip + smoothing), capped.
+function LagComp.viewRewind(rtt: number, cfg: Config): number
+	return math.min(math.max(rtt, 0) + cfg.interpAllowance + cfg.rewindMargin, cfg.maxRewind)
+end
+
+-- Returns the time the server accepts for a press, and whether the claimed time had a sane format.
+function LagComp.acceptedTime(pressTime: number, receiveTime: number, rtt: number, cfg: Config): (number, boolean)
+	if not isFinite(pressTime) then
+		return receiveTime, false
+	end
+	if pressTime < receiveTime - cfg.formatPastLimit or pressTime > receiveTime + cfg.formatFutureLimit then
+		return receiveTime, false
+	end
+	local lowest = receiveTime - LagComp.playerRewind(rtt, cfg)
+	return math.clamp(pressTime, lowest, receiveTime), true
+end
+
+-- The moment whose enemy positions the attacker was looking at.
+function LagComp.viewTime(hitTime: number, receiveTime: number, rtt: number, cfg: Config): number
+	local seen = hitTime - math.max(rtt, 0) / 2 - cfg.interpAllowance
+	return math.clamp(seen, receiveTime - LagComp.viewRewind(rtt, cfg), receiveTime)
+end
+
+-- How long the server waits after a telegraph ends before deciding a defender's damage.
+function LagComp.defenderGrace(rtt: number, cfg: Config): number
+	return math.clamp(math.max(rtt, 0) / 2 + cfg.defenderGraceMargin, 0, cfg.maxDefenderGrace)
+end
+
+-- Is a strike at strikeTime avoided by a dodge accepted at dodgeTime? Second value: perfect dodge.
+function LagComp.dodgeCovers(dodgeTime: number, strikeTime: number, cfg: Config): (boolean, boolean)
+	if dodgeTime > strikeTime + cfg.lateDodgeGrace then
+		return false, false
+	end
+	if strikeTime >= dodgeTime + cfg.dodgeIFrames then
+		return false, false
+	end
+	return true, strikeTime - dodgeTime <= cfg.perfectWindow
+end
+
+-- On a live server, the echo round trip cannot exceed the engine's own ping plus a margin.
+-- networkPing is nil or 0 in Studio, where the engine does not see simulated latency.
+function LagComp.capRtt(echoRtt: number, networkPing: number?, cfg: Config): number
+	if networkPing ~= nil and networkPing > 0 then
+		return math.min(echoRtt, networkPing + cfg.rttCapMargin)
+	end
+	return echoRtt
+end
+
+return LagComp
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX10"><Properties><string name="Name">PositionHistory</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+-- Ring buffer of (time, CFrame, size) samples with interpolated lookup.
+
+local PositionHistory = {}
+PositionHistory.__index = PositionHistory
+
+export type PositionHistory = typeof(setmetatable(
+	{} :: {
+		capacity: number,
+		head: number,
+		count: number,
+		times: { number },
+		cframes: { CFrame },
+		sizes: { Vector3 },
+	},
+	PositionHistory
+))
+
+function PositionHistory.new(capacity: number): PositionHistory
+	local self = {
+		capacity = capacity,
+		head = 0,
+		count = 0,
+		times = table.create(capacity, 0),
+		cframes = table.create(capacity, CFrame.identity),
+		sizes = table.create(capacity, Vector3.zero),
+	}
+	return setmetatable(self, PositionHistory)
+end
+
+function PositionHistory.record(self: PositionHistory, t: number, cframe: CFrame, size: Vector3)
+	self.head = self.head % self.capacity + 1
+	self.times[self.head] = t
+	self.cframes[self.head] = cframe
+	self.sizes[self.head] = size
+	self.count = math.min(self.count + 1, self.capacity)
+end
+
+-- Index of the k-th oldest sample (k = 1 is the oldest).
+local function slot(self: PositionHistory, k: number): number
+	return (self.head - self.count + k - 1) % self.capacity + 1
+end
+
+-- Returns the interpolated CFrame and size at time t; nil when empty.
+-- Outside the stored window it returns the nearest end.
+function PositionHistory.sampleAt(self: PositionHistory, t: number): (CFrame?, Vector3?)
+	if self.count == 0 then
+		return nil, nil
+	end
+	local oldest = slot(self, 1)
+	if t <= self.times[oldest] then
+		return self.cframes[oldest], self.sizes[oldest]
+	end
+	local newest = slot(self, self.count)
+	if t >= self.times[newest] then
+		return self.cframes[newest], self.sizes[newest]
+	end
+	for k = self.count - 1, 1, -1 do
+		local i = slot(self, k)
+		if self.times[i] <= t then
+			local j = slot(self, k + 1)
+			local span = self.times[j] - self.times[i]
+			local alpha = if span > 0 then (t - self.times[i]) / span else 0
+			return self.cframes[i]:Lerp(self.cframes[j], alpha), self.sizes[i]:Lerp(self.sizes[j], alpha)
+		end
+	end
+	return self.cframes[oldest], self.sizes[oldest]
+end
+
+return PositionHistory
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX11"><Properties><string name="Name">RttEstimator</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+-- Moving average of echo round trips.
+
+local RttEstimator = {}
+RttEstimator.__index = RttEstimator
+
+export type RttEstimator = typeof(setmetatable({} :: { alpha: number, value: number? }, RttEstimator))
+
+function RttEstimator.new(alpha: number): RttEstimator
+	return setmetatable({ alpha = alpha, value = nil :: number? }, RttEstimator)
+end
+
+function RttEstimator.addSample(self: RttEstimator, sample: number)
+	if sample ~= sample or sample < 0 or sample > 5 then
+		return
+	end
+	local current = self.value
+	if current == nil then
+		self.value = sample
+	else
+		self.value = current + self.alpha * (sample - current)
+	end
+end
+
+function RttEstimator.get(self: RttEstimator): number
+	return self.value or 0
+end
+
+return RttEstimator
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX12"><Properties><string name="Name">Tests</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+-- Unit tests for the pure modules. Run at server start; results go to Output.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LagComp = require(script.Parent.LagComp)
+local PositionHistory = require(script.Parent.PositionHistory)
+local RttEstimator = require(script.Parent.RttEstimator)
+local HitShapes = require(ReplicatedStorage:WaitForChild("LagTestShared"):WaitForChild("HitShapes"))
+
+-- Fixed fixture, independent of the live Config the game uses.
+local function fixture(): LagComp.Config
+	return {
+		maxRewind = 0.25,
+		rewindMargin = 0.05,
+		rttCapMargin = 0.10,
+		maxDefenderGrace = 0.25,
+		defenderGraceMargin = 0.03,
+		interpAllowance = 0.10,
+		lateDodgeGrace = 0.03,
+		formatPastLimit = 2,
+		formatFutureLimit = 0.5,
+		dodgeIFrames = 0.4,
+		perfectWindow = 0.15,
+	}
+end
+
+local function near(a: number, b: number): boolean
+	return math.abs(a - b) < 1e-6
+end
+
+local Tests = {}
+
+function Tests.run(): (number, number, { string })
+	local passed, failed = 0, 0
+	local lines = {}
+
+	local function check(name: string, ok: boolean)
+		if ok then
+			passed += 1
+		else
+			failed += 1
+			table.insert(lines, "[TesteLag] FALHOU: " .. name)
+		end
+	end
+
+	local cfg = fixture()
+
+	-- acceptedTime
+	do
+		local t, ok = LagComp.acceptedTime(9.5, 10, 1.0, cfg)
+		check("acceptedTime corta em 0,25 s com ping alto", ok and near(t, 9.75))
+		t, ok = LagComp.acceptedTime(9.8, 10, 0.04, cfg)
+		check("acceptedTime com ping 40 ms volta só 0,07 s", ok and near(t, 9.93))
+		t, ok = LagComp.acceptedTime(9.95, 10, 0.2, cfg)
+		check("acceptedTime aceita hora dentro do limite", ok and near(t, 9.95))
+		t, ok = LagComp.acceptedTime(10.2, 10, 0.2, cfg)
+		check("acceptedTime nunca no futuro", ok and near(t, 10))
+		t, ok = LagComp.acceptedTime(5, 10, 0.2, cfg)
+		check("acceptedTime 5 s no passado é formato inválido", not ok and near(t, 10))
+		t, ok = LagComp.acceptedTime(0 / 0, 10, 0.2, cfg)
+		check("acceptedTime NaN é formato inválido", not ok and near(t, 10))
+	end
+
+	-- viewTime
+	do
+		local v = LagComp.viewTime(10, 10, 0.1, cfg)
+		check("viewTime com 100 ms = 10 - 0,05 - 0,10", near(v, 9.85))
+		v = LagComp.viewTime(10, 10, 1.0, cfg)
+		check("viewTime nunca volta mais que 0,25 s", near(v, 9.75))
+		v = LagComp.viewTime(10.5, 10, 0.1, cfg)
+		check("viewTime nunca depois da chegada", near(v, 10))
+	end
+
+	-- defenderGrace
+	do
+		check("defenderGrace com 100 ms = 0,08", near(LagComp.defenderGrace(0.1, cfg), 0.08))
+		check("defenderGrace nunca passa de 0,25", near(LagComp.defenderGrace(2, cfg), 0.25))
+		check("defenderGrace com ping 0 = margem", near(LagComp.defenderGrace(0, cfg), 0.03))
+	end
+
+	-- dodgeCovers (casos do GDD de Combate)
+	do
+		local safe, perfect = LagComp.dodgeCovers(9.90, 10, cfg)
+		check("esquiva 0,10 s antes: salva e perfeita", safe and perfect)
+		safe, perfect = LagComp.dodgeCovers(9.70, 10, cfg)
+		check("esquiva 0,30 s antes: salva, não perfeita", safe and not perfect)
+		safe = LagComp.dodgeCovers(9.55, 10, cfg)
+		check("esquiva 0,45 s antes: i-frames acabaram", not safe)
+		safe = LagComp.dodgeCovers(10.02, 10, cfg)
+		check("esquiva 0,02 s depois: dentro da folga", safe)
+		safe = LagComp.dodgeCovers(10.05, 10, cfg)
+		check("esquiva 0,05 s depois: tarde demais", not safe)
+	end
+
+	-- capRtt
+	do
+		check("capRtt no Studio usa o eco", near(LagComp.capRtt(0.4, nil, cfg), 0.4))
+		check("capRtt publicado limita pelo ping da engine", near(LagComp.capRtt(0.9, 0.08, cfg), 0.18))
+		check("capRtt mantém eco menor", near(LagComp.capRtt(0.1, 0.08, cfg), 0.1))
+	end
+
+	-- PositionHistory
+	do
+		local h = PositionHistory.new(4)
+		check("histórico vazio devolve nil", h:sampleAt(1) == nil)
+		for i = 0, 5 do
+			h:record(i * 0.05, CFrame.new(i * 10, 0, 0), Vector3.new(4, 4, 4))
+		end
+		-- capacity 4 keeps samples 2..5 (t = 0.10 .. 0.25)
+		local cf = h:sampleAt(0.125)
+		check("interpola entre amostras", cf ~= nil and math.abs(cf.Position.X - 25) < 1e-4)
+		cf = h:sampleAt(0)
+		check("antes do buffer usa a mais antiga", cf ~= nil and math.abs(cf.Position.X - 20) < 1e-4)
+		cf = h:sampleAt(9)
+		check("depois do buffer usa a mais nova", cf ~= nil and math.abs(cf.Position.X - 50) < 1e-4)
+	end
+
+	-- RttEstimator
+	do
+		local r = RttEstimator.new(0.2)
+		check("rtt começa em 0", r:get() == 0)
+		r:addSample(0.1)
+		check("primeira amostra vira o valor", near(r:get(), 0.1))
+		r:addSample(0.2)
+		check("média móvel 0,2", near(r:get(), 0.12))
+		r:addSample(0 / 0)
+		check("ignora NaN", near(r:get(), 0.12))
+	end
+
+	-- HitShapes
+	do
+		local box = Vector3.new(4, 4, 4)
+		check("caixas encostando acertam", HitShapes.boxOverlapsBox(CFrame.new(0, 0, 0), box, CFrame.new(3.9, 0, 0), box, 0))
+		check("caixas separadas erram", not HitShapes.boxOverlapsBox(CFrame.new(0, 0, 0), box, CFrame.new(5, 0, 0), box, 0))
+		check("tolerância de 1 stud alcança", HitShapes.boxOverlapsBox(CFrame.new(0, 0, 0), box, CFrame.new(5, 0, 0), box, 1))
+		local rotated = CFrame.new(5.2, 0, 0) * CFrame.Angles(0, math.rad(45), 0)
+		check("caixa girada 45° perto da quina erra", not HitShapes.boxOverlapsBox(CFrame.new(0, 0, 0), box, rotated, box, 0))
+		check("esfera toca caixa", HitShapes.sphereOverlapsBox(Vector3.new(4, 0, 0), 2.1, CFrame.new(0, 0, 0), box, 0))
+		check("esfera longe da caixa", not HitShapes.sphereOverlapsBox(Vector3.new(5, 0, 0), 2.9, CFrame.new(0, 0, 0), box, 0))
+		check("ponto no círculo do aviso", HitShapes.pointInFlatCircle(Vector3.new(7, 30, 0), Vector3.zero, 8))
+		check("ponto fora do círculo do aviso", not HitShapes.pointInFlatCircle(Vector3.new(6, 0, 6), Vector3.zero, 8))
+		local cf, size = HitShapes.m1Box(Vector3.zero, Vector3.new(0, 0, -1), 7, 5, 5)
+		check("caixa do M1 fica na frente", math.abs(cf.Position.Z + 3.5) < 1e-4 and size.Z == 7)
+	end
+
+	return passed, failed, lines
+end
+
+return Tests
+]]></ProtectedString></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX17"><Properties><string name="Name">StarterPlayer</string><bool name="EnableMouseLockOption">false</bool></Properties><Item class="StarterPlayerScripts" referent="RBX16"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX15"><Properties><string name="Name">LagTestClient</string><ProtectedString name="Source"><![CDATA[--!strict
+-- PROTOTYPE - NOT FOR PRODUCTION
+-- Question: Does ADR-0001 (bounded rewind + defender grace) make hits and dodges match the screen up to ~250 ms ping?
+-- Date: 2026-12-08
+--
+-- Click = M1 toward the mouse. Shift = dodge. C = compensation on/off (whole server). L = reset counters.
+-- The panel compares what your screen showed with what the server decided, with and without compensation.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+local Shared = ReplicatedStorage:WaitForChild("LagTestShared")
+local Config = require(Shared:WaitForChild("Config"))
+local HitShapes = require(Shared:WaitForChild("HitShapes"))
+local remotes = ReplicatedStorage:WaitForChild("LagTestRemotes")
+local CombatRemote = remotes:WaitForChild("Combat") :: RemoteEvent
+local PingRemote = remotes:WaitForChild("Ping") :: RemoteEvent
+local ResultRemote = remotes:WaitForChild("Result") :: RemoteEvent
+
+local enemy = workspace:WaitForChild("Alvo") :: Model
+local enemyRoot = enemy:WaitForChild("HumanoidRootPart") :: BasePart
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+-- Echo pings straight back.
+PingRemote.OnClientEvent:Connect(function(id: number)
+	PingRemote:FireServer(id)
+end)
+
+---------------------------------------------------------------------------------------------
+-- Panel
+---------------------------------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "TesteLag"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local panel = Instance.new("TextLabel")
+panel.Size = UDim2.fromOffset(470, 250)
+panel.Position = UDim2.fromOffset(12, 60)
+panel.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+panel.BackgroundTransparency = 0.25
+panel.TextColor3 = Color3.new(1, 1, 1)
+panel.Font = Enum.Font.Code
+panel.TextSize = 14
+panel.TextXAlignment = Enum.TextXAlignment.Left
+panel.TextYAlignment = Enum.TextYAlignment.Top
+panel.TextWrapped = true
+panel.Parent = gui
+local padding = Instance.new("UIPadding")
+padding.PaddingLeft = UDim.new(0, 8)
+padding.PaddingTop = UDim.new(0, 6)
+padding.Parent = panel
+
+local banner = Instance.new("TextLabel")
+banner.Size = UDim2.fromOffset(300, 50)
+banner.AnchorPoint = Vector2.new(0.5, 0)
+banner.Position = UDim2.new(0.5, 0, 0, 80)
+banner.BackgroundTransparency = 1
+banner.Font = Enum.Font.GothamBlack
+banner.TextSize = 34
+banner.TextStrokeTransparency = 0.3
+banner.Text = ""
+banner.Parent = gui
+
+local stats = {
+	m1Saw = 0,
+	m1SawComp = 0,
+	m1SawPlain = 0,
+	m1NotSawComp = 0,
+	m1Total = 0,
+	strikesInArea = 0,
+	screenDodged = 0,
+	screenDodgedComp = 0,
+	screenDodgedPlain = 0,
+	perfect = 0,
+}
+local log: { string } = {}
+
+local function pushLog(line: string)
+	table.insert(log, 1, line)
+	if #log > 6 then
+		table.remove(log)
+	end
+end
+
+local function pct(a: number, b: number): string
+	if b == 0 then
+		return "-"
+	end
+	return string.format("%d/%d (%d%%)", a, b, math.floor(a / b * 100 + 0.5))
+end
+
+local function redraw()
+	local comp = workspace:GetAttribute("CompensationOn") == true
+	local rtt = player:GetAttribute("RttMs")
+	local lines = {
+		string.format("Compensação: %s   (C troca, L zera)", if comp then "LIGADA" else "DESLIGADA"),
+		string.format("Ping medido pelo servidor: %s ms", if rtt then tostring(rtt) else "..."),
+		string.format("Testes de unidade: %s", tostring(workspace:GetAttribute("UnitTests") or "...")),
+		"",
+		string.format("Golpes que pegaram na sua tela: %d", stats.m1Saw),
+		string.format("  registrados COM compensação: %s", pct(stats.m1SawComp, stats.m1Saw)),
+		string.format("  registrados SEM compensação: %s", pct(stats.m1SawPlain, stats.m1Saw)),
+		string.format("  acertos que NÃO pegaram na tela (com): %d de %d golpes", stats.m1NotSawComp, stats.m1Total),
+		string.format("Esquivas a tempo na sua tela: %d", stats.screenDodged),
+		string.format("  salvas COM compensação: %s", pct(stats.screenDodgedComp, stats.screenDodged)),
+		string.format("  salvas SEM compensação: %s", pct(stats.screenDodgedPlain, stats.screenDodged)),
+		string.format("  perfeitas (com): %d", stats.perfect),
+		"",
+	}
+	for _, line in log do
+		table.insert(lines, line)
+	end
+	panel.Text = table.concat(lines, "\n")
+end
+
+local bannerToken = 0
+local function showBanner(text: string, color: Color3)
+	bannerToken += 1
+	local mine = bannerToken
+	banner.Text = text
+	banner.TextColor3 = color
+	task.delay(0.7, function()
+		if bannerToken == mine then
+			banner.Text = ""
+		end
+	end)
+end
+
+workspace:GetAttributeChangedSignal("CompensationOn"):Connect(redraw)
+workspace:GetAttributeChangedSignal("UnitTests"):Connect(redraw)
+player:GetAttributeChangedSignal("RttMs"):Connect(redraw)
+
+---------------------------------------------------------------------------------------------
+-- Results from the server
+---------------------------------------------------------------------------------------------
+ResultRemote.OnClientEvent:Connect(function(kind: string, data: any)
+	if kind == "M1" then
+		stats.m1Total += 1
+		if data.clientSaw then
+			stats.m1Saw += 1
+			if data.withComp then
+				stats.m1SawComp += 1
+			end
+			if data.withoutComp then
+				stats.m1SawPlain += 1
+			end
+		elseif data.withComp then
+			stats.m1NotSawComp += 1
+		end
+		if data.applied then
+			showBanner("ACERTO", Color3.fromRGB(80, 255, 120))
+		elseif data.clientSaw then
+			showBanner("ERROU (na tela pegou)", Color3.fromRGB(255, 200, 80))
+		end
+		pushLog(string.format(
+			"M1: tela=%s com=%s sem=%s pos=%s volta=%dms",
+			if data.clientSaw then "sim" else "não",
+			if data.withComp then "sim" else "não",
+			if data.withoutComp then "sim" else "não",
+			tostring(data.decidedBy),
+			data.rewindMs
+		))
+	elseif kind == "Strike" then
+		if data.inArea then
+			stats.strikesInArea += 1
+		end
+		if data.screenDodged then
+			stats.screenDodged += 1
+			if not data.hurtComp then
+				stats.screenDodgedComp += 1
+			end
+			if not data.hurtPlain then
+				stats.screenDodgedPlain += 1
+			end
+		end
+		if data.perfect then
+			stats.perfect += 1
+		end
+		if data.hurt then
+			showBanner("LEVOU", Color3.fromRGB(255, 70, 70))
+		elseif data.perfect and workspace:GetAttribute("CompensationOn") == true then
+			showBanner("PERFEITO!", Color3.fromRGB(34, 227, 208))
+		elseif data.inArea then
+			showBanner("ESQUIVOU", Color3.fromRGB(200, 200, 255))
+		end
+		pushLog(string.format(
+			"Inimigo: tela=%s (margem %dms) com=%s sem=%s espera=%dms",
+			if data.screenDodged then "esquivou" else "não",
+			data.screenMarginMs,
+			if data.hurtComp then "levou" else "salvo",
+			if data.hurtPlain then "levou" else "salvo",
+			data.graceMs
+		))
+	end
+	redraw()
+end)
+
+---------------------------------------------------------------------------------------------
+-- Enemy telegraph (attributes + synced clock, ADR-0001)
+---------------------------------------------------------------------------------------------
+local ring = Instance.new("Part")
+ring.Name = "AvisoBorda"
+ring.Shape = Enum.PartType.Cylinder
+ring.Anchored = true
+ring.CanCollide = false
+ring.CanQuery = false
+ring.CanTouch = false
+ring.Material = Enum.Material.Neon
+ring.Color = Color3.fromRGB(255, 42, 42)
+ring.Transparency = 1
+ring.Parent = workspace
+
+local fill = ring:Clone()
+fill.Name = "AvisoEnchendo"
+fill.Parent = workspace
+
+local telegraphActive = false
+
+local function readTelegraph()
+	local endsAt = enemy:GetAttribute("TelegraphEndsAt")
+	if typeof(endsAt) == "number" and endsAt > now() then
+		telegraphActive = true
+	end
+end
+enemy:GetAttributeChangedSignal("TelegraphEndsAt"):Connect(readTelegraph)
+readTelegraph()
+
+RunService.RenderStepped:Connect(function()
+	if not telegraphActive then
+		return
+	end
+	local endsAt = enemy:GetAttribute("TelegraphEndsAt") :: number
+	local startsAt = enemy:GetAttribute("TelegraphStartsAt") :: number
+	local cf = enemy:GetAttribute("TelegraphCFrame") :: CFrame
+	local size = enemy:GetAttribute("TelegraphSize") :: Vector3
+	local t = now()
+	if t > endsAt + 0.15 then
+		telegraphActive = false
+		ring.Transparency = 1
+		fill.Transparency = 1
+		return
+	end
+	local progress = math.clamp((t - startsAt) / math.max(endsAt - startsAt, 0.01), 0, 1)
+	-- Cylinders point along X: lay them flat.
+	local flat = CFrame.new(cf.Position + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	ring.CFrame = flat
+	ring.Size = Vector3.new(0.15, size.X, size.Z)
+	ring.Transparency = 0.75
+	fill.CFrame = flat + Vector3.new(0, 0.05, 0)
+	fill.Size = Vector3.new(0.15, size.X * progress, size.Z * progress)
+	fill.Transparency = if progress >= 1 then 0.1 else 0.45
+end)
+
+---------------------------------------------------------------------------------------------
+-- Input: M1 and dodge
+---------------------------------------------------------------------------------------------
+local lastM1 = -math.huge
+local lastDodge = -math.huge
+
+local function myRoot(): BasePart?
+	local character = player.Character
+	if not character then
+		return nil
+	end
+	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function flashBox(cf: CFrame, size: Vector3)
+	local box = Instance.new("Part")
+	box.Anchored = true
+	box.CanCollide = false
+	box.CanQuery = false
+	box.CanTouch = false
+	box.Material = Enum.Material.Neon
+	box.Color = Color3.fromRGB(34, 227, 208)
+	box.Transparency = 0.6
+	box.CFrame = cf
+	box.Size = size
+	box.Parent = workspace
+	task.delay(0.15, function()
+		box:Destroy()
+	end)
+end
+
+local function doM1()
+	local t = now()
+	if t - lastM1 < Config.m1Cooldown then
+		return
+	end
+	local root = myRoot()
+	if not root then
+		return
+	end
+	lastM1 = t
+	local toMouse = mouse.Hit.Position - root.Position
+	local aim = Vector3.new(toMouse.X, 0, toMouse.Z)
+	if aim.Magnitude < 1 then
+		aim = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+	end
+	aim = aim.Unit
+	local cf, size = HitShapes.m1Box(root.Position, aim, Config.m1Reach, Config.m1Width, Config.m1Height)
+	-- What this screen sees right now, with no tolerance.
+	local clientSaw = HitShapes.boxOverlapsBox(cf, size, enemyRoot.CFrame, Config.enemyHitbox, 0)
+	flashBox(cf, size)
+	CombatRemote:FireServer("M1", aim, root.Position, t, clientSaw)
+end
+
+local function doDodge()
+	local t = now()
+	if t - lastDodge < Config.dodgeCooldown then
+		return
+	end
+	local root = myRoot()
+	local character = player.Character
+	if not root or not character then
+		return
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	lastDodge = t
+	CombatRemote:FireServer("Dodge", t)
+	local dir = humanoid.MoveDirection
+	if dir.Magnitude < 0.1 then
+		dir = -root.CFrame.LookVector
+	end
+	dir = Vector3.new(dir.X, 0, dir.Z).Unit
+	local started = os.clock()
+	local conn: RBXScriptConnection
+	conn = RunService.Heartbeat:Connect(function()
+		if os.clock() - started > Config.dodgeDuration then
+			conn:Disconnect()
+			return
+		end
+		local v = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(dir.X * Config.dodgeSpeed, v.Y, dir.Z * Config.dodgeSpeed)
+	end)
+end
+
+UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+	if processed then
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		doM1()
+	elseif input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.RightShift then
+		doDodge()
+	elseif input.KeyCode == Enum.KeyCode.C then
+		CombatRemote:FireServer("Toggle")
+	elseif input.KeyCode == Enum.KeyCode.L then
+		for key in stats do
+			stats[key] = 0
+		end
+		table.clear(log)
+		redraw()
+	end
+end)
+
+-- Buttons for the phone (no Shift or C key there).
+local function button(text: string, position: UDim2, onClick: () -> ())
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.fromOffset(130, 56)
+	b.AnchorPoint = Vector2.new(1, 1)
+	b.Position = position
+	b.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+	b.BackgroundTransparency = 0.2
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 16
+	b.Text = text
+	b.Parent = gui
+	b.Activated:Connect(onClick)
+end
+button("ESQUIVA", UDim2.new(1, -150, 1, -150), doDodge)
+button("Compensação", UDim2.new(1, -150, 1, -215), function()
+	CombatRemote:FireServer("Toggle")
+end)
+
+redraw()
+]]></ProtectedString></Properties></Item></Item></Item></roblox>

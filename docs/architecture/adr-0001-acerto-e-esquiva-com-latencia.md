@@ -75,7 +75,7 @@ O pilar "Luta que exige mão" depende de a tela dizer a verdade. Este é o maior
 - O servidor grava a posição (CFrame da raiz + tamanho da caixa de acerto) de cada inimigo e chefe a 20 Hz num buffer circular de 1 s (`PositionHistory`).
 - **Origem do golpe:** o cliente manda a posição da própria raiz (`origin`). O servidor aceita se estiver a até `originTolerance` (6 studs) da posição que ele tem do jogador; senão usa a posição do servidor (sem suspeita até 5× o alcance, como a Rede já define).
 - **Hora do golpe:** `hitTime = acceptedTime + windup` (Catálogo).
-  - Se `hitTime` já passou quando o pedido chega (M1, windups curtos com ping alto): confere **na hora**, com os inimigos rebobinados para `viewTime = hitTime − rtt/2 − interpAllowance`, limitado a `≥ receiveTime − maxRewind`.
+  - Se `hitTime` já passou quando o pedido chega (M1, windups curtos com ping alto): confere **na hora**, com os inimigos rebobinados para `viewTime = hitTime − rtt/2 − interpAllowance`, limitado a `≥ receiveTime − viewRewind`, com `viewRewind = min(rtt + interpAllowance + rewindMargin, maxRewind)`. É maior que o `playerRewind` porque o inimigo na tela está atrasado uma ida e volta inteira mais a suavização, enquanto a hora do botão só atrasa uma ida.
   - Se `hitTime` ainda está no futuro: agenda a checagem para `hitTime` e usa as posições **atuais** (o cliente e o servidor veem quase a mesma coisa nesse caso).
 - **Teste de acerto em Luau puro:** a área (caixa, esfera, linha) é testada contra a caixa orientada do alvo (CFrame + tamanho gravados) com matemática própria (`HitShapes`), nas duas posições. Não usar `GetPartBoundsInBox` para isso: ele só vê as peças onde estão agora e usa caixas alinhadas.
 - **Regra das duas posições:** um inimigo é atingido se a área de acerto pega a caixa dele (aumentada `hitTolerance` = 1 stud) na posição rebobinada **ou** na posição atual. Isso absorve erro de estimativa sem favorecer muito ninguém.
@@ -130,6 +130,7 @@ Módulos puros (servidor, testáveis sem Roblox rodando):
 ```lua
 -- Tempo
 LagComp.playerRewind(rtt: number, cfg: LagCompConfig): number
+LagComp.viewRewind(rtt: number, cfg: LagCompConfig): number
 LagComp.acceptedTime(pressTime: number, receiveTime: number, rtt: number, cfg: LagCompConfig): (number, boolean) -- (tempo, formatoOk)
 LagComp.viewTime(hitTime: number, receiveTime: number, rtt: number, cfg: LagCompConfig): number
 LagComp.defenderGrace(rtt: number, cfg: LagCompConfig): number
@@ -168,7 +169,7 @@ RttEstimator:get(): number
 ### Implementation Guidelines
 - O servidor **must** decidir todo acerto e dano; o cliente **must never** mandar alvo, dano ou "acertei".
 - Todo uso de tempo do cliente **must** passar por `LagComp.acceptedTime`; nenhum código lê `pressTime` cru.
-- Rebobinar **must** respeitar `playerRewind` (nunca mais que `maxRewind`); nenhum caminho de código volta mais que isso.
+- Horas mandadas pelo cliente **must** respeitar `playerRewind`, e posições rebobinadas **must** respeitar `viewRewind`; nenhum dos dois passa de `maxRewind`.
 - Inimigos e chefes **must** ter dono de rede = servidor (`SetNetworkOwner(nil)` ou ancorados); **never** deixar a engine passar um inimigo para um cliente.
 - O teste de acerto **must** usar `HitShapes` nas duas posições (rebobinada e atual), **never** `GetPartBoundsInBox` para alvos rebobinados.
 - `TelegraphEndsAt` **must** ser o último atributo gravado de um aviso.
@@ -252,6 +253,8 @@ RttEstimator:get(): number
 - **Network**: +2 números por pedido de combate; `Ping` a cada 2 s (desprezível); 4 atributos por aviso de inimigo.
 
 ## Migration Plan
+Protótipo de validação: [`prototypes/teste-lag-spike/`](../../prototypes/teste-lag-spike/README.md) (2026-12-08).
+
 O protótipo (`prototypes/luta-roleta-concept/`) não é migrado; ele continua como referência de sensação. O código real em `src/` nasce já com estes módulos. Ordem sugerida: `LagComp` + `RttEstimator` + `PositionHistory` com testes de unidade → aviso por atributos no cliente → integrar no Combate.
 
 ## Validation Criteria
