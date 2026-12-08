@@ -1,7 +1,7 @@
 # ADR-0001: Acerto e esquiva com latência (lag)
 
 ## Status
-Proposed
+Accepted (2026-12-08, Renan; atraso alto, esquiva com lag e celular a validar no playtest do Vertical Slice)
 
 ## Date
 2026-12-08

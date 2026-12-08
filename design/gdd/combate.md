@@ -281,7 +281,7 @@ Barra de vida do jogador; barras de vida dos inimigos (só depois de levarem dan
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| ~~Compensação de atraso no acerto e linha de visão~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Proposed) | — |
+| ~~Compensação de atraso no acerto e linha de visão~~ | Resolvido no [ADR-0001](../../docs/architecture/adr-0001-acerto-e-esquiva-com-latencia.md) (Accepted) | — |
 | Defesa/armadura do jogador em áreas avançadas | Alpha (Área 2) | Ao desenhar a Área 2 |
 | PvP: dano entre jogadores, postura de jogador | Arena PvP | Vertical Slice |
 | ~~`maxLevel` e `hpPerLevel` finais~~ | Resolvido: `levelCap` 20 no MVP, `hpPerLevel` 8 ([nivel-e-espacos.md](nivel-e-espacos.md)) | — |
