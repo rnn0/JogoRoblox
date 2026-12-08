@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/hud-e-interface.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (HUD e interface)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories hud-e-interface`
+> **Stories**: 8 stories (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -28,6 +28,19 @@ Na luta, a tela fica quase limpa: vida e XP embaixo à esquerda, a barra de habi
 | TR-hud-003 | Opções de acessibilidade salvas | ADR-0002 ✅ |
 
 **Untraced / parciais**: TR-hud-002 (⚠️)
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Escala da interface e estilo base](story-001-escala-e-estilo.md) | Logic | Ready | ADR-0006 |
+| 002 | [Fila de avisos grandes](story-002-fila-de-avisos.md) | Logic | Ready | ADR-0007 |
+| 003 | [Telas, teclas e pedidos ao servidor](story-003-telas-e-pedidos.md) | Logic | Ready | ADR-0003 |
+| 004 | [HUD de luta](story-004-hud-de-luta.md) | UI | Ready | ADR-0003 |
+| 005 | [Tela de Poderes (inventário)](story-005-tela-de-poderes.md) | UI | Ready | ADR-0003 |
+| 006 | [Telas do Mercador, do Mestre, das missões e do Mapa](story-006-telas-dos-npcs-e-mapa.md) | UI | Ready | ADR-0003 |
+| 007 | [Opções salvas e tela de carregamento](story-007-opcoes-e-carregamento.md) | UI | Ready | ADR-0002 |
+| 008 | [Playtest da interface](story-008-playtest-da-interface.md) | UI | Ready | N/A |
 
 ## Definition of Done
 
