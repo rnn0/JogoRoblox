@@ -15,7 +15,7 @@ Os NPCs da Baía Serena dão missões curtas com tom de anime. Cada NPC de bairr
 
 ## Overview
 
-O jogador fala com um NPC (tecla F a até 12 studs), lê 2 ou 3 falas curtas e aceita a missão. Ela aparece no canto da tela com o objetivo e uma seta até a zona. Os objetivos são simples e de luta: derrotar inimigos, pegar itens que eles derrubam, ir a um lugar, vencer um Brutamontes Elite ou o chefe. Ao terminar, volta ao NPC para receber a recompensa (MultiChips, XP e, a cada 2 missões, um Fragmento). As histórias dos 3 NPCs (Duda Topete no Calçadão, Inspetora Lina no Porto Velho, Professor Aldo no Morro do Farol) levam até a Mansão Vesper. Terminada a história de um NPC, ele oferece contratos sorteados, com uma espera de 10 min entre contratos, para as missões não virarem farm.
+O jogador fala com um NPC (tecla F: o aviso aparece a 8 studs e o servidor aceita até 12), lê 2 ou 3 falas curtas e aceita a missão. Ela aparece no canto da tela com o objetivo e uma seta até a zona. Os objetivos são simples e de luta: derrotar inimigos, pegar itens que eles derrubam, ir a um lugar, vencer um Brutamontes Elite ou o chefe. Ao terminar, volta ao NPC para receber a recompensa (MultiChips, XP e, a cada 2 missões, um Fragmento). As histórias dos 3 NPCs (Duda Topete no Calçadão, Inspetora Lina no Porto Velho, Professor Aldo no Morro do Farol) levam até a Mansão Vesper. Terminada a história de um NPC, ele oferece contratos sorteados, com uma espera de 10 min entre contratos, para as missões não virarem farm.
 
 *Escolhas de enquadramento (modo guided): visão do jogador + números; sem ADR; Player Fantasy não escrito (opcional no nível standard). Decisões tomadas por mim: 4 missões de história por NPC, contratos depois, 1 missão normal ativa por vez, entrega no NPC. Falas finais ficam para o writer; aqui só o resumo.*
 
@@ -45,7 +45,7 @@ O jogador fala com um NPC (tecla F a até 12 studs), lê 2 ou 3 falas curtas e a
 
 **Missão de boas-vindas** (Mestre Orvalho, primeira coisa que o jogador vê)
 
-7. "**O Despertar começa**": falar com o Mestre → recebe o Fragmento de Poder do onboarding (Economia, regra 6) → rolar → falar com o Duda. Recompensa: 50 MultiChips. Não conta para o contador da regra 4. Leva ~1 min e coloca o jogador com um poder na mão antes do primeiro inimigo (concept: primeiros 10 min).
+7. "**O Despertar começa**": falar com o Mestre → ele apresenta o Fragmento de Poder do onboarding, que o jogador já tem desde que o registro foi criado (Dados do jogador, regra 9; não é um 2º Fragmento) → rolar → falar com o Duda. Recompensa: 50 MultiChips. Não conta para o contador da regra 4. Leva ~1 min e coloca o jogador com um poder na mão antes do primeiro inimigo (concept: primeiros 10 min).
 
 **Histórias** (níveis sugeridos de Área 1 e mundo; cada NPC abre num nível mínimo, sem depender dos outros)
 

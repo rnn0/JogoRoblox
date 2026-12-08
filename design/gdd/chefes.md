@@ -49,7 +49,7 @@ O chefe vive numa **arena** dentro da Área 1. A luta começa quando um jogador 
 4. **Escala por grupo:** `hp = bossBaseHp × areaScale × hp_scale(n)` (fórmula 1), onde `n` = jogadores dentro da arena. Quando entra alguém, a vida máxima sobe e a vida atual sobe na mesma proporção (a porcentagem fica igual). Quando alguém sai, a vida **não** cai (evita sair e voltar para baratear).
 5. **Começo e reinício:** a luta começa quando um jogador entra na arena com o chefe Ocioso. Se ninguém vivo ficar na arena por `bossResetTime` 10 s, o chefe volta ao centro, recupera toda a vida e volta para a Fase 1. O chefe não sai da arena (a borda é o `leash`).
 6. **Renascer:** `bossRespawn` 180 s depois de morrer, com um aviso no servidor 30 s antes ("O Colosso desperta em 30 s").
-7. **Fúria (limite de tempo suave):** depois de `enrageTime` 240 s de luta, a recarga global cai 30% e o dano sobe 20%. Um jogador no nível da área, sem despertar, termina sozinho em ~80 s (fórmula 2), então só quem está muito fraco ou sem acertar vê a fúria.
+7. **Fúria (limite de tempo suave):** depois de `enrageTime` 240 s de luta, a recarga global cai 30% e o dano sobe 20%. Um jogador no nível da área, sem despertar, termina sozinho em ~115 s (~77 s desperto; fórmula 2), então só quem está muito fraco ou sem acertar vê a fúria.
 8. **Crédito e recompensa:** igual aos inimigos (Combate, regra 16: 10% do dano). Recompensa em Economia, regra 2 (500 MultiChips, 300 XP, 1 Fragmento a cada 20 min por jogador, 10% de Poção de sorte). O abate também cumpre a **Prova do Despertar** de quem tem crédito e o poder da prova ativo no golpe final (Treino e Despertar, regra 5).
 9. **Controle de tempo e lançamento:** o Tempo Parado só deixa o chefe 50% mais lento (Habilidades, regra 9); chefes não são lançados nem empurrados.
 10. **Barra do chefe:** fixa no topo para todos na arena, com nome, vida, postura e marcador de fase em 50%.
@@ -126,7 +126,7 @@ Usa Combate, fórmula 3, com limite 450 e recuperação 30/s (vida base).
 
 **4. Dano do chefe contra o jogador (regra de projeto)**
 
-`dano = baseDamage × areaScale` (como Inimigos, fórmula 3). Para um jogador nível 5 (132 de vida, Combate fórmula 6): Golpe em Leque 15%, Pisão 23%, **Golpe Supremo 34%**. Nenhum ataque mata de vida cheia; 3 erros seguidos em Fase 2 derrubam.
+`dano = baseDamage × areaScale` (como Inimigos, fórmula 3). Para um jogador nível 5 (132 de vida, Combate fórmula 1): Golpe em Leque 15%, Pisão 23%, **Golpe Supremo 34%**. Nenhum ataque mata de vida cheia; 3 erros seguidos em Fase 2 derrubam.
 
 ## Edge Cases
 

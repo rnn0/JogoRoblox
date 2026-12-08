@@ -121,7 +121,7 @@ The enemy_pressure formula is defined as:
 | attackTokens | int | 2 | data file | Atacantes simultâneos por jogador |
 
 **Output Range:** 2 Capangas = 2 × 12/2,2 ≈ **10,9/s**; pior caso Capanga + Brutamontes ≈ 10,6/s. Um jogador nível 1 (100 de vida) que **nunca** esquiva cai em ~9 s; um que esquiva metade dos golpes dura ~18 s, e mata um Capanga em ~3 s (Combate, fórmula 4).
-**Example:** acampamento de 3 Capangas + 1 Arremessador: só 2 atacam por vez; os outros rondam. Regra do Combate respeitada: nenhum golpe comum passa de 15% da vida esperada (18 de 120–150 no nível 3–7 da Área 1).
+**Example:** acampamento de 3 Capangas + 1 Arremessador: só 2 atacam por vez; os outros rondam. Regra do Combate respeitada: nenhum golpe comum passa de 15% da vida esperada (Capanga 12 = 12% no nível 1; Brutamontes 18 = 11,5% no nível 8, começo do Morro do Farol, única zona onde ele aparece).
 
 **3. Vida e dano por área**
 
@@ -224,7 +224,7 @@ Barra de vida pequena sobre o inimigo depois que leva dano; nome do tipo ao mira
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Qual mundo é a Área 1 e o visual final dos 3 tipos | Renan / Área 1 e mundo | GDD de Área 1 |
+| Visual final dos 3 tipos (o mundo já foi decidido: Espírito, [area-1-e-mundo.md](area-1-e-mundo.md)) | Arte | Fase de arte |
 | ~~Mini-chefe entra no MVP?~~ | Resolvido: Brutamontes Elite ([chefes.md](chefes.md), regra 11) | — |
-| Tabelas de recompensa por tipo | Economia | GDD de Economia |
+| ~~Tabelas de recompensa por tipo~~ | Resolvido ([economia.md](economia.md), regra 1) | — |
 | Limite de inimigos acordados por servidor (60 é palpite) | Performance / ADR | Technical Setup |

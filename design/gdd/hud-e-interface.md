@@ -47,7 +47,7 @@ Na luta, a tela fica quase limpa: vida e XP embaixo à esquerda, a barra de habi
 
 | Tela | Abre com | O que tem |
 |---|---|---|
-| **Poderes** (inventário) | Tab | Lista de poderes (cartões com cor de raridade, forma da moldura, estrelas, maestria, desperto), espaços 1/2/3 para arrastar ou clicar, Liberar (com confirmação em Épico ou melhor) |
+| **Poderes** (inventário) | Tab | Lista de poderes (cartões com cor de raridade, forma da moldura, estrelas, maestria, desperto), espaços 1/2/3 para arrastar ou clicar, Liberar (com confirmação em Lendário ou melhor, Roleta regra 14) |
 | **Roleta** | Botão ROLAR PODER | Tipo de Fragmento (ganhos e comprados separados), resumo de chances, botão **Detalhes** (tabela completa, garantia, contador), animação, cartão de resultado com Equipar / Guardar / Liberar |
 | **Mercador** | F no Seu Tonico | Itens, preço, limite do dia, tempo até renovar |
 | **Mestre** | F no Mestre Orvalho | Poderes com maestria, Prova (estado), custo do Despertar, botão Despertar |
@@ -57,7 +57,7 @@ Na luta, a tela fica quase limpa: vida e XP embaixo à esquerda, a barra de habi
 | **Carregamento / erro** | Automático | Enquanto os dados carregam; mensagens de erro calmas (Dados do jogador) |
 
 6. **Nenhuma tela abre sozinha em combate** ("em combate" = levou ou deu dano nos últimos 5 s). Abrir Poderes, Mapa ou Opções em combate é permitido, mas a tela fica semitransparente e o personagem continua parado e atacável (não pausa: é um jogo online).
-7. **Rolar e trocar poder** são proibidos em combate (Roleta, Nível e espaços); o botão fica cinza com o motivo ao passar o mouse.
+7. **Rolar e mudar os poderes equipados** (tela Poderes) são proibidos em combate; o botão fica cinza com o motivo ao passar o mouse. Trocar o poder **ativo** com 1/2/3 continua permitido em combate (Nível e espaços, regra 6).
 8. **Uma tela por vez:** abrir uma fecha a outra; Esc fecha a atual (e abre Opções se não houver nenhuma).
 9. **Teclas:** Tab Poderes, M Mapa, Esc Opções/fechar, F falar/pegar, 1/2/3 trocar poder (Personagem e controles). Nenhuma tecla de tela conflita com as de luta.
 

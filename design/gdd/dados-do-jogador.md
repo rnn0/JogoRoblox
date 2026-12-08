@@ -29,7 +29,7 @@ Cada jogador tem **um registro** no DataStore do Roblox, com tudo que ele possui
 |---|---|---|
 | `schemaVersion` | Número da versão do formato (começa em 1) | Este sistema |
 | `ownedPowers` | Lista de poderes: `uid` único, `powerId`, `rarityId`, `obtainedAt`, `fromPaid` | Catálogo (ids) |
-| `mastery` | Mapa por `powerId`: `{level, xp, awakened}` (maestria e Despertar valem para todas as cópias do poder) | Treino e Despertar |
+| `mastery` | Mapa por `powerId`: `{level, xp, awakened}`; `awakened` é um número (0 ou 1 no MVP, 2 no Alpha). Maestria e Despertar valem para todas as cópias do poder | Treino e Despertar |
 | `equipped` | Até 3 `uid` nos espaços de poder | Nível e espaços de poder |
 | `level`, `levelXp` | Nível do personagem | Nível e espaços de poder |
 | `currency` | MultiChips (moeda do jogo) | Economia |
@@ -231,5 +231,5 @@ Tela de carregamento enquanto o estado é "Carregando"; as duas mensagens de err
 |---|---|---|
 | Usar uma biblioteca pronta de salvamento (como ProfileStore) ou código próprio | ADR (roblox-specialist) | Fase Technical Setup |
 | Ferramenta de suporte para restaurar save de um jogador | Alpha (Métricas/suporte) | Antes do lançamento público |
-| O que acontece com um poder repetido (ocupa espaço?) | Roleta de Fragmentos | GDD da Roleta |
+| ~~O que acontece com um poder repetido~~ | Resolvido: cada cópia é um item e ocupa espaço; pode ser liberada ([roleta-de-fragmentos.md](roleta-de-fragmentos.md), regras 13–14) | — |
 | Valor final de `powerStorageCap` e do Pass | Economia / Loja | GDD de Economia |

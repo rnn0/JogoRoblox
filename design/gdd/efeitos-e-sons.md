@@ -70,7 +70,7 @@ Tudo que é efeito roda **no cliente**. O cliente do jogador que bateu mostra o 
 12. **Grupos de som** (SoundGroups): Perigo, Seus golpes, Chefe, Aliados, Interface, Música, Ambiente. Volumes base na Tuning Knobs.
 13. **Abafamento:** quando um som de Perigo ou um momento clipável toca, Música e Ambiente caem `duckAmount` −6 dB por 1 s.
 14. **Cada golpe tem 2 sons:** saída (na hora, no cliente) e impacto (quando o servidor confirma). Golpe negado pelo servidor não toca impacto.
-15. **Limite de vozes:** no máximo `maxVoices` 24 sons ao mesmo tempo; quando passa, corta pela ordem das prioridades (Aliados longe primeiro). O mesmo som não toca mais que 4 vezes em 0,1 s (Rajada de 6 socos = 4 sons).
+15. **Limite de vozes:** no máximo `maxVoices` 24 sons ao mesmo tempo; quando passa, corta pela ordem das prioridades (Aliados longe primeiro). O mesmo som não toca mais que 4 vezes em 0,1 s (ex.: vários jogadores com a Rajada no mesmo alvo).
 16. **Atenuação:** sons do mundo (Aliados, Chefe, Ambiente) caem com a distância (fórmula 3); seus golpes e Perigo não atenuam.
 17. **Música:** praça calma, bairros com batida, chefe com faixa própria que muda no rugido da Fase 2 (Chefes). Troca com fade de 1,5 s.
 

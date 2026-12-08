@@ -135,13 +135,13 @@ The m1_combo_time formula is defined as:
 ## Edge Cases
 
 - **If o cursor está sobre a interface (botão da roleta, HUD)**: o clique vai para a interface e não dispara M1 (`gameProcessedEvent`).
-- **If o jogador aperta Shift e Q no mesmo frame**: a esquiva tem prioridade; o Q fica na fila (regra 4) e sai depois da esquiva se ainda estiver dentro de 0,15 s.
+- **If o jogador aperta Shift e Q no mesmo frame**: a esquiva tem prioridade. Pela regra 4, o Q só fica na fila se for apertado nos últimos 0,15 s da esquiva; como a esquiva dura 0,22 s, um Q apertado no mesmo frame é descartado.
 - **If o jogador esquiva contra uma parede**: o impulso para na parede; a invencibilidade dura o tempo normal.
 - **If o jogador esquiva no ar**: permitido uma vez por pulo; o impulso é só horizontal.
 - **If o cursor aponta para um inimigo muito acima ou abaixo**: a mira continua horizontal (fórmula 1). Golpes de área cobrem a altura (definido no Catálogo).
 - **If o jogador troca de poder (1/2/3) durante uma recarga**: cada poder tem recargas separadas; trocar não zera nem pula recargas. Troca leva `swapTime` 0,5 s, e não pode ser feita em "Preparando".
 - **If a janela perde o foco (Alt+Tab) com uma tecla apertada**: todas as entradas seguradas são soltas.
-- **If o jogador abre a roleta no meio de um combo**: o combo é cancelado e a luta fica bloqueada até fechar.
+- **If o jogador tenta abrir a roleta em combate** (levou ou deu dano nos últimos 5 s, HUD regra 6): o botão fica cinza e mostra o motivo. Fora de combate, abrir a roleta cancela o combo e bloqueia a luta até fechar.
 - **If o jogador muda as teclas nas configurações do Roblox**: no MVP as teclas são fixas; remapear entra com Acessibilidade (Alpha).
 
 ## Dependencies
@@ -204,7 +204,7 @@ Aviso "F — Falar / Pegar" no mundo; ícones de recarga de Q/E/R e Shift; botã
 - **GIVEN** personagem em (0,5,0) e cursor em (10,0,0), **WHEN** calcula a mira, **THEN** o resultado é (1,0,0).
 - **GIVEN** cursor a 0,3 stud do personagem, **WHEN** calcula a mira, **THEN** usa a direção da câmera e o resultado tem tamanho 1 e Y = 0.
 - **GIVEN** combo no 2º golpe, **WHEN** passam 1,1 s sem clique e o jogador clica, **THEN** sai o 1º golpe.
-- **GIVEN** Shift e Q no mesmo frame, **WHEN** a entrada é processada, **THEN** a esquiva sai primeiro e o Q sai em até 0,15 s depois se a esquiva já tiver terminado; senão é descartado.
+- **GIVEN** Shift e Q no mesmo frame, **WHEN** a entrada é processada, **THEN** a esquiva sai e o Q é descartado; **GIVEN** Q apertado 0,10 s antes do fim da esquiva, **THEN** o Q sai assim que a esquiva termina.
 - **GIVEN** a configuração com `comboReset` 0,2 e `m1Cooldown` 0,3, **WHEN** o teste de configuração roda, **THEN** falha.
 
 *Playtest (Studio, com evidência em `production/qa/evidence/`):*

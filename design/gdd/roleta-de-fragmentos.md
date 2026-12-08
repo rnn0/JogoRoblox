@@ -29,7 +29,7 @@ Como Fragmentos também serão vendidos por Robux (Vertical Slice), a roleta seg
 
 1. O jogador aperta **ROLAR PODER** (botão pulsante do protótipo). Abre o painel da roleta com: os tipos de Fragmento que ele tem (com a quantidade), o tipo escolhido, um resumo das chances e o botão **Detalhes** com a tabela completa (regra 9).
 2. O jogador escolhe o tipo de Fragmento e aperta **Rolar**. O cliente manda `Roll(fragmentType)` (Rede e validação).
-3. O servidor confere: dados carregados, tem esse Fragmento, inventário não está cheio (`powerStorageCap`), limitador de frequência, e (para Fragmento comprado) a política do jogador (regra 12).
+3. O servidor confere: dados carregados, jogador fora de combate (HUD e interface, regra 6), tem esse Fragmento, inventário não está cheio (`powerStorageCap`), limitador de frequência, e (para Fragmento comprado) a política do jogador (regra 12).
 4. O servidor sorteia o **poder** (Catálogo, fórmula 2) e a **raridade** (fórmula 1, com poção e garantia), gasta 1 Fragmento, adiciona o poder ao inventário com um `uid` novo, atualiza o contador da garantia e pede **gravação importante** (Dados do jogador). O Fragmento gasto e o poder novo vão na mesma gravação.
 5. O servidor manda o resultado. O cliente toca a animação de revelação (`revealTime` 2,5 s; o jogador pode pular depois de 0,8 s clicando) e mostra o cartão do poder: nome, raridade com a cor do art bible, as 3 habilidades.
 6. No cartão: **Equipar** (vai para o espaço ativo), **Guardar** (fica no inventário) ou **Liberar** (regra 7).
@@ -62,10 +62,10 @@ Como Fragmentos também serão vendidos por Robux (Vertical Slice), a roleta seg
 
 **Resultado**
 
-13. **Todo resultado é um item separado** no inventário, mesmo se for o mesmo poder e raridade de outro. Assim o jogador pode ter "Broca Espiral Comum" treinada e "Broca Espiral Lendária" nova.
-14. **Liberar:** troca um poder do inventário (não equipado) por MultiChips (moeda do jogo), pelo valor da raridade (`releaseValue`, definido na Economia). Liberar um poder Lendário ou Insano, ou um poder com Despertar, pede confirmação ("Tem certeza? Isso não pode ser desfeito").
+13. **Todo resultado é um item separado** no inventário, mesmo se for o mesmo poder e raridade de outro. A maestria e o Despertar são do tipo de poder (`powerId`), não da cópia (Treino e Despertar, regra 1): uma "Broca Espiral Lendária" nova já chega com todo o treino da "Broca Espiral Comum".
+14. **Liberar:** troca um poder do inventário (não equipado) por MultiChips (moeda do jogo), pelo valor da raridade (`releaseValue`, definido na Economia). Liberar um poder Lendário ou Insano pede confirmação ("Tem certeza? Isso não pode ser desfeito"). Liberar nunca apaga a maestria nem o Despertar, que ficam guardados no `powerId`.
 15. **Inventário cheio:** o botão Rolar fica desativado com "Inventário cheio (30/30). Libere um poder para rolar." O Fragmento não é gasto.
-16. **Insano:** além do cartão, efeito de tela cheia Prisma Negro (art bible), som próprio e aviso para **todo o servidor**: "[Nome] despertou um poder INSANO: [Poder]!". **Lendário:** fanfarra só para o jogador, e aviso no chat local para quem está perto (40 studs).
+16. **Insano:** além do cartão, efeito de tela cheia Prisma Negro (art bible), som próprio e aviso para **todo o servidor**: "[Nome] tirou um poder INSANO: [Poder]!". **Lendário:** fanfarra só para o jogador, e aviso no chat local para quem está perto (40 studs).
 
 ### States and Transitions
 
@@ -101,7 +101,7 @@ Os novos dados chegam no `State` durante a revelação, mas a interface só most
 
 The rarity_chance formula is defined as:
 
-`rarity_chance(r) = weight(r) / Σ weight(todas)`, onde `weight(r) = baseChance(r) × luck(r)`; se `pityCount = pityThreshold − 1`, só Lendário e Insano entram na soma
+`rarity_chance(r) = baseChance(r) × luck(r)` para Raro, Épico, Lendário e Insano, e `rarity_chance(Comum) = 100% − Σ das outras` (fórmula 2); se `pityCount = pityThreshold − 1`, só Lendário e Insano entram, normalizados: `rarity_chance(r) = baseChance(r) × luck(r) / Σ (baseChance × luck) de Lendário e Insano`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -259,7 +259,7 @@ Painel da roleta, seletor de tipo de Fragmento (ganhos e comprados), resumo de c
 |---|---|---|
 | Garantia de 50 e "liberar por MultiChips" (decididas por mim) | Renan | Na revisão deste documento |
 | Garantia própria para Insano (ex.: 300)? | Renan / Economia | GDD de Economia |
-| Valor de Liberar por raridade | Economia | GDD de Economia |
-| Fragmentos por hora de jogo gratuito | Economia | GDD de Economia |
+| ~~Valor de Liberar por raridade~~ | Resolvido ([economia.md](economia.md), regra 5) | — |
+| ~~Fragmentos por hora de jogo gratuito~~ | Resolvido: ~5/h ([economia.md](economia.md), fórmula 1) | — |
 | Pass "roleta rápida" e rolar vários de uma vez | Loja e monetização | Vertical Slice |
 | `nearMissChance` (passar perto de raro antes de parar) | Renan, com cuidado ético | Depois do MVP |

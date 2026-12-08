@@ -28,8 +28,9 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 1. **Do cliente para o servidor**, um `RemoteEvent` por área, em `ReplicatedStorage/Remotes`:
    - `Combat`: `M1(aimDir)`, `Ability(slot, aimDir)`, `Dodge(moveDir)`
    - `Roll`: `Roll(fragmentType)`
-   - `Quest`: `Accept(questId)`, `TurnIn(questId)`, `PickUpFragment(spawnId)`
-   - `Loadout`: `Equip(slotIndex, powerUid)`
+   - `Quest`: `Accept(questId)`, `TurnIn(questId)`, `Abandon(questId)`, `PickUpFragment(spawnId)`
+   - `Loadout`: `Equip(slotIndex, powerUid)`, `Unequip(slotIndex)`, `SetActive(slotIndex)` (teclas 1/2/3), `Release(powerUid)` (Liberar)
+   - `Npc`: `Buy(itemId)` (Mercador), `Awaken(powerId)` (Mestre), `UsePotion(potionType)`
    - `Shop` (Vertical Slice): só abre a janela de compra; a entrega é pelo `ProcessReceipt` do Roblox, nunca por pedido do cliente.
 2. **Do servidor para o cliente:**
    - `State` (`RemoteEvent` confiável): dados que o HUD mostra (poderes, Fragmentos, nível, cooldowns).
@@ -43,7 +44,7 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 5. **Frequência:** o pedido passa pelo limitador da ação (fórmula 1). Acima do limite, é descartado em silêncio.
 6. **Formato:** cada argumento tem tipo e faixa conferidos. Vetor de mira precisa ser `Vector3`, sem NaN nem infinito, com tamanho entre 0,9 e 1,1 (é normalizado depois). Textos e ids precisam estar numa lista conhecida (`slot` ∈ {Q, E, R}; `fragmentType` existe no Catálogo). Qualquer falha = descarte + 1 ponto de suspeita.
 7. **Estado:** jogador com dados no estado "Carregado" (ver Dados do jogador), personagem vivo, não atordoado, com poder equipado no slot pedido, cooldown terminado no **relógio do servidor** (fórmula 2), Fragmento disponível etc. Falha = descarte sem suspeita (pode ser só atraso de rede).
-8. **Regra do jogo:** distância e alcance calculados com a posição do personagem **no servidor** (ex.: NPC de missão a até 12 studs, Fragmento no mapa a até 8 studs). Falha = descarte; distâncias absurdas dão suspeita.
+8. **Regra do jogo:** distância e alcance calculados com a posição do personagem **no servidor** (ex.: NPC a até `npcRange` 12 studs, que é o aviso "F" de 8 studs de Personagem e controles mais folga para atraso; Fragmento no mapa a até 8 studs + `rangeTolerance`). Falha = descarte; distâncias absurdas dão suspeita.
 9. **Execução:** o servidor aplica o efeito (dano, sorteio, recompensa) usando só valores do Catálogo e dos Dados do jogador, e avisa os clientes.
 
 **Combate**
@@ -103,7 +104,7 @@ The rate_limit formula is defined as:
 | refillRate | float | 0,5–10 /s | data file (por ação) | Fichas que voltam por segundo |
 | t − t₀ | float | ≥ 0 s | calculated (relógio do servidor) | Tempo desde o último pedido |
 
-Valores por ação (MVP): M1 `bucketSize 4, refillRate 5/s` (o M1 tem recarga de 0,3 s ≈ 3,3/s; folga de 50% para atraso de rede); Ability `3, 2/s`; Dodge `2, 1/s`; Roll `2, 1/s`; Quest e Loadout `5, 2/s`.
+Valores por ação (MVP): M1 `bucketSize 4, refillRate 5/s` (o M1 tem recarga de 0,3 s ≈ 3,3/s; folga de 50% para atraso de rede); Ability `3, 2/s`; Dodge `2, 1/s`; Roll `2, 1/s`; Quest e Loadout `5, 2/s`; Npc `3, 1/s`.
 **Output Range:** 0 a bucketSize fichas. Com refillRate > 0, nunca trava para sempre; com `t − t₀` negativo (relógio não volta no servidor) não acontece.
 **Example:** trapaceiro manda 100 M1 em 1 s: passam 4 (balde cheio) + 5 (recarga) = 9, e os outros 91 são descartados. Os 9 ainda passam pela checagem de cooldown (fórmula 2), então só ~3 viram golpe.
 

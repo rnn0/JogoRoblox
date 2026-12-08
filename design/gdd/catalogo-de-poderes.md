@@ -99,11 +99,11 @@ The ability_damage formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| baseDamage | int | 5–120 | data file (catálogo) | Dano por acerto da habilidade ou do golpe M1 |
+| baseDamage | int | 4–120 | data file (catálogo) | Dano por acerto da habilidade ou do golpe M1 (o menor do MVP é o Escudo Giratório, 4) |
 | rarityMult | float | 1,00–1,25 | data file (catálogo) | Bônus da raridade do poder |
 | awakenMult | float | 1,00–1,50 (provisório) | data file (Treino e Despertar) | Bônus do Despertar; 1,00 sem despertar |
 
-**Output Range:** 5 a 225 por acerto. Nunca é zero nem negativo, porque os três valores têm mínimo positivo; o servidor recusa ao carregar qualquer valor ≤ 0 (ver Edge Cases).
+**Output Range:** 4 a 225 por acerto. Nunca é zero nem negativo, porque os três valores têm mínimo positivo; o servidor recusa ao carregar qualquer valor ≤ 0 (ver Edge Cases).
 **Example:** um golpe com baseDamage 20, Insano (1,25), não desperto (1,00) = 25. O mesmo golpe Comum desperto (1,00 × 1,50) = 30. Insano desperto = 37,5, arredondado para 38.
 
 *Arredondamento:* o resultado é arredondado para o inteiro mais próximo só no final.
@@ -137,7 +137,7 @@ The power_dps_budget formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | m1_dps | float | 15–40 | calculated | Dano por segundo do combo M1 (dano do combo ÷ duração do combo) |
-| baseDamage(a) | int | 5–120 | data file | Dano por acerto da habilidade a |
+| baseDamage(a) | int | 4–120 | data file | Dano por acerto da habilidade a |
 | hits(a) | int | 1–10 | data file | Quantos acertos a habilidade dá |
 | cooldown(a) | float | 2–20 s | data file | Recarga da habilidade a |
 | budgetTarget | float | 40 (provisório) | data file | Dano por segundo alvo de todo poder Comum não desperto |
@@ -145,7 +145,7 @@ The power_dps_budget formula is defined as:
 
 **Regra:** (o `power_dps` é o dano **médio**, já com o crítico base de +2,5% do GDD de Combate) todo poder ativo precisa ter `power_dps` entre `budgetTarget × 0,90` e `budgetTarget × 1,10` (36 a 44 com o alvo provisório). Poderes podem ser diferentes em alcance, área e estilo, mas não em dano total. Isso impede que um poder seja sempre a escolha certa (Pilar 1).
 **Output Range:** 36 a 44 de dano por segundo por poder Comum não desperto. Cooldown nunca é 0 (mínimo 2 s), então não há divisão por zero.
-**Example:** M1 de 8+8+8+16 = 40 de dano em 1,2 s ≈ 33/s; Q 30 dano/6 s = 5/s; E 20/4 s = 5/s; R 24/8 s = 3/s. Total ≈ 46/s: acima de 44, então o M1 ou uma habilidade precisa cair um pouco. (Valores do protótipo, que nunca foram balanceados.)
+**Example:** M1 de 8+8+8+16 = 40 de dano em 1,2 s ≈ 33/s; Q 30 dano/6 s = 5/s; E 20/4 s = 5/s; R 24/8 s = 3/s. Total ≈ 46/s: acima de 44, então o M1 ou uma habilidade precisa cair um pouco. (Valores do protótipo, que nunca foram balanceados; os valores do MVP estão em [habilidades-qer.md](habilidades-qer.md) e ficam entre 39,3 e 40,0.)
 
 ## Edge Cases
 
@@ -176,7 +176,7 @@ The power_dps_budget formula is defined as:
 | HUD e interface | Forte | Lê nomes, cores, ícones, cooldowns e áreas para mostrar |
 | Economia / Área e mundo | Fraca | Lê `worldId` de cada estilo para o Fragmento de mundo |
 
-Nenhum desses sistemas tem GDD ainda; quando forem escritos, cada um deve listar "depende de Catálogo de poderes".
+Todos esses sistemas já têm GDD em `design/gdd/` e listam o Catálogo como dependência.
 
 ## Tuning Knobs
 
@@ -210,8 +210,8 @@ O catálogo não tem tela própria. Ele fornece os textos e cores que a roleta, 
 | Estilos (cores) | `design/art/art-bible.md` seção 4 | Espírito #22E3D0, Broca #2BE36B |
 | Pilares 1, 2, 4 | `design/gdd/game-concept.md` | Regras 8, 9, 12 e fórmula 1 |
 | Fragmento de mundo | `design/gdd/game-concept.md` (Core Mechanics 2 e 6) | Conjuntos de sorteio |
-| awakenMult | Treino e Despertar (GDD ainda não existe) | Fórmula 1 |
-| Chances de raridade | Roleta de Fragmentos (GDD ainda não existe) | Fórmula 2 só cobre o poder |
+| awakenMult | [treino-e-despertar.md](treino-e-despertar.md) | Fórmula 1 (1,50) |
+| Chances de raridade | [roleta-de-fragmentos.md](roleta-de-fragmentos.md) | Fórmula 2 só cobre o poder |
 
 ## Acceptance Criteria
 
@@ -220,7 +220,7 @@ O catálogo não tem tela própria. Ele fornece os textos e cores que a roleta, 
 - **GIVEN** o catálogo do MVP, **WHEN** o servidor liga, **THEN** ele carrega 2 estilos, 4 poderes, 12 habilidades e 5 raridades, sem erro no Output.
 - **GIVEN** uma habilidade com baseDamage 20, raridade Insano (1,25) e awakenMult 1,00, **WHEN** o dano é calculado, **THEN** o resultado é 25.
 - **GIVEN** baseDamage 20, raridade Comum e awakenMult 1,50, **WHEN** o dano é calculado, **THEN** o resultado (30) é maior que o do mesmo golpe Insano não desperto (25).
-- **GIVEN** baseDamage 5 (mínimo), Comum, não desperto, **WHEN** o dano é calculado, **THEN** o resultado é 5 (nunca 0).
+- **GIVEN** baseDamage 4 (mínimo), Comum, não desperto, **WHEN** o dano é calculado, **THEN** o resultado é 4 (nunca 0).
 - **GIVEN** 4 poderes ativos com rollWeight 1, **WHEN** o Fragmento de Poder pede as chances, **THEN** cada poder tem 25% e a soma é 100%.
 - **GIVEN** o Fragmento do mundo do Espírito, **WHEN** pede o conjunto, **THEN** só aparecem `espirito_punho` e `espirito_tempo`, 50% cada.
 - **GIVEN** todos os poderes de um estilo com `active = false`, **WHEN** o Fragmento daquele mundo é usado, **THEN** o uso é recusado, o Fragmento não é gasto e a mensagem "Nenhum poder disponível para este Fragmento" é enviada.
@@ -243,9 +243,9 @@ O catálogo não tem tela própria. Ele fornece os textos e cores que a roleta, 
 
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
-| Valor final do `awakenMult` (suposto 1,50) | Treino e Despertar (GDD) | Ao escrever o GDD de Treino e Despertar |
-| O que acontece ao tirar um poder repetido | Roleta de Fragmentos (GDD) | Ao escrever o GDD da Roleta |
+| ~~Valor final do `awakenMult`~~ | Resolvido: 1,50 ([treino-e-despertar.md](treino-e-despertar.md)) | — |
+| ~~O que acontece ao tirar um poder repetido~~ | Resolvido: item separado, pode ser liberado ([roleta-de-fragmentos.md](roleta-de-fragmentos.md), regras 13–14) | — |
 | Nomes finais dos 2 poderes novos (Guardião do Tempo, Núcleo Espiral) e das suas habilidades | Renan | Antes de produzir arte |
 | `budgetTarget` final (40 é provisório) | Combate + Inimigos e IA | Depois do primeiro teste de balanceamento |
-| Qual mundo é a Área 1 do MVP (Espírito ou Broca) | Renan / Área 1 e mundo | Ao escrever o GDD de Área 1 |
+| ~~Qual mundo é a Área 1 do MVP~~ | Resolvido: mundo do Espírito ([area-1-e-mundo.md](area-1-e-mundo.md)) | — |
 | Formato dos dados no código (ModuleScript, tipos Luau) | ADR | Na fase Technical Setup |

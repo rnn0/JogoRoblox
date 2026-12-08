@@ -23,8 +23,8 @@ A Maestria é guardada **por tipo de poder** (`powerId`), não por cópia: se o 
 
 ### Core Rules
 
-1. **Maestria por poder:** cada `powerId` que o jogador já teve tem `mastery = {level, xp, awakened}` no save. Vale para todas as cópias desse poder (qualquer raridade). Liberar todas as cópias **não** apaga a maestria: se ele tirar o poder de novo, continua de onde parou.
-2. **Ganhar XP de maestria:** o poder **ativo** ganha a mesma quantidade de XP que o personagem ganha (inimigos, chefes, missões), multiplicada por 2 com a Poção de XP. Poderes equipados mas não ativos não ganham. Só com crédito no abate (Combate, regra 16); sem dano nos últimos 10 s, nada (Combate, Edge Cases: sem AFK).
+1. **Maestria por poder:** cada `powerId` que o jogador já teve tem `mastery = {level, xp, awakened}` no save (`awakened` é um número: 0 ou 1 no MVP; regra 8). Vale para todas as cópias desse poder (qualquer raridade). Liberar todas as cópias **não** apaga a maestria: se ele tirar o poder de novo, continua de onde parou.
+2. **Ganhar XP de maestria:** o poder **ativo** ganha a mesma quantidade de XP que o personagem ganha (inimigos, chefes, missões), multiplicada por 2 com a Poção de XP. Poderes equipados mas não ativos não ganham. XP de abate só com crédito no abate (Combate, regra 16) e com dano nos últimos 10 s (Combate, Edge Cases: sem AFK); XP de missão conta para o poder ativo na hora da entrega (Missões e NPC, regra 5).
 3. **Subir de maestria:** como o nível de personagem, com `mastery_to_next(M)` (fórmula 1); excedente passa adiante; máximo `masteryCap` 10 no MVP.
 4. **Habilidades abrem com a maestria:**
 
@@ -37,7 +37,7 @@ A Maestria é guardada **por tipo de poder** (`powerId`), não por cópia: se o 
 
    A revelação da Roleta mostra as 3 habilidades, com E e R marcadas "Maestria 3" e "Maestria 6" (o jogador vê o que vem pela frente).
 5. **Prova do Despertar** (maestria 10): o jogador recebe a missão "Prova do Despertar: derrote [chefe da área] com [poder] ativo". Conta se ele tiver crédito no abate do chefe com esse poder ativo no momento do golpe final. Pode ser feita em grupo.
-6. **Despertar:** depois da prova, no NPC Mestre (Área 1), paga `awakenCost` (5.000 MultiChips) e confirma. Toca a **transformação** (regra 9), e `awakened = true`.
+6. **Despertar:** depois da prova, no NPC Mestre (Área 1), paga `awakenCost` (5.000 MultiChips) e confirma. Toca a **transformação** (regra 9), e `awakened = 1`.
 7. **O que o Despertar muda** (para todas as cópias do poder):
    - **Dano:** `awakenMult` 1,50 (Catálogo, fórmula 1).
    - **Áreas:** todas as áreas de acerto do poder ficam `awakenAreaScale` 1,20 maiores (raio, largura e comprimento).
@@ -142,7 +142,7 @@ The hours_to_awaken formula is defined as:
 | Nível e espaços de poder | Forte | Poder ativo ([nivel-e-espacos.md](nivel-e-espacos.md)) |
 | Dados do jogador e salvamento | Forte | `mastery` por `powerId` ([dados-do-jogador.md](dados-do-jogador.md)) |
 | Economia | Forte | Custo, Poção de XP ([economia.md](economia.md)) |
-| Chefes | Forte (prova) | Chefe da área (GDD ainda não existe) |
+| Chefes | Forte (prova) | Chefe da área ([chefes.md](chefes.md)) |
 
 **Dependem deste sistema:** Catálogo e Combate (usam `awakenMult`), Missões e NPC (Prova e Mestre), HUD, Efeitos e sons, Sinergias (Alpha), Raides (Alpha).
 

@@ -135,8 +135,8 @@ The coins_per_hour formula is defined as:
 | releaseValue | int | 100–4.000 | data file | Liberar poder |
 | liberações/h | float | ~3 | calculated | Jogador libera ~60% do que rola (quase tudo Comum/Raro) |
 
-**Output Range:** jogador médio ≈ 240 × 12 + 4 × 175 + 1 × 500 + 3 × 160 ≈ 2.880 + 700 + 500 + 480 ≈ **4.560 MultiChips/h**.
-**Gastos de referência:** 3 Fragmentos/dia = 9.000; 1º Despertar = 5.000; poções 800–1.500. Um jogador de 1 h por dia junta ~4.500 e precisa escolher entre Fragmento e Despertar (decisão interessante); um jogador de 3 h por dia (~13.700) consegue as duas. Sem troca e sem compra por Robux no MVP, não há inflação de mercado; as MultiChips acumulam só para quem não gasta, o que é aceitável.
+**Output Range:** jogador médio ≈ 240 × 12 + 4 × 219 + 1 × 500 + 3 × 160 ≈ 2.880 + 876 + 500 + 480 ≈ **4.740 MultiChips/h**. (Por missão: média 175, mas metade das missões paga +50% por não dar Fragmento, então a média real é 175 × 1,25 ≈ 219.)
+**Gastos de referência:** 3 Fragmentos/dia = 9.000; 1º Despertar = 5.000; poções 800–1.500. Um jogador de 1 h por dia junta ~4.700 e precisa escolher entre Fragmento e Despertar (decisão interessante); um jogador de 3 h por dia (~14.200) consegue as duas. Sem troca e sem compra por Robux no MVP, não há inflação de mercado; as MultiChips acumulam só para quem não gasta, o que é aceitável.
 
 **3. Chance de pegar o Fragmento do mapa**
 
@@ -243,7 +243,7 @@ Contador de MultiChips e Fragmentos (por tipo) no HUD; aviso grande do Fragmento
 | Pergunta | Dono | Quando resolver |
 |---|---|---|
 | Cor do MultiChip (o esboço usa ciano, perto da cor do Espírito #22E3D0) | Renan / art bible | Antes da arte do HUD |
-| Custo final do Despertar | Treino e Despertar | GDD de Treino |
+| ~~Custo final do Despertar~~ | Resolvido: 5.000 MultiChips ([treino-e-despertar.md](treino-e-despertar.md), regra 6) | — |
 | Preços em Robux (Fragmentos, poções) | Loja e monetização | Vertical Slice |
 | Ritmo real de abates por hora | Playtest | Depois do primeiro build jogável |
 | Fragmento do mapa em servidor privado | Servidores privados | Alpha |

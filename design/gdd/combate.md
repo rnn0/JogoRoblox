@@ -98,7 +98,7 @@ The player_max_hp formula is defined as:
 | hpPerLevel | int | 8 | data file | Vida ganha por nível |
 | level | int | 1–maxLevel | Nível e espaços de poder | Nível do personagem |
 
-**Output Range:** 100 no nível 1; 492 no nível 50 (máximo provisório). Nunca menor que 100.
+**Output Range:** 100 no nível 1; 252 no nível 20 (`levelCap` do MVP, [nivel-e-espacos.md](nivel-e-espacos.md)). Nunca menor que 100.
 **Example:** nível 10 = 100 + 8 × 9 = 172.
 
 **2. Dano de inimigo no jogador**
@@ -130,25 +130,7 @@ The poise_break formula is defined as:
 | hitstunBoss | float | 2,0 s | data file (Chefes) | Atordoamento quando a postura quebra |
 
 **Output Range:** a postura fica entre 0 e o limite; ao quebrar, zera e o chefe fica atordoado 2 s (janela de dano para o grupo, momento de "abertura").
-**Example:** chefe com 3.000 de vida, limite 20% = 600. Três jogadores causando 120/s juntos (360/s) contra a recuperação de 150/s → acumulam 210/s → quebram a postura em ~2,9 s. Um jogador sozinho a 40/s nunca quebra (40 < 150), então chefes sozinhos são vencidos por esquiva e paciência, e em grupo têm aberturas (Social).
-
-**5. Acerto crítico**
-
-The crit_damage formula is defined as:
-
-`final_damage = round(ability_damage × (isCrit ? critMult : 1))`, com `isCrit = random() < critChance`
-
-**Variables:**
-| Variable | Type | Range | Source | Description |
-|----------|------|-------|--------|-------------|
-| ability_damage | float | 5–225 | Catálogo (fórmula 1) | Dano antes do crítico |
-| critChance | float | 0,05 | data file | Chance base de crítico por acerto (igual para todos) |
-| critMult | float | 1,5 | data file | Multiplicador do crítico |
-| random() | float | 0–1 | calculated (servidor, gerador injetável para testes) | Sorteio do acerto |
-
-**Output Range:** 5 a 338 por acerto. O dano médio sobe `critChance × (critMult − 1)` = **+2,5%**, então o orçamento de dano do Catálogo (36–44/s) passa a valer para o dano **médio com crítico**.
-**Example:** golpe de base 20, Insano (25) → 25 normal, 38 com crítico (25 × 1,5 = 37,5 → 38).
-*Limites:* com `critChance` 0 o jogo volta a ser sem crítico; nunca passar de 0,15 no MVP, senão a variação começa a decidir lutas de chefe mais que a esquiva (Pilar 3).
+**Example** (ilustração da fórmula; os valores do chefe da Área 1 são 450 e 30/s, em [chefes.md](chefes.md)): chefe com 3.000 de vida, limite 20% = 600. Três jogadores causando 120/s cada (360/s) contra a recuperação de 150/s → acumulam 210/s → quebram a postura em ~2,9 s. Um jogador sozinho a 40/s nunca quebra (40 < 150), então chefes sozinhos são vencidos por esquiva e paciência, e em grupo têm aberturas (Social).
 
 **4. Tempo para derrotar (regra de projeto)**
 
@@ -165,6 +147,24 @@ The time_to_kill formula is defined as:
 
 **Alvos:** inimigo comum ≈ **3 s** com poder Comum não desperto (~120 de vida, como no protótipo); mini-chefe 15–25 s; chefe da área 60–120 s sozinho. Com Insano desperto o mesmo inimigo cai em 1,6 s: mais rápido, mas a mesma luta.
 **Example:** 120 / 40 = 3,0 s; com Insano desperto 120 / (40 × 1,875) = 1,6 s.
+
+**5. Acerto crítico**
+
+The crit_damage formula is defined as:
+
+`final_damage = round(ability_damage × (isCrit ? critMult : 1))`, com `isCrit = random() < critChance`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| ability_damage | float | 4–225 | Catálogo (fórmula 1) | Dano antes do crítico |
+| critChance | float | 0,05 | data file | Chance base de crítico por acerto (igual para todos) |
+| critMult | float | 1,5 | data file | Multiplicador do crítico |
+| random() | float | 0–1 | calculated (servidor, gerador injetável para testes) | Sorteio do acerto |
+
+**Output Range:** 4 a 338 por acerto. O dano médio sobe `critChance × (critMult − 1)` = **+2,5%**, então o orçamento de dano do Catálogo (36–44/s) passa a valer para o dano **médio com crítico**.
+**Example:** golpe de base 20, Insano (25) → 25 normal, 38 com crítico (25 × 1,5 = 37,5 → 38).
+*Limites:* com `critChance` 0 o jogo volta a ser sem crítico; nunca passar de 0,15 no MVP, senão a variação começa a decidir lutas de chefe mais que a esquiva (Pilar 3).
 
 ## Edge Cases
 
@@ -206,7 +206,7 @@ The time_to_kill formula is defined as:
 | baseHp / hpPerLevel | 100 / 8 | 80–150 / 5–15 | Inimigos não ameaçam | Morre demais |
 | regenDelay / regenRate | 6 s / 4%/s | 4–10 s / 2–8% | — | Espera longa entre lutas |
 | creditThreshold | 10% | 5–20% | Ajudante fica sem nada | Jogador "encosta" e ganha |
-| poiseThreshold / poiseDecay | 20% / 5%/s | ver fórmula 3 | Chefe nunca abre | Chefe sempre atordoado |
+| poiseThreshold / poiseDecay | 15% / 1%/s (chefe da Área 1, [chefes.md](chefes.md)) | 10–25% / 0,5–3%/s | Chefe nunca abre | Chefe sempre atordoado |
 | Alvos de ttk | 3 s comum | 2–5 s | Luta arrastada | Inimigo não é ameaça |
 | critChance / critMult | 5% / 1,5 | 0–15% / 1,25–2,0 | A sorte decide lutas (Pilar 3) | Crítico não é notado |
 
@@ -284,5 +284,5 @@ Barra de vida do jogador; barras de vida dos inimigos (só depois de levarem dan
 | Compensação de atraso no acerto e linha de visão | ADR-0001 | Technical Setup |
 | Defesa/armadura do jogador em áreas avançadas | Alpha (Área 2) | Ao desenhar a Área 2 |
 | PvP: dano entre jogadores, postura de jogador | Arena PvP | Vertical Slice |
-| `maxLevel` e `hpPerLevel` finais | Nível e espaços de poder | GDD de Nível |
+| ~~`maxLevel` e `hpPerLevel` finais~~ | Resolvido: `levelCap` 20 no MVP, `hpPerLevel` 8 ([nivel-e-espacos.md](nivel-e-espacos.md)) | — |
 | Câmera lenta visual funciona bem no celular | Controles de celular / Efeitos | Vertical Slice |
