@@ -19,7 +19,7 @@ Despertar Multiverso é um RPG de ação PvE no Roblox: o jogador luta (combo, Q
 |---|-------------|----------|----------|--------|------------|------------|
 | 1 | Catálogo de poderes (inferred) | Core | MVP | Designed | [catalogo-de-poderes.md](catalogo-de-poderes.md) | — |
 | 2 | Dados do jogador e salvamento (inferred) | Persistence | MVP | Designed | [dados-do-jogador.md](dados-do-jogador.md) | Catálogo de poderes |
-| 3 | Rede e validação no servidor (inferred) | Core | MVP | Not Started | — | — |
+| 3 | Rede e validação no servidor (inferred) | Core | MVP | Designed | [rede-e-validacao.md](rede-e-validacao.md) | Catálogo de poderes, Dados do jogador |
 | 4 | Personagem e controles | Core | MVP | Not Started | — | — |
 | 5 | Área 1 e mundo | Gameplay | MVP | Not Started | — | — |
 | 6 | Combate (golpes, hitbox, dano, vida, morte) | Gameplay | MVP | Not Started | — | Rede e validação, Personagem e controles, Catálogo de poderes |
@@ -175,10 +175,10 @@ Alpha e Full Vision: projetar quando o Vertical Slice estiver pronto.
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 32 |
-| Design docs started | 2 |
+| Design docs started | 3 |
 | Design docs reviewed | 0 |
 | Design docs approved | 0 |
-| MVP systems designed | 2/16 |
+| MVP systems designed | 3/16 |
 | Vertical Slice systems designed | 0/6 |
 
 ---
