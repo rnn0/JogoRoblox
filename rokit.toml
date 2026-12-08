@@ -1,0 +1,5 @@
+# Toolchain pinned for this project. Install with: rokit install
+# Rojo version per docs/engine-reference/roblox/VERSION.md.
+
+[tools]
+rojo = "rojo-rbx/rojo@7.7.0"
