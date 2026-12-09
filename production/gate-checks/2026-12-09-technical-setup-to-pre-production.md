@@ -53,6 +53,38 @@ Not run on Run 1: the gate already failed on a required artifact. The panel (`te
 
 ---
 
-### Run 2 — pending
+### Run 2 (2026-12-09, 02:50 UTC) — CONCERNS
 
-Blocker 1 fixed on 2026-12-09 (`project.yaml` now has `platform`, `naming`, `performance`, `commands.build`). Waiting for Renan's Studio test result for Blocker 2.
+#### Blockers from Run 1
+
+1. **Project config**: fixed. `project.yaml` now has `platform`, `naming`, `performance` and `commands.build` (PR #24).
+2. **Example test**: run by Renan in Roblox Studio. The Output showed `[Testes] 5 ok, 0 falharam (1 arquivos de teste)`. Evidence: `production/qa/evidence/2026-12-09-testkit-studio-run.png`. (He pressed Play instead of Run, so his avatar fell forever. That is expected: the test place has no floor.)
+
+#### Required Artifacts: 13/13 present
+
+#### Quality Checks
+
+Every item now passes except "At least one screen's UX spec started". That one is recommended at `standard`, so it is a concern and not a blocker.
+
+#### Director Panel Assessment
+
+Technical Director: CONCERNS
+  - The architecture is sound: 7 ADRs Accepted, and traceability is 49 covered, 4 partial, 1 gap out of 54.
+  - Unit tests do not run in CI. ADR-0006 records this as an exception; revisit it before Production.
+  - TR-a11y entries are missing from the registry, and there is no screen UX spec yet.
+  - ADR-0001 has been checked only at low ping. High latency must be tested in the Vertical Slice playtest.
+  - The story that creates `place/Despertar.rbxl` must write down how the map and the Rojo code become one playable place.
+
+Producer: CONCERNS
+  - The MVP is large: 111 stories across 17 epics, against about 10 to 12 weeks for the first playable. Real velocity is not known yet.
+  - The Comprehensive accessibility tier added 8 stories and nothing was cut to make room.
+  - The cut list only fires if hit detection or save slips. Add a velocity check after the first 2 sprints.
+  - Mobile is a blind spot because Renan has no phone that runs Roblox. Use the Studio device emulator or find a tester.
+  - If ADR-0001 fails at high latency, it hits combat (10 stories) and abilities (8 stories).
+  - The first prototype should cut through the dependency chain (net, combat, one enemy, roll).
+
+Panel: 2 of 4 (`workflow: standard`). The Creative and Art perspectives were not consulted. To get the full panel, raise `modes.rigor` to `full`.
+
+#### Verdict: CONCERNS
+
+No blockers remain. Moving to Pre-Production needs Renan to explicitly accept the risks above.
