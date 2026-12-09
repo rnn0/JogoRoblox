@@ -1,12 +1,12 @@
 # Story 001: Projeto Rojo e catálogo do MVP carregando com validação
 
 > **Epic**: Catálogo de poderes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -61,11 +61,13 @@
 
 ## Files
 
-- `src/shared/Config/Catalog.luau`
-- `src/shared/Catalog/CatalogValidator.luau`
-- `tests/unit/catalog/CatalogValidator.spec.luau`
-
----
+- `src/shared/Catalog/CatalogTypes.luau` (new: tipos do catálogo)
+- `src/shared/Catalog/CatalogValidator.luau` (new: validação, orçamento de dano)
+- `src/shared/Catalog/CatalogStore.luau` (new: guarda o catálogo e mantém o anterior se o novo for inválido)
+- `src/shared/Config/Catalog.luau` (new: dados do MVP)
+- `src/server/Main.server.luau` (modified: carrega o catálogo ao ligar)
+- `tests/unit/catalog/CatalogValidator.spec.luau` (new: 26 testes)
+- `tests/unit/catalog/CatalogStore.spec.luau` (new: 6 testes)
 
 ## QA Test Cases
 
@@ -93,7 +95,7 @@
 **Required evidence**:
 - Logic: `tests/unit/catalog/CatalogValidator.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created — 32 testes novos; falta o print do Studio (`[Testes] 37 ok, 0 falharam`)
 
 ---
 
