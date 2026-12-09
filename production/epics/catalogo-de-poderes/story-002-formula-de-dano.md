@@ -60,7 +60,19 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/catalog/CatalogMath.spec.luau`
+**What to test**:
+- baseDamage 20 × Insano 1,25 × awakenMult 1,00 = 25.
+- baseDamage 20 × Comum × awakenMult 1,50 = 30 > 25.
+- baseDamage 4, Comum, não desperto = 4 (nunca 0).
+
+**Edge cases to cover**:
+- Todas as 5 raridades (1,00 a 1,25) com baseDamage 20.
+- Arredondamento: o resultado é inteiro e segue a regra do GDD; um caso que cai em ,5.
+
+**Estimated test count**: ~5
 
 ---
 

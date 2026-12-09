@@ -69,7 +69,20 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/data/PlayerData.spec.luau` (com o falso `tests/unit/data/FakeStore.luau`)
+**What to test**:
+- Jogador sem registro: nível 1, 0 MultiChips, `fragments.poder = 1`, nenhum poder, `schemaVersion = 1`.
+- Ida e volta: 3 poderes voltam com os mesmos `uid`, `powerId`, `rarityId`, e `mastery` igual.
+- `currency = −50` ao carregar vira 0.
+
+**Edge cases to cover**:
+- `schemaVersion` faltando: tratado como 1 e registrado no log.
+- Mais poderes que `powerStorageCap`: nada é apagado.
+- `powerId` ou `rarityId` desconhecido: só checar que o PlayerData chama o catálogo, porque a regra é do catalog-004, fora deste sprint.
+
+**Estimated test count**: ~6
 
 ---
 

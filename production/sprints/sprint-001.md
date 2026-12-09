@@ -2,7 +2,7 @@
 
 > **Review**: PR-SPRINT pulado — modo lean
 > **Milestone**: nenhum definido — plano feito só com o backlog de histórias
-> **QA plan**: run `/qa-plan sprint` before implementation begins (Renan, 2026-12-09)
+> **QA Plan**: `production/qa/qa-plan-sprint-001-2026-12-09.md`
 > **Riscos**: sem registro de riscos — riscos avaliados só pelo conteúdo do sprint
 
 ## Sprint Goal

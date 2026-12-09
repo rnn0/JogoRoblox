@@ -62,7 +62,18 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/net/Suspicion.spec.luau`
+**What to test**:
+- Suspeita 19 com +3: kick com "Conexão instável detectada" e motivo no log (kick e log falsos injetados).
+- Suspeita 12 com 120 s sem eventos: vai a 0.
+
+**Edge cases to cover**:
+- A queda de 6 por minuto é proporcional ao tempo (30 s tira 3).
+- Exatamente 20 segue a regra do GDD.
+
+**Estimated test count**: ~4
 
 ---
 
