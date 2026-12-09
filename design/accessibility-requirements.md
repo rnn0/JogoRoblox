@@ -103,7 +103,7 @@
 
 | Feature | Target Tier | Scope | Status | Implementation Notes |
 |---------|-------------|-------|--------|---------------------|
-| Ajudas de dificuldade | Comprehensive | Combate PvE | Not Started | Por jogador, nunca à venda: "Janela maior" (esquiva), "Aviso mais longo" (espera do defensor +0,1 s), "Menos dano recebido" (−25%). Quem usa ganha as mesmas recompensas; a Prova do Despertar pode exigir ajudas desligadas (decisão do Renan, Open Questions) |
+| Ajudas de dificuldade | Comprehensive | Combate PvE | Not Started | Por jogador, nunca à venda: "Janela maior" (esquiva), "Aviso mais longo" (espera do defensor +0,1 s), "Menos dano recebido" (−25%). Quem usa ganha as mesmas recompensas. **Desligadas na Prova do Despertar** (decisão do Renan, 2026-12-09) |
 | Pausar | Basic | — | N/A | Jogo online não pausa (HUD, regra 6). Compensação: a praça é segura e o jogador pode voltar para ela pelo Mapa |
 | Rever tutoriais | Standard | Dicas do Duda, da Roleta | Not Started | Tela "Ajuda" no Esc com todas as dicas já vistas |
 | Objetivo claro | Standard | Missões | Designed | Painel da missão sempre visível + seta até a zona (HUD) |
@@ -184,6 +184,7 @@
 | Sem pausa | Jogo online com outros jogadores | Praça segura, "Voltar para a praça" |
 | Sem leitor de tela do sistema | O Roblox não expõe a UI | Narração própria com `AudioTextToSpeech` (a verificar) |
 | Esquiva perfeita continua exigindo tempo | Pilar "Luta que exige mão" | Janela maior opcional; esquiva normal funciona sem perfeição |
+| Ajudas desligadas na Prova do Despertar | Decisão do Renan: o Despertar é a prova de mão do pilar "Luta que exige mão" | Ajudas valem no resto do jogo, inclusive no chefe fora da Prova |
 | Áudio mono pode não existir | Sem API de mono no Roblox | Se não der, sons críticos já têm sinal visual |
 
 ## Audit History
@@ -196,7 +197,6 @@
 
 | Pergunta | Dono | Quando |
 |---|---|---|
-| As ajudas de dificuldade valem na Prova do Despertar e no tempo do chefe? | Renan | Antes das histórias de Combate |
 | `AudioTextToSpeech` fala português e roda no cliente? | Claude (testar no Studio) | Pré-produção |
 | Dá para fazer áudio mono no Roblox? | Claude (testar no Studio) | Pré-produção |
 | Suporte a controle (gamepad) no PC | Renan | Pré-produção |

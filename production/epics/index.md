@@ -1,6 +1,6 @@
 # Epics Index
 
-Last Updated: 2026-12-08
+Last Updated: 2026-12-09
 Engine: Roblox (live)
 
 | Epic | Layer | System | GDD | Stories | Status |
@@ -21,3 +21,4 @@ Engine: Roblox (live)
 | Economia | Feature | econ | economia.md | 7 stories | Ready |
 | Efeitos e sons de combate | Presentation | fx | efeitos-e-sons.md | 6 stories | Ready |
 | HUD e interface | Presentation | hud | hud-e-interface.md | 8 stories | Ready |
+| Acessibilidade (nível Completo) | Presentation | a11y | accessibility-requirements.md | 8 stories | Ready |
