@@ -1,12 +1,12 @@
 # Story 002: Limite de frequência, recargas no relógio do servidor e checagem de estado
 
 > **Epic**: Rede e validação no servidor
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -58,10 +58,14 @@
 
 ## Files
 
-- `src/server/Net/TokenBucket.luau`, `src/server/Net/Cooldowns.luau`, `src/server/Net/RemoteGate.luau`
-- `tests/unit/net/TokenBucket.spec.luau`, `tests/unit/net/Cooldowns.spec.luau`, `tests/unit/net/RemoteGate.spec.luau`
-
----
+- `src/server/Net/TokenBucket.luau` (new: balde de fichas puro, fórmula 1)
+- `src/server/Net/Cooldowns.luau` (new: recargas no relógio do servidor com `cooldownGrace`, fórmula 2)
+- `src/server/Net/RemoteGate.luau` (modified: passo de frequência com +2 de suspeita acima de 3x, passo de estado com `Result("Denied")`, `forget`)
+- `src/shared/Config/Net.luau` (modified: `cooldownGrace`, `rateAbuseFactor`, `rateAbuseWindow`, `rateAbusePoints`)
+- `src/server/Main.server.luau` (modified: gate criado depois do PlayerData, relógio `GetServerTimeNow`, `forget` ao sair)
+- `tests/unit/net/TokenBucket.spec.luau` (new: 6 testes)
+- `tests/unit/net/Cooldowns.spec.luau` (new: 6 testes)
+- `tests/unit/net/RemoteGate.spec.luau` (modified: 10 testes novos de frequência e estado)
 
 ## QA Test Cases
 
@@ -88,7 +92,7 @@
 **Required evidence**:
 - Logic: `tests/unit/net/TokenBucket.spec.luau`, `tests/unit/net/Cooldowns.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (22 testes novos; 116 ok no harness local, falta o print do Studio)
 
 ---
 

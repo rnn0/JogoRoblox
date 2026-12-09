@@ -31,7 +31,17 @@ local Net = {
 	-- Suspicion points for a request that fails the format check (GDD formula 4).
 	formatInvalidPoints = 1,
 
-	-- Token buckets per action group (GDD formula 1). Used by story net-002.
+	-- Slack on cooldowns for packets that arrive together (GDD formula 2). Must stay
+	-- below the smallest cooldown in the Catalog (0.3 s).
+	cooldownGrace = 0.08,
+
+	-- More requests than rateAbuseFactor × refillRate inside rateAbuseWindow seconds
+	-- is far above human speed: rateAbusePoints of suspicion (GDD formula 4).
+	rateAbuseFactor = 3,
+	rateAbuseWindow = 1,
+	rateAbusePoints = 2,
+
+	-- Token buckets per action group (GDD formula 1).
 	rates = {
 		M1 = { bucketSize = 4, refillRate = 5 },
 		Ability = { bucketSize = 3, refillRate = 2 },

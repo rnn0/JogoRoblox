@@ -57,7 +57,7 @@ stories:
     name: "Limite de frequência, recargas no relógio do servidor e checagem de estado"
     file: "production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

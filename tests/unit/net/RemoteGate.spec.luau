@@ -1,5 +1,6 @@
 --!strict
--- RemoteGate format step and handler call (story rede-e-validacao/001, ADR-0003 §3).
+-- RemoteGate steps: rate and state (story rede-e-validacao/002), format and handler
+-- call (story 001). ADR-0003 §3.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -18,9 +19,24 @@ local AIM = Vector3.new(0, 0, -1)
 
 type SuspicionEvent = { player: any, points: number, reason: string }
 
-local function newGate()
+local LIMITS = { formatInvalidPoints = FORMAT_POINTS, rateAbuseFactor = 3, rateAbuseWindow = 1, rateAbusePoints = 2 }
+
+type GateOptions = {
+	now: (() -> number)?,
+	state: string?, -- "none" = the player has no session
+	isAlive: ((player: Player) -> boolean)?,
+}
+
+type Denial = { player: any, kind: string, payload: any }
+
+-- A gate whose player is Loaded. Unless a clock is given, the server time moves
+-- 10 s per request, so buckets are always full in tests about other steps.
+local function newGate(options: GateOptions?)
+	local opts: GateOptions = options or {}
 	local suspicion: { SuspicionEvent } = {}
 	local logs: { string } = {}
+	local denials: { Denial } = {}
+	local time = 0
 	local gate = RemoteGate.new({
 		schema = NetSchema,
 		suspicion = {
@@ -28,13 +44,27 @@ local function newGate()
 				table.insert(suspicion, { player = player, points = points, reason = reason })
 			end,
 		},
-		formatInvalidPoints = FORMAT_POINTS,
+		limits = LIMITS,
 		log = function(message: string)
 			table.insert(logs, message)
 		end,
+		now = opts.now or function(): number
+			time += 10
+			return time
+		end,
+		getState = function(_player: Player): string?
+			if opts.state == "none" then
+				return nil
+			end
+			return opts.state or "Loaded"
+		end,
+		isAlive = opts.isAlive,
+		sendResult = function(player: Player, kind: string, payload: any)
+			table.insert(denials, { player = player, kind = kind, payload = payload })
+		end,
 	})
 	local player = ({ Name = "Tester" } :: any) :: Player
-	return gate, player, suspicion, logs
+	return gate, player, suspicion, logs, denials
 end
 
 -- Records how a handler was called: number of arguments and the values.
@@ -201,6 +231,156 @@ return function(t: TestKit.Kit)
 			t.expect(function()
 				gate:handle("Combat.M1", handler)
 			end):toThrow()
+		end)
+	end)
+
+	t.describe("RemoteGate frequência", function()
+		t.it("M1 (4 fichas, 5/s): de 100 pedidos em 1 s passam no máximo 9", function()
+			local clock = 0
+			local gate, player = newGate({
+				now = function(): number
+					return clock
+				end,
+			})
+			local handler, calls = recorder()
+			gate:handle("Combat.M1", handler)
+
+			for i = 1, 100 do
+				clock = i / 100
+				gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))
+			end
+
+			-- 4 at once + 5/s refill: never more than 9 (GDD formula 1 example).
+			t.expect(#calls <= 9):toBe(true)
+			t.expect(#calls >= 8):toBe(true)
+		end)
+
+		t.it("pedido barrado pela frequência não responde nem soma suspeita de formato", function()
+			local gate, player, suspicion, _, denials = newGate({
+				now = function(): number
+					return 0
+				end,
+			})
+			gate:handle("Combat.Dodge", (recorder()))
+
+			local outcomes = {}
+			for i = 1, 3 do
+				outcomes[i] = gate:process(player, "Combat.Dodge", table.pack(AIM, PRESS_TIME))
+			end
+
+			t.expect(outcomes):toEqual({ "ok", "ok", "rate" })
+			t.expect(#denials):toBe(0)
+			t.expect(totalPoints(suspicion)):toBe(0)
+		end)
+
+		t.it("mais de 3x o refillRate em 1 s soma 2 de suspeita uma vez", function()
+			local gate, player, suspicion = newGate({
+				now = function(): number
+					return 0
+				end,
+			})
+			gate:handle("Combat.M1", (recorder()))
+
+			for _ = 1, 40 do
+				gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))
+			end
+
+			t.expect(totalPoints(suspicion)):toBe(LIMITS.rateAbusePoints)
+		end)
+
+		t.it("no limite de 3x o refillRate (15 M1 em 1 s) não há suspeita", function()
+			local gate, player, suspicion = newGate({
+				now = function(): number
+					return 0
+				end,
+			})
+			gate:handle("Combat.M1", (recorder()))
+
+			for _ = 1, 15 do
+				gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))
+			end
+
+			t.expect(totalPoints(suspicion)):toBe(0)
+		end)
+
+		t.it("cada jogador e cada ação têm o próprio balde; forget esvazia o jogador", function()
+			local gate, player = newGate({
+				now = function(): number
+					return 0
+				end,
+			})
+			local other = ({ Name = "Outro" } :: any) :: Player
+			gate:handle("Combat.Dodge", (recorder()))
+			gate:handle("Combat.M1", (recorder()))
+
+			gate:process(player, "Combat.Dodge", table.pack(AIM, PRESS_TIME))
+			gate:process(player, "Combat.Dodge", table.pack(AIM, PRESS_TIME))
+
+			t.expect(gate:process(player, "Combat.Dodge", table.pack(AIM, PRESS_TIME))):toBe("rate")
+			t.expect(gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))):toBe("ok")
+			t.expect(gate:process(other, "Combat.Dodge", table.pack(AIM, PRESS_TIME))):toBe("ok")
+			gate:forget(player)
+			t.expect(gate:process(player, "Combat.Dodge", table.pack(AIM, PRESS_TIME))):toBe("ok")
+		end)
+	end)
+
+	t.describe("RemoteGate estado", function()
+		t.it("pedido antes de Carregado é descartado sem suspeita e responde Denied", function()
+			local gate, player, suspicion, _, denials = newGate({ state = "Loading" })
+			local handler, calls = recorder()
+			gate:handle("Combat.M1", handler)
+
+			local outcome = gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))
+
+			t.expect(outcome):toBe("state")
+			t.expect(#calls):toBe(0)
+			t.expect(totalPoints(suspicion)):toBe(0)
+			t.expect(#denials):toBe(1)
+			t.expect(denials[1].kind):toBe("Denied")
+			t.expect(denials[1].payload.action):toBe("Combat.M1")
+		end)
+
+		t.it("Net.Ping passa durante o carregamento", function()
+			local gate, player = newGate({ state = "Loading" })
+			local handler, calls = recorder()
+			gate:handle("Net.Ping", handler)
+
+			t.expect(gate:process(player, "Net.Ping", table.pack(PRESS_TIME))):toBe("ok")
+			t.expect(#calls):toBe(1)
+		end)
+
+		t.it("jogador sem sessão ou com falha no carregamento é negado sem suspeita", function()
+			for _, state in { "Failed", "Leaving", "none" } do
+				local gate, player, suspicion = newGate({ state = state })
+				gate:handle("Net.Ping", (recorder()))
+				t.expect(gate:process(player, "Net.Ping", table.pack(PRESS_TIME))):toBe("state")
+				t.expect(totalPoints(suspicion)):toBe(0)
+			end
+		end)
+
+		t.it("Somente leitura nega só ações que mudam dados", function()
+			local gate, player = newGate({ state = "ReadOnly" })
+			gate:handle("Roll.Roll", (recorder()))
+			gate:handle("Combat.M1", (recorder()))
+
+			t.expect(gate:process(player, "Roll.Roll", table.pack(MvpCatalog.fragmentTypes[1].id))):toBe("state")
+			t.expect(gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))):toBe("ok")
+		end)
+
+		t.it("jogador morto com golpe a caminho: descartado; Roll ainda passa", function()
+			local gate, player, suspicion = newGate({
+				isAlive = function(_player: Player): boolean
+					return false
+				end,
+			})
+			local m1, m1Calls = recorder()
+			gate:handle("Combat.M1", m1)
+			gate:handle("Roll.Roll", (recorder()))
+
+			t.expect(gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))):toBe("state")
+			t.expect(gate:process(player, "Roll.Roll", table.pack(MvpCatalog.fragmentTypes[1].id))):toBe("ok")
+			t.expect(#m1Calls):toBe(0)
+			t.expect(totalPoints(suspicion)):toBe(0)
 		end)
 	end)
 
