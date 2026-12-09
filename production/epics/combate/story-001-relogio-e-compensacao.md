@@ -1,12 +1,12 @@
 # Story 001: Relógio comum e compensação de lag
 
 > **Epic**: Combate
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -56,14 +56,13 @@
 
 ## Files
 
-- `src/server/Combat/LagComp.luau`
-- `src/server/Combat/RttEstimator.luau`
-- `src/server/Combat/PingService.luau`
-- `src/shared/Config/LagComp.luau`
-- `tests/unit/combat/LagComp.spec.luau`
-- `tests/unit/combat/RttEstimator.spec.luau`
-
----
+src/shared/Config/LagComp.luau
+src/server/Combat/LagComp.luau
+src/server/Combat/RttEstimator.luau
+src/server/Combat/PingService.luau
+src/server/Main.server.luau
+tests/unit/combat/LagComp.spec.luau
+tests/unit/combat/RttEstimator.spec.luau
 
 ## QA Test Cases
 
@@ -93,7 +92,7 @@
 **Required evidence**:
 - Logic: `tests/unit/combat/LagComp.spec.luau` e `tests/unit/combat/RttEstimator.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criados (24 testes; 140 ok no harness local, aguardando Studio)
 
 ---
 

@@ -26,6 +26,8 @@ local RemoteGate = require(script.Parent:WaitForChild("Net"):WaitForChild("Remot
 local PlayerDataConfig = require(Shared:WaitForChild("Config"):WaitForChild("PlayerData"))
 local PlayerData = require(script.Parent:WaitForChild("Data"):WaitForChild("PlayerData"))
 local Schema = require(script.Parent:WaitForChild("Data"):WaitForChild("Schema"))
+local LagCompConfig = require(Shared:WaitForChild("Config"):WaitForChild("LagComp"))
+local PingService = require(script.Parent:WaitForChild("Combat"):WaitForChild("PingService"))
 
 -- Power catalog (catalogo-de-poderes/001). A refused catalog shows in red in the
 -- Output; with no previous valid catalog the server cannot run.
@@ -99,7 +101,31 @@ local remoteGate = RemoteGate.new({
 		return playerData:getState(player)
 	end,
 })
-remoteGate:start(ReplicatedStorage)
+local remotes = remoteGate:start(ReplicatedStorage)
+
+-- Each player's round trip (combate/001, ADR-0001 §1). The server pings through
+-- the Net.Ping remote; the echo comes back through the gate (allowed while Loading).
+local pingRemote = remotes:WaitForChild("Net"):WaitForChild("Ping") :: RemoteEvent
+local pingService = PingService.new({
+	config = LagCompConfig,
+	now = function(): number
+		return workspace:GetServerTimeNow()
+	end,
+	send = function(player: Player, serverTime: number)
+		pingRemote:FireClient(player, serverTime)
+	end,
+	networkPing = function(player: Player): number?
+		return player:GetNetworkPing()
+	end,
+})
+remoteGate:handle("Net.Ping", function(player: Player, serverTime: number)
+	pingService:onEcho(player, serverTime)
+end)
+
+-- The single server loop (ADR-0005). PerfMonitor:measure wraps it in a later story.
+RunService.Heartbeat:Connect(function()
+	pingService:step(Players:GetPlayers())
+end)
 
 local function onPlayerAdded(player: Player)
 	playerData:loadAsync(player)
@@ -108,6 +134,7 @@ end
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player: Player)
 	remoteGate:forget(player)
+	pingService:forget(player)
 	playerData:release(player)
 end)
 for _, player in Players:GetPlayers() do
