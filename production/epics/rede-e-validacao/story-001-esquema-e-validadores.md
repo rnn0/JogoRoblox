@@ -66,7 +66,7 @@
 - `src/client/Net/NetClient.luau` (new: `new`, `get`, `on`)
 - `src/server/Main.server.luau` (modified: cria o RemoteGate e os remotes)
 - `tests/unit/net/Validators.spec.luau` (new: 20 testes)
-- `tests/unit/net/RemoteGate.spec.luau` (new: 13 testes)
+- `tests/unit/net/RemoteGate.spec.luau` (new: 14 testes)
 
 ---
 
