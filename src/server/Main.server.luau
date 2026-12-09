@@ -41,22 +41,6 @@ if not catalogStore:load(Catalog) then
 	error("[Catalogo] o catálogo de poderes é inválido e não há versão anterior: o servidor não pode ligar")
 end
 
--- Remotes and the request gate (rede-e-validacao/001). Real suspicion and the
--- kick come with story net-003; until then points only go to the Output.
-local remoteGate = RemoteGate.new({
-	schema = NetSchema,
-	suspicion = {
-		add = function(_, player: Player, points: number, reason: string)
-			warn(`[Rede] suspeita +{points} para {player.Name}: {reason}`)
-		end,
-	},
-	formatInvalidPoints = NetConfig.formatInvalidPoints,
-	log = function(message: string)
-		warn(message)
-	end,
-})
-remoteGate:start(ReplicatedStorage)
-
 -- Player data (dados-do-jogador/001). PlayerData is the only module that touches
 -- ProfileStore (ADR-0002); the store name is picked in PlayerDataConfig.
 local ProfileStore = require(ServerStorage:WaitForChild("Packages"):WaitForChild("ProfileStore"))
@@ -94,6 +78,29 @@ local playerData = PlayerData.new({
 	end,
 })
 
+-- Remotes and the request gate (rede-e-validacao/001-002): rate, format, state.
+-- Real suspicion and the kick come with story net-003; until then points only go
+-- to the Output.
+local remoteGate = RemoteGate.new({
+	schema = NetSchema,
+	suspicion = {
+		add = function(_, player: Player, points: number, reason: string)
+			warn(`[Rede] suspeita +{points} para {player.Name}: {reason}`)
+		end,
+	},
+	limits = NetConfig,
+	log = function(message: string)
+		warn(message)
+	end,
+	now = function(): number
+		return workspace:GetServerTimeNow()
+	end,
+	getState = function(player: Player): string?
+		return playerData:getState(player)
+	end,
+})
+remoteGate:start(ReplicatedStorage)
+
 local function onPlayerAdded(player: Player)
 	playerData:loadAsync(player)
 end
@@ -101,6 +108,7 @@ end
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player: Player)
 	playerData:release(player)
+	remoteGate:forget(player)
 end)
 for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)
