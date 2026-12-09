@@ -1,7 +1,7 @@
 # Story 002: Limite de frequência, recargas no relógio do servidor e checagem de estado
 
 > **Epic**: Rede e validação no servidor
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -92,7 +92,7 @@
 **Required evidence**:
 - Logic: `tests/unit/net/TokenBucket.spec.luau`, `tests/unit/net/Cooldowns.spec.luau` — must exist and pass
 
-**Status**: [x] Criado (24 testes novos; 118 ok no harness local; Studio 116 ok antes da revisão, falta o print novo)
+**Status**: [x] Criado e passando (24 testes novos; Studio 118 ok, `production/qa/evidence/story-002-frequencia-recarga-e-estado/studio-118-ok.png`)
 
 ---
 
@@ -100,3 +100,19 @@
 
 - Depends on: `production/epics/rede-e-validacao/story-001-esquema-e-validadores.md`, `production/epics/dados-do-jogador/story-001-criar-carregar-e-validar.md`
 - Unlocks: `production/epics/rede-e-validacao/story-003-suspeita-e-kick.md`
+
+## Completion Notes
+**Completed**: 2026-12-09
+**Criteria**: 3/3 passing (nenhum adiado)
+**Deviations**: None
+**Test Evidence**: `tests/unit/net/TokenBucket.spec.luau`, `tests/unit/net/Cooldowns.spec.luau`, `tests/unit/net/RemoteGate.spec.luau`; print do Studio `production/qa/evidence/story-002-frequencia-recarga-e-estado/studio-118-ok.png` (118 ok, 0 falharam)
+**Reviewed by**: /code-review nesta sessão (roblox-specialist): APPROVED WITH SUGGESTIONS; as 5 sugestões aplicadas (PR #35). Para depois: conferir o orçamento de 2 KB/s por jogador contra os baldes por ação; as stories de combate ligam `Cooldowns` (com `forget` ao sair e `cooldownEndsAt` no Denied); calibrar a suspeita por spam de várias ações na story 003.
+
+## Calls beyond the design
+- +2 de suspeita uma vez por janela de 1 s, por ação, contando todas as tentativas; janela recomeça se o relógio voltar — `src/server/Net/RemoteGate.luau` · kept 2026-12-09
+- `Result("Denied", {action, reason})` com motivos loading / readOnly / notLoaded / dead — `src/server/Net/RemoteGate.luau` · kept 2026-12-09
+- Sem sessão, Failed ou Leaving é negado; todos contam como vivos até o CombatState (`isAlive` opcional) — `src/server/Net/RemoteGate.luau` · kept 2026-12-09
+- `Cooldowns` ainda não ligado a nenhuma ação; o `cooldownEndsAt` no Denied fica com os handlers de combate — `src/server/Net/Cooldowns.luau` · kept 2026-12-09
+- Tolerância de arredondamento 1e-6 no balde — `src/server/Net/TokenBucket.luau` · kept 2026-12-09
+- FireServer em State, Result ou Fx soma 1 de suspeita — `src/server/Net/RemoteGate.luau` · kept 2026-12-09
+- Um balde por ação (Quest, Loadout e Npc somam mais que o número da tabela); orçamento de 2 KB/s ainda não conferido — `src/server/Net/RemoteGate.luau` · kept 2026-12-09
