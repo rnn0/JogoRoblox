@@ -39,7 +39,7 @@ stories:
     name: "NetSchema, remotes por ação e validadores de formato"
     file: "production/epics/rede-e-validacao/story-001-esquema-e-validadores.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

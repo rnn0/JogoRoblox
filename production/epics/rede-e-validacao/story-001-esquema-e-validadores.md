@@ -1,12 +1,12 @@
 # Story 001: NetSchema, remotes por ação e validadores de formato
 
 > **Epic**: Rede e validação no servidor
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -59,10 +59,14 @@
 
 ## Files
 
-- `src/shared/NetSchema.luau`, `src/shared/Net/Validators.luau`
-- `src/server/Net/RemoteGate.luau`, `src/client/Net/NetClient.luau`
-- `src/shared/Config/Net.luau`
-- `tests/unit/net/Validators.spec.luau`, `tests/unit/net/RemoteGate.spec.luau`
+- `src/shared/NetSchema.luau` (new: 16 ações, canais State/Result/Fx, `split`)
+- `src/shared/Net/Validators.luau` (new: `V.unitVector`, `position`, `serverTime`, `enum`, `idIn`, `id`, `uid`, `int`)
+- `src/shared/Config/Net.luau` (new: limites e baldes por ação)
+- `src/server/Net/RemoteGate.luau` (new: `new`, `handle`, `process`, `start`)
+- `src/client/Net/NetClient.luau` (new: `new`, `get`, `on`)
+- `src/server/Main.server.luau` (modified: cria o RemoteGate e os remotes)
+- `tests/unit/net/Validators.spec.luau` (new: 20 testes)
+- `tests/unit/net/RemoteGate.spec.luau` (new: 13 testes)
 
 ---
 
@@ -92,7 +96,7 @@
 **Required evidence**:
 - Logic: `tests/unit/net/Validators.spec.luau`, `tests/unit/net/RemoteGate.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criados (33 testes; 76 ok no harness local, falta o print do Studio)
 
 ---
 

@@ -17,6 +17,9 @@ end
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared:WaitForChild("Config"):WaitForChild("Catalog"))
 local CatalogStore = require(Shared:WaitForChild("Catalog"):WaitForChild("CatalogStore"))
+local NetConfig = require(Shared:WaitForChild("Config"):WaitForChild("Net"))
+local NetSchema = require(Shared:WaitForChild("NetSchema"))
+local RemoteGate = require(script.Parent:WaitForChild("Net"):WaitForChild("RemoteGate"))
 
 -- Power catalog (catalogo-de-poderes/001). A refused catalog shows in red in the
 -- Output; with no previous valid catalog the server cannot run.
@@ -31,3 +34,19 @@ local catalogStore = CatalogStore.new({
 if not catalogStore:load(Catalog) then
 	error("[Catalogo] o catálogo de poderes é inválido e não há versão anterior: o servidor não pode ligar")
 end
+
+-- Remotes and the request gate (rede-e-validacao/001). Real suspicion and the
+-- kick come with story net-003; until then points only go to the Output.
+local remoteGate = RemoteGate.new({
+	schema = NetSchema,
+	suspicion = {
+		add = function(_, player: Player, points: number, reason: string)
+			warn(`[Rede] suspeita +{points} para {player.Name}: {reason}`)
+		end,
+	},
+	formatInvalidPoints = NetConfig.formatInvalidPoints,
+	log = function(message: string)
+		warn(message)
+	end,
+})
+remoteGate:start(ReplicatedStorage)
