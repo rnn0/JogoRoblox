@@ -88,3 +88,17 @@ Panel: 2 of 4 (`workflow: standard`). The Creative and Art perspectives were not
 #### Verdict: CONCERNS
 
 No blockers remain. Moving to Pre-Production needs Renan to explicitly accept the risks above.
+
+### Accepted Risks
+
+Accepted by Renan on 2026-12-09 ("Aceitar e avançar"):
+
+1. The MVP is large (111 stories, unknown velocity). Mitigation: measure velocity over the first 2 sprints, then re-plan.
+2. The Comprehensive accessibility tier added 8 stories with no cuts.
+3. ADR-0001 is validated only at low ping. The high-latency check happens in the Vertical Slice playtest.
+4. There is no mobile device for testing. Use the Studio device emulator or a tester.
+5. There is no screen UX spec yet. Write `/ux-design hud` during Pre-Production.
+6. TR-a11y entries are missing from the registry. Add them at the next `/architecture-review`.
+7. Unit tests do not run in CI (ADR-0006 exception). Revisit before Production.
+
+Stage set to **Pre-Production**.
