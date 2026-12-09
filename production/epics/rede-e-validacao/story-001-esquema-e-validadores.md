@@ -68,7 +68,21 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file paths**: `tests/unit/net/Validators.spec.luau`, `tests/unit/net/RemoteGate.spec.luau`
+**What to test**:
+- `Ability` com `slot = "X"`: descartado, suspeita +1.
+- `aimDir` com NaN: descartado antes de qualquer cálculo, +1.
+- `aimDir` de tamanho 50: descartado (fora de 0,9–1,1).
+- Argumento extra (dano) em `Combat.M1`: ignorado; o handler recebe só o que o esquema define.
+
+**Edge cases to cover**:
+- `aimDir` com infinito; tamanho 0,9 e 1,1 exatos passam; 0,89 e 1,11 falham.
+- Tipo errado (string no lugar de Vector3; tabela no lugar de número).
+- `V.idIn` com id que não existe no catálogo.
+
+**Estimated test count**: ~10
 
 ---
 

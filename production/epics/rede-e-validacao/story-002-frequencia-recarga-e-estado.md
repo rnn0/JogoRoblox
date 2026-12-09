@@ -65,7 +65,20 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file paths**: `tests/unit/net/TokenBucket.spec.luau`, `tests/unit/net/Cooldowns.spec.luau`, `tests/unit/net/RemoteGate.spec.luau`
+**What to test**:
+- Limitador do M1 (4 fichas, 5/s): 100 pedidos em 1 s, no máximo 9 passam.
+- Recarga de 4 s usada em 10,00: aceito em 13,95 (com a folga do GDD); negado sem suspeita em 13,90.
+- Pedido antes de "Carregado": descartado sem suspeita.
+
+**Edge cases to cover**:
+- Relógio injetado: o limitador repõe fichas com o tempo e nunca passa de 4.
+- Jogador morto com pedido a caminho: descartado pela checagem de estado.
+- Servidor lento: um salto grande do relógio não pune (só fica mais tolerante).
+
+**Estimated test count**: ~8
 
 ---
 

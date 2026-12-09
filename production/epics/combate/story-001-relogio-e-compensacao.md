@@ -67,7 +67,23 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/combat/LagComp.spec.luau`
+**What to test**:
+- `rtt` 0,08 e `pressTime` = `receiveTime − 0,20`: tempo aceito = `receiveTime − 0,09`.
+- `rtt` 1,0: `playerRewind`, `viewRewind` e `defenderGrace` ≤ 0,25.
+- `pressTime` 3 s no passado: devolve `receiveTime` e `formatoOk = false`.
+- Eco de 0,6 s com `GetNetworkPing` 0,05: `rtt` usado ≤ 0,15 (com o ping injetado no teste).
+
+**Edge cases to cover**:
+- `pressTime` no futuro (maior que `receiveTime`).
+- `rtt` 0.
+- Primeira amostra sem histórico.
+
+**Estimated test count**: ~7
+
+**Verificação manual adiada**: a AC 4 também cita o servidor publicado. O teste de unidade cobre a conta. A checagem no servidor publicado fica para o playtest do Vertical Slice (risco aceito no gate, ADR-0001).
 
 ---
 

@@ -64,7 +64,20 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/combat/Damage.spec.luau`
+**What to test**:
+- Crítico injetado verdadeiro com dano 25 dá 38; falso dá 25.
+- `critChance` 0,05 em 100.000 acertos com semente fixa: entre 4,8% e 5,2%.
+- `hits = 5` com o alvo morrendo no 3º: só 3 aplicados, nenhum dano em outro alvo.
+- Inimigo que acabou de renascer: sem dano antes de 1 s.
+
+**Edge cases to cover**:
+- Dois golpes de jogadores diferentes no mesmo quadro matando o alvo: os dois são registrados (o crédito é do combat-006, fora deste sprint).
+- Proteção de nascimento a exatamente 1,0 s.
+
+**Estimated test count**: ~6
 
 ---
 

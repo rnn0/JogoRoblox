@@ -62,7 +62,20 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/combat/Health.spec.luau`
+**What to test**:
+- Vida máxima: nível 1 = 100, nível 10 = 172.
+- Regeneração: 6 s sem dano, 50/172, depois de 1 s sobe ~6,9 (4% de 172).
+- Espelho com vida 0 e renascer pendente: o `Humanoid` recebe 1, o atributo `Hp` recebe 0, e `MaxHealth` é escrito antes de `Health`. Usar um Humanoid falso que grava a ordem das escritas.
+
+**Edge cases to cover**:
+- A regeneração não passa da vida máxima.
+- Dano a 5,9 s reinicia a espera, e não há regeneração.
+- Subir de nível com a vida cheia ou pela metade segue a regra do GDD.
+
+**Estimated test count**: ~7
 
 ---
 

@@ -61,7 +61,19 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/combat/CombatState.spec.luau`
+**What to test**:
+- Atordoamentos de 0,3 e 0,6 no mesmo quadro: `StunEndsAt` = agora + 0,6 (vale o mais longo, não soma).
+- `inCombat`: verdadeiro a 4,9 s do último dano, falso a 5,1 s.
+- `Stunned` mandando `Combat.M1` ou `Combat.Dodge`: `Result("Denied")`, e o handler não roda.
+
+**Edge cases to cover**:
+- Atordoamento menor chegando depois de um maior não encurta o maior.
+- Exatamente 5,0 s segue a regra do GDD (anotar qual borda vale).
+
+**Estimated test count**: ~6
 
 ---
 

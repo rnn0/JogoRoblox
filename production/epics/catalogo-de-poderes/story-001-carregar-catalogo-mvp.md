@@ -69,7 +69,21 @@
 
 ## QA Test Cases
 
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+*From `production/qa/qa-plan-sprint-001-2026-12-09.md` (/qa-plan, 2026-12-09):*
+
+**Test file path**: `tests/unit/catalog/CatalogValidator.spec.luau`
+**What to test**:
+- Catálogo do MVP válido: 2 estilos, 4 poderes, 12 habilidades, 5 raridades, sem erro.
+- Valor fora do intervalo é recusado e a versão anterior continua valendo: `cooldown` 0 (e < 2), `baseDamage` ≤ 0, `rollWeight` ≤ 0, raridade sem cor.
+- Orçamento (fórmula 3): cada poder ativo tem `power_dps` entre 36 e 44.
+- Aviso (não erro) para poder ativo sem forma de Despertar.
+
+**Edge cases to cover**:
+- Limites do orçamento: `power_dps` exatamente 36 e 44 passam; 35,9 e 44,1 falham (catálogo de teste montado no spec).
+- `cooldown` exatamente 2 passa.
+- Catálogo vazio ou sem raridades é recusado.
+
+**Estimated test count**: ~8
 
 ---
 
