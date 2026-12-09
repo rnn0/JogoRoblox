@@ -30,6 +30,16 @@ type Internal = {
 local CatalogStore = {}
 CatalogStore.__index = CatalogStore
 
+-- Freezes the catalog and every table inside it, so nobody can change it after it was validated.
+local function deepFreeze(value: any)
+	if type(value) == "table" and not table.isfrozen(value) then
+		table.freeze(value)
+		for _, inner in value do
+			deepFreeze(inner)
+		end
+	end
+end
+
 --- Creates an empty store: `get` returns nil until a valid catalog is loaded.
 function CatalogStore.new(deps: Deps): CatalogStore
 	local self: Internal = { deps = deps, current = nil }
@@ -39,6 +49,7 @@ end
 --[[
 	Tries to make `candidate` the catalog in use. Returns true when it was accepted.
 	When refused, the previous catalog (if any) stays and each error is reported.
+	An accepted catalog is frozen: it is read-only from then on.
 ]]
 function CatalogStore.load(self: Internal, candidate: Catalog): boolean
 	local result = CatalogValidator.validate(candidate)
@@ -51,6 +62,7 @@ function CatalogStore.load(self: Internal, candidate: Catalog): boolean
 		end
 		return false
 	end
+	deepFreeze(candidate)
 	self.current = candidate
 	return true
 end

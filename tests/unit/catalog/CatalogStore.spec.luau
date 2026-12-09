@@ -82,6 +82,17 @@ return function(t: TestKit.Kit)
 			t.expect(store:get()):toBe(updated)
 		end)
 
+		t.it("congela o catálogo aceito para ninguém mudar depois", function()
+			local store = newStore()
+			local catalog: Catalog = deepCopy(MvpCatalog)
+			store:load(catalog)
+			t.expect(table.isfrozen(catalog)):toBe(true)
+			t.expect(table.isfrozen(catalog.powers[1].abilities[1])):toBe(true)
+			t.expect(function()
+				catalog.powers[1].rollWeight = 99
+			end):toThrow()
+		end)
+
 		t.it("manda os avisos para o log sem recusar o catálogo", function()
 			local store, errors, warnings = newStore()
 			local catalog: Catalog = deepCopy(MvpCatalog)
