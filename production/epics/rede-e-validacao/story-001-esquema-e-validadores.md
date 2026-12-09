@@ -96,7 +96,7 @@
 **Required evidence**:
 - Logic: `tests/unit/net/Validators.spec.luau`, `tests/unit/net/RemoteGate.spec.luau` — must exist and pass
 
-**Status**: [x] Criados (33 testes; 76 ok no harness local, falta o print do Studio)
+**Status**: [x] Criados (33 testes). Studio: `[Testes] 76 ok, 0 falharam` em `production/qa/evidence/story-001-esquema-e-validadores/studio-76-ok.png` (2026-12-09)
 
 ---
 
