@@ -33,13 +33,14 @@
 - [ ] **GIVEN** a ajuda "Janela maior" ligada, **WHEN** o jogador esquiva, **THEN** a janela de esquiva perfeita é 1,5× a normal só para ele.
 - [ ] **GIVEN** a ajuda "Aviso mais longo" ligada, **WHEN** um ataque inimigo chega nele, **THEN** a espera do defensor dele ganha +0,1 s, sem passar o limite do ADR-0001, e outro jogador no mesmo ataque não muda.
 - [ ] **GIVEN** a ajuda "Menos dano recebido" ligada, **WHEN** leva um golpe de 40, **THEN** perde 30; as recompensas são as mesmas de quem não usa ajuda.
+- [ ] **GIVEN** as 3 ajudas ligadas, **WHEN** o jogador está fazendo a Prova do Despertar, **THEN** nenhuma ajuda vale até a Prova acabar, e um aviso diz isso antes de começar.
 
 ---
 
 ## Implementation Notes
 
 - Valores (×1,5, +0,1 s, −25%) em `Config/Accessibility`.
-- **Decisão pendente do Renan**: as ajudas valem na Prova do Despertar? A recomendação é "valem em tudo". Atualizar esta história com a resposta antes de começar.
+- **Decisão do Renan (2026-12-09, cartão): as ajudas ficam desligadas na Prova do Despertar.** Durante a luta da Prova, os modificadores voltam a 1,0 para o dono da Prova, e a tela avisa isso antes de começar.
 
 ---
 
@@ -75,5 +76,5 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`; `production/epics/personagem-e-controles/story-005-esquiva.md`
+- Depends on: `production/epics/treino-e-despertar/story-002-prova-do-despertar.md`; `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`; `production/epics/personagem-e-controles/story-005-esquiva.md`
 - Unlocks: `production/epics/acessibilidade/story-008-mover-hud-e-teste.md`
