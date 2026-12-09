@@ -168,7 +168,7 @@ local function checkPower(power: Power, styleIds: { [string]: boolean }, fail: (
 end
 
 --[[
-	Checks a whole catalog. Never throws: every problem becomes a line in
+	Checks a whole catalog. Never throws on a catalog that matches the types: every problem becomes a line in
 	`errors` (the catalog must be refused) or `warnings` (it loads anyway).
 ]]
 function CatalogValidator.validate(catalog: Catalog): Result

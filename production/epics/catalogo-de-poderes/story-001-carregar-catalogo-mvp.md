@@ -1,7 +1,7 @@
 # Story 001: Projeto Rojo e catálogo do MVP carregando com validação
 
 > **Epic**: Catálogo de poderes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -95,7 +95,7 @@
 **Required evidence**:
 - Logic: `tests/unit/catalog/CatalogValidator.spec.luau` — must exist and pass
 
-**Status**: [x] Created — 32 testes novos; falta o print do Studio (`[Testes] 37 ok, 0 falharam`)
+**Status**: [x] Created — 32 testes novos; Studio 2026-12-09: `[Testes] 37 ok, 0 falharam` (`production/qa/evidence/story-001-carregar-catalogo-mvp/studio-37-ok.png`)
 
 ---
 
@@ -103,3 +103,17 @@
 
 - Depends on: None
 - Unlocks: `production/epics/catalogo-de-poderes/story-002-formula-de-dano.md`, `production/epics/catalogo-de-poderes/story-003-conjuntos-de-sorteio.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-09
+**Criteria**: 4/4 passing
+**Deviations**: None. Extra files beyond the story's list: `CatalogTypes.luau`, `CatalogStore.luau` (needed to keep the previous valid catalog) and the `Main.server.luau` wiring.
+**Test Evidence**: `tests/unit/catalog/CatalogValidator.spec.luau`, `tests/unit/catalog/CatalogStore.spec.luau`; Studio run `production/qa/evidence/story-001-carregar-catalogo-mvp/studio-37-ok.png` (37 ok, taken before the review added 1 test; 38 now)
+**Reviewed by**: /code-review (roblox-specialist engine review; 3 findings fixed)
+
+## Calls beyond the design
+- Projectile hit widths: Lâminas Suspensas 2, Punho Foguete 3 (`src/shared/Config/Catalog.luau`) · kept 2026-12-09
+- Short descriptions of the 4 powers (`src/shared/Config/Catalog.luau`) · kept 2026-12-09
+- Awakening form ids `<powerId>_desperto` (`src/shared/Config/Catalog.luau`) · kept 2026-12-09

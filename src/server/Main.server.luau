@@ -9,14 +9,14 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Catalog = require(Shared:WaitForChild("Config"):WaitForChild("Catalog"))
-local CatalogStore = require(Shared:WaitForChild("Catalog"):WaitForChild("CatalogStore"))
-
 -- In the test place (test.project.json) the game must not start.
 if ServerScriptService:GetAttribute("TestMode") then
 	return
 end
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Catalog = require(Shared:WaitForChild("Config"):WaitForChild("Catalog"))
+local CatalogStore = require(Shared:WaitForChild("Catalog"):WaitForChild("CatalogStore"))
 
 -- Power catalog (catalogo-de-poderes/001). A refused catalog shows in red in the
 -- Output; with no previous valid catalog the server cannot run.
