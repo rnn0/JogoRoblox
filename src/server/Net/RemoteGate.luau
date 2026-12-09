@@ -49,6 +49,12 @@ type Internal = RemoteGate & {
 local RemoteGate = {}
 RemoteGate.__index = RemoteGate
 
+-- debug.traceback fails on a non-string message (e.g. error({...})), which would
+-- lose the reason; tostring keeps it.
+local function traceback(err: any): string
+	return debug.traceback(tostring(err), 2)
+end
+
 --- Builds a gate. Nothing is listened to until `start`.
 function RemoteGate.new(deps: Deps): RemoteGate
 	local self = setmetatable({
@@ -104,7 +110,7 @@ function RemoteGate.process(self: Internal, player: Player, action: string, args
 	end
 	-- Cast: xpcall's type gives only `ok` when the handler returns nothing, but on
 	-- failure the second value is the traceback.
-	local ok, trace = (xpcall :: any)(handler, debug.traceback, player, table.unpack(clean, 1, count))
+	local ok, trace = (xpcall :: any)(handler, traceback, player, table.unpack(clean, 1, count))
 	if not ok then
 		self.deps.log(`[Rede] erro no handler de {action}: {trace}`)
 		return "error"

@@ -36,7 +36,7 @@ O cliente só manda **intenções** ("quero dar o M1 nesta direção", "quero ro
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | [NetSchema, remotes por ação e validadores de formato](story-001-esquema-e-validadores.md) | Logic | Ready | ADR-0003 |
+| 001 | [NetSchema, remotes por ação e validadores de formato](story-001-esquema-e-validadores.md) | Logic | Complete | ADR-0003 |
 | 002 | [Limite de frequência, recargas no relógio do servidor e checagem de estado](story-002-frequencia-recarga-e-estado.md) | Logic | Ready | ADR-0003 |
 | 003 | [Suspeita, queda no tempo e kick](story-003-suspeita-e-kick.md) | Logic | Ready | ADR-0003 |
 | 004 | [MovementGuard — checagem de velocidade, subida, voo e parede](story-004-checagem-de-movimento.md) | Logic | Ready | ADR-0004 |

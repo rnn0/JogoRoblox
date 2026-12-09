@@ -1,7 +1,7 @@
 # Story 001: NetSchema, remotes por ação e validadores de formato
 
 > **Epic**: Rede e validação no servidor
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -66,7 +66,7 @@
 - `src/client/Net/NetClient.luau` (new: `new`, `get`, `on`)
 - `src/server/Main.server.luau` (modified: cria o RemoteGate e os remotes)
 - `tests/unit/net/Validators.spec.luau` (new: 20 testes)
-- `tests/unit/net/RemoteGate.spec.luau` (new: 13 testes)
+- `tests/unit/net/RemoteGate.spec.luau` (new: 14 testes)
 
 ---
 
@@ -96,7 +96,7 @@
 **Required evidence**:
 - Logic: `tests/unit/net/Validators.spec.luau`, `tests/unit/net/RemoteGate.spec.luau` — must exist and pass
 
-**Status**: [x] Criados (33 testes; 76 ok no harness local, falta o print do Studio)
+**Status**: [x] Criados (33 testes). Studio: `[Testes] 76 ok, 0 falharam` em `production/qa/evidence/story-001-esquema-e-validadores/studio-76-ok.png` (2026-12-09)
 
 ---
 
@@ -104,3 +104,18 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (projeto e ids para `V.idIn`)
 - Unlocks: `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`
+
+## Completion Notes
+**Completed**: 2026-12-09
+**Criteria**: 4/4 passing
+**Deviations**: None. Code-review suggestions noted for later: no rate limit or kick until net-002/net-003 (do not publish before them); confirm the UnreliableRemoteEvent size limit (900 vs 1000 bytes) when `sendFx` is built; NetSchema id sets come from Config/Catalog, not the CatalogStore.
+**Test Evidence**: `tests/unit/net/Validators.spec.luau` (20), `tests/unit/net/RemoteGate.spec.luau` (14); Studio `[Testes] 76 ok, 0 falharam` in `production/qa/evidence/story-001-esquema-e-validadores/studio-76-ok.png` (taken before the review fix, which added 1 test; 77 ok in the local harness)
+**Reviewed by**: /code-review in this session (roblox-specialist helper), APPROVED WITH SUGGESTIONS; suggestion 2 (traceback with non-string error) applied
+
+## Calls beyond the design
+- `V.id` checks only the shape of ids that have no catalog list yet (questId, spawnId, itemId, potionType), up to 64 chars of `[%w_-]` (`src/shared/Net/Validators.luau`) · kept 2026-12-09
+- Accepted while dead: Loadout.*, Roll.Roll, Quest.Abandon, Net.Ping; the rest need a live character (`src/shared/NetSchema.luau`) · kept 2026-12-09
+- Accepted in Read-only data: only Combat.* and Net.Ping (`src/shared/NetSchema.luau`) · kept 2026-12-09
+- `Combat.Dodge` moveDir must be a unit vector 0.9–1.1 (`src/shared/NetSchema.luau`) · kept 2026-12-09
+- `unitLengthEpsilon` 1e-4 so the exact 0.9 / 1.1 limits pass with float32 vectors (`src/shared/Config/Net.luau`) · kept 2026-12-09
+- Loadout slots 1–3 and `remoteWaitWarningSeconds` 10 (`src/shared/Config/Net.luau`) · kept 2026-12-09

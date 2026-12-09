@@ -173,6 +173,19 @@ return function(t: TestKit.Kit)
 			t.expect(string.find(logs[1], "falha de propósito", 1, true) ~= nil):toBe(true)
 		end)
 
+		t.it("erro com valor que não é texto mantém o motivo no log", function()
+			local gate, player, _, logs = newGate()
+			gate:handle("Net.Ping", function()
+				error({ motivo = "tabela" })
+			end)
+
+			local outcome = gate:process(player, "Net.Ping", table.pack(PRESS_TIME))
+
+			t.expect(outcome):toBe("error")
+			t.expect(string.find(logs[1], "error in error handling", 1, true) == nil):toBe(true)
+			t.expect(string.find(logs[1], "table", 1, true) ~= nil):toBe(true)
+		end)
+
 		t.it("ação sem handler é descartada", function()
 			local gate, player = newGate()
 			t.expect(gate:process(player, "Net.Ping", table.pack(PRESS_TIME))):toBe("error")
