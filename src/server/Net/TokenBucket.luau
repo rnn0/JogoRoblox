@@ -14,9 +14,10 @@ export type TokenBucket = {
 	tokens: (self: TokenBucket, now: number) -> number,
 }
 
--- Refill sums many small float steps; this keeps a bucket that should hold exactly
--- one token (e.g. 4 + 5/s × 1 s = 9 in the GDD example) from reading 0.9999999.
-local EPSILON = 1e-9
+-- Refill sums many small float steps, and GetServerTimeNow() is near 1.7e9, where a
+-- double resolves about 2e-7 s; this keeps a bucket that should hold exactly one
+-- token from reading 0.9999999.
+local EPSILON = 1e-6
 
 type Internal = TokenBucket & {
 	bucketSize: number,

@@ -69,6 +69,7 @@ export type RemoteGate = {
 	process: (self: RemoteGate, player: Player, action: string, args: PackedArgs) -> ProcessOutcome,
 	start: (self: RemoteGate, parent: Instance) -> Folder,
 	forget: (self: RemoteGate, player: Player) -> (),
+	rejectServerOnly: (self: RemoteGate, player: Player, channel: string) -> (),
 }
 
 type Internal = RemoteGate & {
@@ -113,7 +114,10 @@ local function passesRate(
 		perPlayer[action] = state
 	end
 
-	if now - state.windowStart >= limits.rateAbuseWindow then
+	-- A clock that goes backwards also starts a new window, so old requests are not
+	-- counted against the player.
+	local elapsed = now - state.windowStart
+	if elapsed < 0 or elapsed >= limits.rateAbuseWindow then
 		state.windowStart = now
 		state.windowCount = 0
 		state.flagged = false
@@ -156,7 +160,9 @@ function RemoteGate.new(deps: Deps): RemoteGate
 	local self = setmetatable({
 		deps = deps,
 		handlers = {},
-		rates = {},
+		-- Weak keys: a request processed after the player left cannot keep the
+		-- Player (and its buckets) alive.
+		rates = setmetatable({}, { __mode = "k" }),
 		sendResult = deps.sendResult,
 	}, RemoteGate)
 	return (self :: any) :: RemoteGate
@@ -255,6 +261,12 @@ function RemoteGate.start(self: Internal, parent: Instance): Folder
 			else Instance.new("RemoteEvent")
 		remote.Name = channel
 		remote.Parent = root
+		-- Server→client channels are never read by the server; a client firing one
+		-- is abuse and would also fill a queue nobody listens to.
+		local incoming = (remote :: any).OnServerEvent
+		incoming:Connect(function(player: Player)
+			self:rejectServerOnly(player, channel)
+		end)
 		if channel == "Result" and self.sendResult == nil then
 			local result = remote :: RemoteEvent
 			self.sendResult = function(player: Player, resultKind: string, payload: any)
@@ -265,6 +277,12 @@ function RemoteGate.start(self: Internal, parent: Instance): Folder
 
 	root.Parent = parent
 	return root
+end
+
+--- A client fired a server→client channel (State, Result, Fx): drop it and give
+--- the same suspicion as a malformed request.
+function RemoteGate.rejectServerOnly(self: Internal, player: Player, channel: string)
+	self.deps.suspicion:add(player, self.deps.limits.formatInvalidPoints, `FireServer no canal só-servidor {channel}`)
 end
 
 --- Drops the player's buckets (PlayerRemoving).

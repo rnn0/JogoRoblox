@@ -41,7 +41,8 @@ local Net = {
 	rateAbuseWindow = 1,
 	rateAbusePoints = 2,
 
-	-- Token buckets per action group (GDD formula 1).
+	-- Token buckets (GDD formula 1). The gate keeps one bucket per player and per
+	-- action; the group only shares these numbers (so Quest has 4 buckets).
 	rates = {
 		M1 = { bucketSize = 4, refillRate = 5 },
 		Ability = { bucketSize = 3, refillRate = 2 },
