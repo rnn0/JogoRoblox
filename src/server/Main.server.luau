@@ -6,8 +6,11 @@
 	(ADR-0005). Systems are added here story by story.
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 -- In the test place (test.project.json) the game must not start.
 if ServerScriptService:GetAttribute("TestMode") then
@@ -20,6 +23,9 @@ local CatalogStore = require(Shared:WaitForChild("Catalog"):WaitForChild("Catalo
 local NetConfig = require(Shared:WaitForChild("Config"):WaitForChild("Net"))
 local NetSchema = require(Shared:WaitForChild("NetSchema"))
 local RemoteGate = require(script.Parent:WaitForChild("Net"):WaitForChild("RemoteGate"))
+local PlayerDataConfig = require(Shared:WaitForChild("Config"):WaitForChild("PlayerData"))
+local PlayerData = require(script.Parent:WaitForChild("Data"):WaitForChild("PlayerData"))
+local Schema = require(script.Parent:WaitForChild("Data"):WaitForChild("Schema"))
 
 -- Power catalog (catalogo-de-poderes/001). A refused catalog shows in red in the
 -- Output; with no previous valid catalog the server cannot run.
@@ -50,3 +56,52 @@ local remoteGate = RemoteGate.new({
 	end,
 })
 remoteGate:start(ReplicatedStorage)
+
+-- Player data (dados-do-jogador/001). PlayerData is the only module that touches
+-- ProfileStore (ADR-0002); the store name is picked in PlayerDataConfig.
+local ProfileStore = require(ServerStorage:WaitForChild("Packages"):WaitForChild("ProfileStore"))
+ProfileStore.SetConstant("AUTO_SAVE_PERIOD", PlayerDataConfig.autosaveInterval)
+
+local function catalogHas(listName: string, id: string): boolean
+	local catalog = catalogStore:get()
+	if catalog == nil then
+		return false
+	end
+	for _, entry in (catalog :: any)[listName] do
+		if entry.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+local playerData = PlayerData.new({
+	-- Cast: ProfileStore's own type lists only `Steal` in StartSessionAsync params,
+	-- but the code also takes `Cancel`, which PlayerData passes (ADR-0002 §3).
+	store = ProfileStore.New(PlayerDataConfig.storeNameFor(RunService:IsStudio()), Schema.template()) :: any,
+	catalog = {
+		isKnownPower = function(powerId: string): boolean
+			return catalogHas("powers", powerId)
+		end,
+		isKnownRarity = function(rarityId: string): boolean
+			return catalogHas("rarities", rarityId)
+		end,
+	},
+	clock = os.clock,
+	config = PlayerDataConfig,
+	log = function(message: string)
+		warn(message)
+	end,
+})
+
+local function onPlayerAdded(player: Player)
+	playerData:loadAsync(player)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(function(player: Player)
+	playerData:release(player)
+end)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
