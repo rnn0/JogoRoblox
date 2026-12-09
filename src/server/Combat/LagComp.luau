@@ -77,8 +77,8 @@ function LagComp.dodgeCovers(dodgeTime: number, strikeTime: number, cfg: Config)
 end
 
 --- On a live server the echo round trip cannot exceed the engine's own ping plus
---- a margin, so a cheater cannot inflate it by echoing slowly. `networkPing` is
---- nil or 0 in Studio, where the engine does not see simulated latency: no cap.
+--- a margin, so a cheater cannot inflate it by echoing slowly. The caller passes
+--- nil in Studio, where the engine does not see simulated latency: no cap (0 too).
 function LagComp.capRtt(echoRtt: number, networkPing: number?, cfg: Config): number
 	if networkPing ~= nil and networkPing > 0 then
 		return math.min(echoRtt, networkPing + cfg.rttCapMargin)

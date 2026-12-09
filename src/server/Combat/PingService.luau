@@ -24,14 +24,16 @@ export type Deps = {
 	config: Config,
 	--- Server time (`workspace:GetServerTimeNow()`).
 	now: () -> number,
+	--- The players to ping (`Players:GetPlayers()`); called only when a round is due.
+	getPlayers: () -> { Player },
 	--- Sends Net.Ping(serverTime) to one player.
 	send: (player: Player, serverTime: number) -> (),
-	--- The engine's round trip for the player (`Player:GetNetworkPing()`); 0 or nil in Studio.
+	--- The engine's round trip for the player (`Player:GetNetworkPing()`); nil in Studio.
 	networkPing: (player: Player) -> number?,
 }
 
 export type PingService = {
-	step: (self: PingService, players: { Player }) -> (),
+	step: (self: PingService) -> (),
 	onEcho: (self: PingService, player: Player, serverTime: number) -> (),
 	getRtt: (self: PingService, player: Player) -> number,
 	forget: (self: PingService, player: Player) -> (),
@@ -47,6 +49,9 @@ type Internal = PingService & {
 	deps: Deps,
 	-- Weak keys: an echo processed after the player left cannot keep the Player alive.
 	states: { [Player]: PlayerState },
+	-- Players already forgotten: a leaving player can still be in getPlayers()
+	-- for a frame, and must not get a new state (weak keys, like states).
+	left: { [Player]: true },
 	lastRound: number?,
 }
 
@@ -57,6 +62,7 @@ function PingService.new(deps: Deps): PingService
 	local self = setmetatable({
 		deps = deps,
 		states = setmetatable({}, { __mode = "k" }),
+		left = setmetatable({}, { __mode = "k" }),
 		lastRound = nil,
 	}, PingService)
 	return (self :: any) :: PingService
@@ -75,14 +81,18 @@ local function stateOf(self: Internal, player: Player, now: number): PlayerState
 	return state
 end
 
---- Called every Heartbeat: once per pingInterval, pings every player in `players`.
-function PingService.step(self: Internal, players: { Player })
+--- Called every Heartbeat: once per pingInterval, pings every player still in the
+--- game. The player list is only fetched when a round is due (no per-frame table).
+function PingService.step(self: Internal)
 	local now = self.deps.now()
 	if self.lastRound ~= nil and now - self.lastRound < self.deps.config.pingInterval then
 		return
 	end
 	self.lastRound = now
-	for _, player in players do
+	for _, player in self.deps.getPlayers() do
+		if self.left[player] then
+			continue
+		end
 		stateOf(self, player, now).lastSent = now
 		self.deps.send(player, now)
 	end
@@ -116,6 +126,7 @@ end
 --- Drops the player's echo state (PlayerRemoving).
 function PingService.forget(self: Internal, player: Player)
 	self.states[player] = nil
+	self.left[player] = true
 end
 
 return PingService

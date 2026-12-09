@@ -111,10 +111,17 @@ local pingService = PingService.new({
 	now = function(): number
 		return workspace:GetServerTimeNow()
 	end,
+	getPlayers = function(): { Player }
+		return Players:GetPlayers()
+	end,
 	send = function(player: Player, serverTime: number)
 		pingRemote:FireClient(player, serverTime)
 	end,
 	networkPing = function(player: Player): number?
+		-- In Studio the engine ignores simulated latency, so no cap there (ADR-0001 §1).
+		if RunService:IsStudio() then
+			return nil
+		end
 		return player:GetNetworkPing()
 	end,
 })
@@ -124,7 +131,7 @@ end)
 
 -- The single server loop (ADR-0005). PerfMonitor:measure wraps it in a later story.
 RunService.Heartbeat:Connect(function()
-	pingService:step(Players:GetPlayers())
+	pingService:step()
 end)
 
 local function onPlayerAdded(player: Player)
