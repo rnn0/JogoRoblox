@@ -57,11 +57,11 @@ stories:
     name: "Limite de frequência, recargas no relógio do servidor e checagem de estado"
     file: "production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-09"
   - id: "combat-001"
     name: "Relógio comum e compensação de lag"
     file: "production/epics/combate/story-001-relogio-e-compensacao.md"
