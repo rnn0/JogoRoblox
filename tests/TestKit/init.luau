@@ -26,6 +26,12 @@ export type Spec = (Kit) -> ()
 
 local DEFAULT_EPS = 1e-6
 
+-- pcall that always gives (ok, error message) even when the callee returns nothing.
+local function protect(fn: (...any) -> ...any, ...: any): (boolean, any)
+	local ok, err = pcall(fn, ...)
+	return ok, err
+end
+
 local TestKit = {}
 
 --[[
@@ -127,7 +133,7 @@ function TestKit.runSpecs(specs: { { name: string, spec: Spec } }): (number, num
 	local kit: Kit = {
 		describe = function(name: string, body: () -> ())
 			table.insert(prefix, name)
-			local ok, err = pcall(body)
+			local ok, err = protect(body)
 			if not ok then
 				failed += 1
 				table.insert(failures, `{fullName("(describe)")}: {err}`)
@@ -135,7 +141,7 @@ function TestKit.runSpecs(specs: { { name: string, spec: Spec } }): (number, num
 			table.remove(prefix)
 		end,
 		it = function(name: string, body: () -> ())
-			local ok, err = pcall(body)
+			local ok, err = protect(body)
 			if ok then
 				passed += 1
 			else
@@ -149,7 +155,7 @@ function TestKit.runSpecs(specs: { { name: string, spec: Spec } }): (number, num
 	for _, entry in specs do
 		table.clear(prefix)
 		table.insert(prefix, entry.name)
-		local ok, err = pcall(entry.spec, kit)
+		local ok, err = protect(entry.spec, kit)
 		if not ok then
 			failed += 1
 			table.insert(failures, `{entry.name}: spec crashed: {err}`)

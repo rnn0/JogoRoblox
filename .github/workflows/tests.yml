@@ -17,7 +17,7 @@ jobs:
     name: Format, lint, types and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install tools from rokit.toml
         uses: CompeyDev/setup-rokit@v0.2.1
@@ -39,7 +39,9 @@ jobs:
             --ignore="src/packages/**" src tests
 
       - name: Build game place
-        run: rojo build default.project.json -o build/game.rbxlx
+        run: |
+          mkdir -p build
+          rojo build default.project.json -o build/game.rbxlx
 
       - name: Build test place
         run: rojo build test.project.json -o build/test.rbxlx
