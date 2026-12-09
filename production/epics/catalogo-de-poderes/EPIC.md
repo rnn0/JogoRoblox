@@ -31,7 +31,7 @@ O catálogo é uma tabela de dados lida pelo servidor (e copiada para o cliente 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | [Projeto Rojo e catálogo do MVP carregando com validação](story-001-carregar-catalogo-mvp.md) | Logic | Complete | ADR-0006 |
-| 002 | [Fórmula de dano de uma habilidade](story-002-formula-de-dano.md) | Logic | Ready | ADR-0007 |
+| 002 | [Fórmula de dano de uma habilidade](story-002-formula-de-dano.md) | Logic | Complete | ADR-0007 |
 | 003 | [Conjuntos de sorteio de cada Fragmento e poderes retirados](story-003-conjuntos-de-sorteio.md) | Logic | Ready | ADR-0006 |
 | 004 | [Ids desconhecidos no save (poder perdido, raridade Comum)](story-004-ids-desconhecidos-no-save.md) | Logic | Ready | ADR-0002 |
 
