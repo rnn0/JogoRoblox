@@ -69,7 +69,7 @@ Engine: Roblox (live, 2026-12-08)
 | TR-hud-002 | hud-e-interface | Organização do cliente (State, desfazer previsão, fila de avisos) | ADR-0006 (só pastas) | ⚠️ |
 | TR-hud-003 | hud-e-interface | Opções de acessibilidade salvas | ADR-0002 | ✅ |
 
-Contagem: ✅ 38 · ⚠️ 11 · ❌ 5 = 54.
+Contagem (depois do ADR-0007): ✅ 49 · ⚠️ 4 · ❌ 1 = 54. Na revisão original eram ✅ 38 · ⚠️ 11 · ❌ 5.
 
 
 ## Known Gaps

@@ -46,3 +46,35 @@ specialists:
 modes:
   rigor: standard
   automation: guided
+
+# Platform: PC first, phone through the Roblox app in the Vertical Slice.
+# Gamepad is an open question for Renan (design/accessibility-requirements.md).
+platform:
+  multiplayer: true
+  online: true
+  targets: [PC, Mobile]
+  primary_input: "Keyboard/Mouse"
+  gamepad_support: "None"
+  touch_support: "Partial"
+  cert_tier: none
+
+# Luau naming, as the control manifest records it (ADR-0003, ADR-0006).
+naming:
+  classes: PascalCase        # modules and types: RemoteGate, PlayerData
+  variables: camelCase       # also functions and config keys: acceptedTime, maxRewind
+  constants: camelCase       # tunables live in Config tables, camelCase keys
+  signals: PascalCase        # CombatEvents.Killed, PerfectDodge; remotes are <Area>.<Action>
+  files: PascalCase          # Module.luau, Main.server.luau, Module.spec.luau
+  scenes: PascalCase         # Rojo instance names follow the module name
+
+# Server budgets from ADR-0005 (60 Hz, 8 ms average for our code, 12 ms p95).
+# Client draw calls and memory are not set yet (phone budget in the Vertical Slice).
+performance:
+  target_framerate: 60
+  frame_budget_ms: 8
+  draw_call_limit: null
+  memory_ceiling_mb: null
+  enforce: warn
+
+commands:
+  build: "rojo build default.project.json -o build/game.rbxlx"
