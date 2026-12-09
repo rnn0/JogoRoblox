@@ -1,12 +1,12 @@
 # Story 002: Fórmula de dano de uma habilidade
 
 > **Epic**: Catálogo de poderes
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -53,10 +53,8 @@
 
 ## Files
 
-- `src/shared/Catalog/CatalogMath.luau`
-- `tests/unit/catalog/CatalogMath.spec.luau`
-
----
+- `src/shared/Catalog/CatalogMath.luau` (new: `abilityDamage`)
+- `tests/unit/catalog/CatalogMath.spec.luau` (new: 5 testes)
 
 ## QA Test Cases
 
@@ -82,7 +80,7 @@
 **Required evidence**:
 - Logic: `tests/unit/catalog/CatalogMath.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created — 5 testes; falta o print do Studio (`[Testes] 43 ok, 0 falharam`)
 
 ---
 
