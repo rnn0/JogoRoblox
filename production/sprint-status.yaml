@@ -48,7 +48,7 @@ stories:
     name: "PlayerData cria, carrega e valida o registro do jogador"
     file: "production/epics/dados-do-jogador/story-001-criar-carregar-e-validar.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

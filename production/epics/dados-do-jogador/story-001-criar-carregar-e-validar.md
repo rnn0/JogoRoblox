@@ -1,12 +1,12 @@
 # Story 001: PlayerData cria, carrega e valida o registro do jogador
 
 > **Epic**: Dados do jogador e salvamento
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -60,10 +60,16 @@
 
 ## Files
 
-- `src/packages/ProfileStore.luau`, `src/packages/LICENSE`
-- `src/server/Data/PlayerData.luau`, `src/server/Data/Schema.luau`, `src/server/Data/Migrations.luau`, `src/server/Data/Validation.luau`
-- `src/shared/Config/PlayerData.luau`
-- `tests/unit/data/FakeStore.luau`, `tests/unit/data/PlayerData.spec.luau`
+- `src/packages/ProfileStore.luau` (new: biblioteca de terceiros, Apache-2.0, sem edição além do cabeçalho com origem e versão)
+- `src/packages/LICENSE` (new: licença Apache-2.0 da ProfileStore)
+- `src/server/Data/PlayerData.luau` (new: `new`, `loadAsync`, `release`, `getState`, `getView`, `Changed`)
+- `src/server/Data/Schema.luau` (new: modelo da versão 1)
+- `src/server/Data/Migrations.luau` (new: `run`, lista `steps` vazia)
+- `src/server/Data/Validation.luau` (new: negativos viram 0, ids conferidos no catálogo)
+- `src/shared/Config/PlayerData.luau` (new: nome do armazenamento, prazos, limite, jogador novo)
+- `src/server/Main.server.luau` (modified: cria a ProfileStore e o PlayerData, carrega e solta cada jogador)
+- `tests/unit/data/FakeStore.luau` (new: armazenamento falso)
+- `tests/unit/data/PlayerData.spec.luau` (new: 15 testes)
 
 ---
 
@@ -92,7 +98,7 @@
 **Required evidence**:
 - Logic: `tests/unit/data/PlayerData.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (15 testes; 92 ok no harness local, falta o print do Studio)
 
 ---
 
