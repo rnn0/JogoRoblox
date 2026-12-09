@@ -80,7 +80,7 @@
 **Required evidence**:
 - Logic: `tests/unit/catalog/CatalogMath.spec.luau` — must exist and pass
 
-**Status**: [x] Created — 5 testes; falta o print do Studio (`[Testes] 43 ok, 0 falharam`)
+**Status**: [x] Created — 5 testes; Studio 2026-12-09: `[Testes] 43 ok, 0 falharam` (`production/qa/evidence/story-002-formula-de-dano/studio-43-ok.png`)
 
 ---
 
