@@ -25,10 +25,12 @@ production/qa/
 
 ## Rodar os testes (no PC, com Roblox Studio)
 
-1. Uma vez: `rokit install` na pasta do projeto (instala rojo, selene, stylua e luau-lsp).
-2. `rojo build test.project.json -o build/test.rbxlx`
-3. Abrir `build/test.rbxlx` no Studio e apertar **Run** (não precisa de Play com personagem).
-4. O Output mostra `[Testes] N ok, M falharam (K arquivos de teste)`. Cada falha aparece antes, em amarelo, com `[Testes] FALHOU:`.
+1. Uma vez: instalar o Rokit (github.com/rojo-rbx/rokit, instalador do Windows) e reabrir o terminal (ou o GitHub Desktop) para ele aparecer.
+2. Uma vez: `rokit install` na pasta do projeto (instala rojo, selene, stylua e luau-lsp).
+3. Uma vez: `mkdir build` (a pasta `build/` fica fora do Git, e o Rojo não a cria sozinho).
+4. `rojo build test.project.json -o build/test.rbxlx`
+5. Abrir `build/test.rbxlx` no Studio e apertar **Run** (não precisa de Play com personagem).
+6. O Output mostra `[Testes] N ok, M falharam (K arquivos de teste)`. Cada falha aparece antes, em amarelo, com `[Testes] FALHOU:`.
 
 `0 arquivos de teste` não é aprovação: quer dizer que nenhum spec foi achado.
 
