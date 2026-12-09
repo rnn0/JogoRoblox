@@ -257,8 +257,8 @@ function RemoteGate.start(self: Internal, parent: Instance): Folder
 		remote.Parent = root
 		if channel == "Result" and self.sendResult == nil then
 			local result = remote :: RemoteEvent
-			self.sendResult = function(player: Player, kind: string, payload: any)
-				result:FireClient(player, kind, payload)
+			self.sendResult = function(player: Player, resultKind: string, payload: any)
+				result:FireClient(player, resultKind, payload)
 			end
 		end
 	end
