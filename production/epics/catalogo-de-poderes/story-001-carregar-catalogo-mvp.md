@@ -95,7 +95,7 @@
 **Required evidence**:
 - Logic: `tests/unit/catalog/CatalogValidator.spec.luau` — must exist and pass
 
-**Status**: [x] Created — 32 testes novos; falta o print do Studio (`[Testes] 37 ok, 0 falharam`)
+**Status**: [x] Created — 32 testes novos; Studio 2026-12-09: `[Testes] 37 ok, 0 falharam` (`production/qa/evidence/story-001-carregar-catalogo-mvp/studio-37-ok.png`)
 
 ---
 
