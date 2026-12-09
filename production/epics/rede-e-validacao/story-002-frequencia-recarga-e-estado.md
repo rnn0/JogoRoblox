@@ -65,7 +65,7 @@
 - `src/server/Main.server.luau` (modified: gate criado depois do PlayerData, relógio `GetServerTimeNow`, `forget` ao sair)
 - `tests/unit/net/TokenBucket.spec.luau` (new: 6 testes)
 - `tests/unit/net/Cooldowns.spec.luau` (new: 6 testes)
-- `tests/unit/net/RemoteGate.spec.luau` (modified: 10 testes novos de frequência e estado)
+- `tests/unit/net/RemoteGate.spec.luau` (modified: 12 testes novos de frequência, estado e canais só-servidor)
 
 ## QA Test Cases
 
@@ -92,7 +92,7 @@
 **Required evidence**:
 - Logic: `tests/unit/net/TokenBucket.spec.luau`, `tests/unit/net/Cooldowns.spec.luau` — must exist and pass
 
-**Status**: [x] Criado (22 testes novos; 116 ok no harness local, falta o print do Studio)
+**Status**: [x] Criado (24 testes novos; 118 ok no harness local; Studio 116 ok antes da revisão, falta o print novo)
 
 ---
 

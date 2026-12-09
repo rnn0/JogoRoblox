@@ -303,6 +303,26 @@ return function(t: TestKit.Kit)
 			t.expect(totalPoints(suspicion)):toBe(0)
 		end)
 
+		t.it("relógio que volta não soma pedidos antigos na janela de abuso", function()
+			local clock = 100
+			local gate, player, suspicion = newGate({
+				now = function(): number
+					return clock
+				end,
+			})
+			gate:handle("Combat.M1", (recorder()))
+
+			for _ = 1, 10 do
+				gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))
+			end
+			clock = 99.5
+			for _ = 1, 10 do
+				gate:process(player, "Combat.M1", table.pack(AIM, ORIGIN, PRESS_TIME))
+			end
+
+			t.expect(totalPoints(suspicion)):toBe(0)
+		end)
+
 		t.it("cada jogador e cada ação têm o próprio balde; forget esvazia o jogador", function()
 			local gate, player = newGate({
 				now = function(): number
@@ -381,6 +401,16 @@ return function(t: TestKit.Kit)
 			t.expect(gate:process(player, "Roll.Roll", table.pack(MvpCatalog.fragmentTypes[1].id))):toBe("ok")
 			t.expect(#m1Calls):toBe(0)
 			t.expect(totalPoints(suspicion)):toBe(0)
+		end)
+	end)
+
+	t.describe("RemoteGate canais só-servidor", function()
+		t.it("FireServer em State, Result ou Fx soma 1 de suspeita", function()
+			local gate, player, suspicion = newGate()
+
+			gate:rejectServerOnly(player, "Result")
+
+			t.expect(totalPoints(suspicion)):toBe(FORMAT_POINTS)
 		end)
 	end)
 

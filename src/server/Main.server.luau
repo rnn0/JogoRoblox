@@ -107,8 +107,8 @@ end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player: Player)
-	playerData:release(player)
 	remoteGate:forget(player)
+	playerData:release(player)
 end)
 for _, player in Players:GetPlayers() do
 	task.spawn(onPlayerAdded, player)
