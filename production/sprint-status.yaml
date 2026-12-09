@@ -30,11 +30,11 @@ stories:
     name: "Fórmula de dano de uma habilidade"
     file: "production/epics/catalogo-de-poderes/story-002-formula-de-dano.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 0.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-09"
   - id: "net-001"
     name: "NetSchema, remotes por ação e validadores de formato"
     file: "production/epics/rede-e-validacao/story-001-esquema-e-validadores.md"

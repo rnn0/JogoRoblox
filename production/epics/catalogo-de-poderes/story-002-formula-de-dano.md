@@ -1,7 +1,7 @@
 # Story 002: Fórmula de dano de uma habilidade
 
 > **Epic**: Catálogo de poderes
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
@@ -80,7 +80,7 @@
 **Required evidence**:
 - Logic: `tests/unit/catalog/CatalogMath.spec.luau` — must exist and pass
 
-**Status**: [x] Created — 5 testes; falta o print do Studio (`[Testes] 43 ok, 0 falharam`)
+**Status**: [x] Created — 5 testes; Studio 2026-12-09: `[Testes] 43 ok, 0 falharam` (`production/qa/evidence/story-002-formula-de-dano/studio-43-ok.png`)
 
 ---
 
@@ -88,3 +88,13 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md`
 - Unlocks: épico Combate (dano)
+
+## Completion Notes
+**Completed**: 2026-12-09
+**Criteria**: 3/3 passing
+**Deviations**: None
+**Test Evidence**: `tests/unit/catalog/CatalogMath.spec.luau` (5 testes); Studio `[Testes] 43 ok, 0 falharam` em `production/qa/evidence/story-002-formula-de-dano/studio-43-ok.png`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- none beyond the design
