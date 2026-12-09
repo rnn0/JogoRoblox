@@ -9,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local NetConfig = require(Shared:WaitForChild("Config"):WaitForChild("Net"))
+-- Used only for its type (`typeof(NetSchema)`); selene does not see type uses.
+-- selene: allow(unused_variable)
 local NetSchema = require(Shared:WaitForChild("NetSchema"))
 
 export type Channel = "State" | "Result" | "Fx"

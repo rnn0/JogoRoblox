@@ -13,6 +13,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+-- Used only for its type (`typeof(NetSchema)`); selene does not see type uses.
+-- selene: allow(unused_variable)
 local NetSchema = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NetSchema"))
 
 export type ProcessOutcome = "ok" | "rate" | "format" | "state" | "error"
