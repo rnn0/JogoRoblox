@@ -21,7 +21,7 @@ stories:
     name: "Projeto Rojo e catálogo do MVP carregando com validação"
     file: "production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""
