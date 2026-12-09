@@ -1,7 +1,7 @@
 # Story 001: PlayerData cria, carrega e valida o registro do jogador
 
 > **Epic**: Dados do jogador e salvamento
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
@@ -69,7 +69,7 @@
 - `src/shared/Config/PlayerData.luau` (new: nome do armazenamento, prazos, limite, jogador novo)
 - `src/server/Main.server.luau` (modified: cria a ProfileStore e o PlayerData, carrega e solta cada jogador)
 - `tests/unit/data/FakeStore.luau` (new: armazenamento falso)
-- `tests/unit/data/PlayerData.spec.luau` (new: 15 testes)
+- `tests/unit/data/PlayerData.spec.luau` (new: 17 testes)
 
 ---
 
@@ -98,7 +98,7 @@
 **Required evidence**:
 - Logic: `tests/unit/data/PlayerData.spec.luau` — must exist and pass
 
-**Status**: [x] Criado (17 testes; 94 ok no harness local, falta o print do Studio)
+**Status**: [x] Criado e passando (17 testes; Studio 94 ok, `production/qa/evidence/story-001-criar-carregar-e-validar/studio-94-ok.png`)
 
 ---
 
@@ -106,3 +106,20 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (projeto Rojo e catálogo para validar ids)
 - Unlocks: `production/epics/dados-do-jogador/story-002-falhas-ao-carregar.md`, `production/epics/dados-do-jogador/story-003-gravacao-importante.md`
+
+## Completion Notes
+**Completed**: 2026-12-09
+**Criteria**: 3/3 passing (nenhum adiado)
+**Deviations**: None
+**Test Evidence**: `tests/unit/data/PlayerData.spec.luau` (17 testes); print do Studio `production/qa/evidence/story-001-criar-carregar-e-validar/studio-94-ok.png` (94 ok, 0 falharam)
+**Reviewed by**: /code-review nesta sessão (roblox-specialist): APPROVED WITH SUGGESTIONS; sugestões 1, 2 e 4 aplicadas (PR #32). Para a story 002: prazo real de carregamento ~loadTimeout + 20 s, tentar `StartSessionAsync` de novo quando vier nil (corrida de sair e voltar), escutar `OnSessionEnd`.
+
+## Calls beyond the design
+- Versão da ProfileStore não confirmável (arquivo sem versão; ADR diz 1.0.3) — `src/packages/ProfileStore.luau` · kept 2026-12-09
+- Negativos viram 0 em qualquer ponto do registro, não só `currency` — `src/server/Data/Validation.luau` · kept 2026-12-09
+- `powerId`/`rarityId` desconhecido só vai para o log; nada é apagado — `src/server/Data/Validation.luau` · kept 2026-12-09
+- Registro de versão mais nova fica `ReadOnly`, sem mexer — `src/server/Data/PlayerData.luau` · kept 2026-12-09
+- Detalhes do modelo (poções, estatísticas, tabelas vazias) — `src/server/Data/Schema.luau` · kept 2026-12-09
+- Jogador que sai durante o carregamento termina em `Leaving` — `src/server/Data/PlayerData.luau` · kept 2026-12-09
+- Erro ao preparar o registro: volta como estava e o estado vira `Failed` — `src/server/Data/PlayerData.luau` · kept 2026-12-09
+- `getView` devolve nil enquanto `Loading` ou `Failed` — `src/server/Data/PlayerData.luau` · kept 2026-12-09
