@@ -133,6 +133,21 @@ local function fireChanged(self: Internal, player: Player)
 	end
 end
 
+-- Migrates, reconciles and validates a freshly loaded record in place.
+-- Returns "ReadOnly" for a record written by a newer server (left untouched), else "Loaded".
+local function prepare(self: Internal, player: Player, profile: ProfileLike): LoadState
+	local deps = self.deps
+	local currentVersion = deps.currentVersion or Schema.CURRENT_VERSION
+	local outcome = Migrations.run(profile.Data, currentVersion, deps.migrations or Migrations.steps, deps.log)
+	if outcome == "newer" then
+		-- A newer server wrote this record: change nothing (story data-003 refuses writes).
+		return "ReadOnly"
+	end
+	profile:Reconcile()
+	Validation.run(profile.Data, deps.catalog, deps.log, `UserId {player.UserId}`)
+	return "Loaded"
+end
+
 --- Starts the player's session, then migrates, reconciles and validates the record.
 --- Yields. Returns the state the player ends in.
 function PlayerData.loadAsync(self: Internal, player: Player): LoadState
@@ -148,7 +163,8 @@ function PlayerData.loadAsync(self: Internal, player: Player): LoadState
 	})
 
 	if session.leaving then
-		-- The player left while loading: let go of the lock and forget them.
+		-- The player left while loading. ProfileStore already lets go of the lock when
+		-- Cancel stops it; this covers a store adapter that hands the profile back anyway.
 		if profile then
 			profile:EndSession()
 		end
@@ -163,16 +179,18 @@ function PlayerData.loadAsync(self: Internal, player: Player): LoadState
 	session.profile = profile
 	profile:AddUserId(player.UserId)
 
-	local currentVersion = deps.currentVersion or Schema.CURRENT_VERSION
-	local outcome = Migrations.run(profile.Data, currentVersion, deps.migrations or Migrations.steps, deps.log)
-	if outcome == "newer" then
-		-- A newer server wrote this record: change nothing (story data-003 refuses writes).
-		session.state = "ReadOnly"
-	else
-		profile:Reconcile()
-		Validation.run(profile.Data, deps.catalog, deps.log, `UserId {player.UserId}`)
-		session.state = "Loaded"
+	-- Migrations, reconcile and validation run on the live table the autosave writes.
+	-- If any of them errors, put the record back as it was loaded, so a half-migrated
+	-- record is never saved, and end in Failed (the kick is story data-002).
+	local backup = deepCopy(profile.Data)
+	local ok, result = pcall(prepare, self, player, profile)
+	if not ok then
+		profile.Data = backup
+		deps.log(`[Dados] UserId {player.UserId}: erro ao preparar o registro, nada foi mudado: {tostring(result)}`)
+		session.state = "Failed"
+		return "Failed"
 	end
+	session.state = result :: LoadState
 
 	fireChanged(self, player)
 	return session.state
@@ -202,7 +220,7 @@ end
 --- A frozen copy of the record for reading (HUD, other systems). Never the saved table.
 function PlayerData.getView(self: Internal, player: Player): DataView?
 	local session = self.sessions[player]
-	if session == nil or session.profile == nil then
+	if session == nil or session.profile == nil or (session.state ~= "Loaded" and session.state ~= "ReadOnly") then
 		return nil
 	end
 	return deepFreeze(deepCopy(session.profile.Data))

@@ -28,7 +28,15 @@ end
 --- Fixes what can be fixed in place and logs the rest. `who` names the record in the log.
 function Validation.run(data: { [string]: any }, catalog: CatalogReader, log: (message: string) -> (), who: string)
 	clampNegatives(data)
-	for _, entry in data.ownedPowers do
+	if type(data.ownedPowers) ~= "table" then
+		log(`[Dados] {who}: ownedPowers não é uma lista ({typeof(data.ownedPowers)}), mantido como está`)
+		return
+	end
+	for index, entry in data.ownedPowers do
+		if type(entry) ~= "table" then
+			log(`[Dados] {who}: ownedPowers[{tostring(index)}] não é um poder ({typeof(entry)}), mantido como está`)
+			continue
+		end
 		if not catalog.isKnownPower(entry.powerId) then
 			log(`[Dados] {who}: powerId desconhecido "{tostring(entry.powerId)}" (uid {tostring(entry.uid)})`)
 		end

@@ -98,7 +98,7 @@
 **Required evidence**:
 - Logic: `tests/unit/data/PlayerData.spec.luau` — must exist and pass
 
-**Status**: [x] Criado (15 testes; 92 ok no harness local, falta o print do Studio)
+**Status**: [x] Criado (17 testes; 94 ok no harness local, falta o print do Studio)
 
 ---
 

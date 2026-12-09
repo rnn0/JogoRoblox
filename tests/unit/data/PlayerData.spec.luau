@@ -229,6 +229,24 @@ return function(t: TestKit.Kit)
 			t.expect(#(s.playerData:getView(s.player) :: any).ownedPowers):toBe(2)
 		end)
 
+		t.it("ownedPowers estragado não trava o carregamento e não é apagado", function()
+			local listaEstragada = savedRecord({ 5 :: any, power("u1", "espirito_punho", "raro") })
+			local naoLista = savedRecord({})
+			naoLista.ownedPowers = "x"
+			local a = setup({ [KEY] = listaEstragada })
+			local b = setup({ [KEY] = naoLista })
+
+			local stateA = a.playerData:loadAsync(a.player)
+			local stateB = b.playerData:loadAsync(b.player)
+
+			t.expect(stateA):toBe("Loaded")
+			t.expect(stateB):toBe("Loaded")
+			t.expect(#(a.playerData:getView(a.player) :: any).ownedPowers):toBe(2)
+			t.expect((b.playerData:getView(b.player) :: any).ownedPowers):toBe("x")
+			t.expect(#a.logs):toBe(1)
+			t.expect(#b.logs):toBe(1)
+		end)
+
 		t.it("campo novo do modelo que falta num registro antigo é preenchido", function()
 			local record = savedRecord({})
 			record.stats = nil
@@ -261,6 +279,28 @@ return function(t: TestKit.Kit)
 			t.expect(order):toEqual({ 1, 2 })
 			t.expect(view.schemaVersion):toBe(3)
 			t.expect(view.campoDaV3):toBe(true)
+		end)
+
+		t.it("migração com erro volta o registro como estava e termina em Failed", function()
+			local steps = {
+				[1] = function(data: any)
+					data.currency = "metade"
+					error("bug na migração")
+				end,
+			}
+			local record = savedRecord({ power("u1", "espirito_punho", "raro") })
+			record.currency = 40
+			local s = setup({ [KEY] = record }, { migrations = steps, currentVersion = 2 })
+
+			local state = s.playerData:loadAsync(s.player)
+			s.playerData:release(s.player)
+
+			local saved = s.store.saved[KEY]
+			t.expect(state):toBe("Failed")
+			t.expect(saved.currency):toBe(40)
+			t.expect(saved.schemaVersion):toBe(1)
+			t.expect(#saved.ownedPowers):toBe(1)
+			t.expect(#s.logs > 0):toBe(true)
 		end)
 
 		t.it("registro de versão mais nova fica Somente leitura e não é mexido", function()
