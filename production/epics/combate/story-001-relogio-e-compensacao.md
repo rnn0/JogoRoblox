@@ -61,6 +61,7 @@ src/server/Combat/LagComp.luau
 src/server/Combat/RttEstimator.luau
 src/server/Combat/PingService.luau
 src/server/Main.server.luau
+src/client/Main.client.luau
 tests/unit/combat/LagComp.spec.luau
 tests/unit/combat/RttEstimator.spec.luau
 
@@ -92,7 +93,7 @@ tests/unit/combat/RttEstimator.spec.luau
 **Required evidence**:
 - Logic: `tests/unit/combat/LagComp.spec.luau` e `tests/unit/combat/RttEstimator.spec.luau` — must exist and pass
 
-**Status**: [x] Criados (24 testes; 140 ok no harness local, aguardando Studio)
+**Status**: [x] Criados (25 testes; Studio 140 ok antes da revisão, 141 ok no harness local depois)
 
 ---
 

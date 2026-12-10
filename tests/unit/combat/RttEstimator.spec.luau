@@ -20,26 +20,29 @@ type Sent = { player: any, serverTime: number }
 local function newService(networkPing: number?)
 	local clock = { now = 0 }
 	local sent: { Sent } = {}
+	local player = ({ Name = "Tester" } :: any) :: Player
 	local service = PingService.new({
 		config = Config,
 		now = function(): number
 			return clock.now
 		end,
-		send = function(player: Player, serverTime: number)
-			table.insert(sent, { player = player, serverTime = serverTime })
+		getPlayers = function(): { Player }
+			return { player }
+		end,
+		send = function(target: Player, serverTime: number)
+			table.insert(sent, { player = target, serverTime = serverTime })
 		end,
 		networkPing = function(_player: Player): number?
 			return networkPing
 		end,
 	})
-	local player = ({ Name = "Tester" } :: any) :: Player
 	return service, player, clock, sent
 end
 
 -- Pings once at `at` and echoes back `rtt` seconds later.
 local function roundTrip(service: any, player: Player, clock: { now: number }, at: number, rtt: number)
 	clock.now = at
-	service:step({ player })
+	service:step()
 	clock.now = at + rtt
 	service:onEcho(player, at)
 end
@@ -72,13 +75,13 @@ return function(t: TestKit.Kit)
 
 	t.describe("PingService", function()
 		t.it("manda Ping a cada pingInterval, não a cada quadro", function()
-			local service, player, clock, sent = newService(nil)
+			local service, _player, clock, sent = newService(nil)
 			clock.now = 100
-			service:step({ player })
+			service:step()
 			clock.now = 101
-			service:step({ player })
+			service:step()
 			clock.now = 100 + Config.pingInterval
-			service:step({ player })
+			service:step()
 			t.expect(#sent):toBe(2)
 			t.expect(sent[1].serverTime):toBe(100)
 		end)
@@ -108,7 +111,7 @@ return function(t: TestKit.Kit)
 			roundTrip(service, player, clock, 0, 0)
 			local at = Config.rttWarmup + 1
 			clock.now = at
-			service:step({ player })
+			service:step()
 			clock.now = at + 0.1
 			service:onEcho(player, at - 1) -- invented time
 			t.expect(service:getRtt(player)):toBe(0)
@@ -123,6 +126,16 @@ return function(t: TestKit.Kit)
 			roundTrip(service, player, clock, 0, 0)
 			roundTrip(service, player, clock, Config.rttWarmup + 1, 0.2)
 			service:forget(player)
+			t.expect(service:getRtt(player)):toBe(0)
+		end)
+		t.it("depois do forget, o jogador que ainda aparece na lista não recebe Ping", function()
+			local service, player, clock, sent = newService(nil)
+			clock.now = 0
+			service:step()
+			service:forget(player)
+			clock.now = Config.pingInterval
+			service:step()
+			t.expect(#sent):toBe(1)
 			t.expect(service:getRtt(player)):toBe(0)
 		end)
 	end)
