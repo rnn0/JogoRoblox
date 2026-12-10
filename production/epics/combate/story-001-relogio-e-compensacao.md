@@ -1,12 +1,12 @@
 # Story 001: Relógio comum e compensação de lag
 
 > **Epic**: Combate
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: 2026-12-09
+> **Last Updated**: 2026-12-10
 
 ## Context
 
@@ -101,3 +101,18 @@ tests/unit/combat/RttEstimator.spec.luau
 
 - Depends on: `production/epics/rede-e-validacao/story-001-esquema-e-validadores.md`
 - Unlocks: `production/epics/combate/story-007-golpe-do-jogador.md`, `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`, `production/epics/personagem-e-controles/story-005-esquiva.md`
+
+## Completion Notes
+**Completed**: 2026-12-10
+**Criteria**: 4/4 passing (checagem da AC 4 no servidor publicado adiada para o playtest do Vertical Slice, risco aceito no ADR-0001)
+**Deviations**: None
+**Test Evidence**: tests/unit/combat/LagComp.spec.luau, tests/unit/combat/RttEstimator.spec.luau; Studio production/qa/evidence/story-001-relogio-e-compensacao/studio-2-ok.png (141 ok)
+**Reviewed by**: /code-review (roblox-specialist, achados conferidos) — APPROVED WITH SUGGESTIONS, 4 aplicadas no PR #38
+
+## Calls beyond the design
+- Aquecimento rttWarmup 5 s e amostra máxima rttMaxSample 5 s, vindos do protótipo (`src/shared/Config/LagComp.luau`) · kept 2026-12-10
+- Valores da esquiva (dodgeIFrames 0,4 s, perfectWindow 0,15 s, lateDodgeGrace 0,03 s) no LagCompConfig (`src/shared/Config/LagComp.luau`) · kept 2026-12-10
+- Limite pelo GetNetworkPing aplicado no rtt final, não em cada amostra (`src/server/Combat/PingService.luau` getRtt) · kept 2026-12-10
+- Um Ping para todos a cada 2 s no laço único do Heartbeat (`src/server/Main.server.luau`) · kept 2026-12-10
+- Eco repetido ou de serverTime antigo é ignorado sem marcar suspeita (`src/server/Combat/PingService.luau` onEcho) · kept 2026-12-10
+- No Studio o limite pelo GetNetworkPing fica desligado (`src/server/Main.server.luau`, RunService:IsStudio) · kept 2026-12-10
