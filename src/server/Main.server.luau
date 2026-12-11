@@ -28,6 +28,8 @@ local PlayerData = require(script.Parent:WaitForChild("Data"):WaitForChild("Play
 local Schema = require(script.Parent:WaitForChild("Data"):WaitForChild("Schema"))
 local LagCompConfig = require(Shared:WaitForChild("Config"):WaitForChild("LagComp"))
 local PingService = require(script.Parent:WaitForChild("Combat"):WaitForChild("PingService"))
+local CombatConfig = require(Shared:WaitForChild("Config"):WaitForChild("Combat"))
+local Health = require(script.Parent:WaitForChild("Combat"):WaitForChild("Health"))
 
 -- Power catalog (catalogo-de-poderes/001). A refused catalog shows in red in the
 -- Output; with no previous valid catalog the server cannot run.
@@ -129,9 +131,26 @@ remoteGate:handle("Net.Ping", function(player: Player, serverTime: number)
 	pingService:onEcho(player, serverTime)
 end)
 
+-- HP of every combat entity (combate/003, ADR-0007 §1). Players are registered
+-- when their character spawns (personagem/003); enemies by their own stories.
+local health = Health.new({
+	config = CombatConfig,
+	clock = function(): number
+		return workspace:GetServerTimeNow()
+	end,
+	mirror = function(id: number, hp: number, maxHp: number)
+		local player = Players:GetPlayerByUserId(id)
+		local character = if player then player.Character else nil
+		if character ~= nil then
+			Health.writeMirror(character, character:FindFirstChildOfClass("Humanoid"), hp, maxHp)
+		end
+	end,
+})
+
 -- The single server loop (ADR-0005). PerfMonitor:measure wraps it in a later story.
 RunService.Heartbeat:Connect(function()
 	pingService:step()
+	health:stepRegen(workspace:GetServerTimeNow())
 end)
 
 local function onPlayerAdded(player: Player)
