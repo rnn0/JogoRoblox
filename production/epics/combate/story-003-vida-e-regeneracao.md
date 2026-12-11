@@ -1,12 +1,12 @@
 # Story 003: Vida, regeneração e espelho para a tela
 
 > **Epic**: Combate
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-11
 
 ## Context
 
@@ -54,11 +54,10 @@
 
 ## Files
 
-- `src/server/Combat/Health.luau`
-- `src/shared/Config/Combat.luau`
-- `tests/unit/combat/Health.spec.luau`
-
----
+src/shared/Config/Combat.luau
+src/server/Combat/Health.luau
+src/server/Main.server.luau
+tests/unit/combat/Health.spec.luau
 
 ## QA Test Cases
 
@@ -85,7 +84,7 @@
 **Required evidence**:
 - Logic: `tests/unit/combat/Health.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (13 testes; 153 ok no harness local, aguardando Studio)
 
 ---
 

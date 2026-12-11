@@ -1,0 +1,45 @@
+--!strict
+--[[
+	CombatConfig (ADR-0007 Key Interfaces table; GDD combate formulas 1 and rule 13).
+	The values are defined in the GDD; this is only where they live. Never
+	hardcode these in code.
+]]
+
+local Combat = {
+	-- Player max HP (GDD combate formula 1): baseHp + hpPerLevel × (level − 1).
+	baseHp = 100,
+	hpPerLevel = 8,
+
+	-- Regeneration (GDD combate rule 13): after regenDelay s without taking damage,
+	-- heal regenRate × maxHp per second.
+	regenDelay = 6,
+	regenRate = 0.04,
+
+	-- Damage (story combate/005).
+	critChance = 0.05,
+	critMult = 1.5,
+
+	-- Kill credit (story combate/006): share of the target's max HP to earn the reward.
+	creditThreshold = 0.10,
+
+	-- Death and respawn (ADR-0007 §5).
+	respawnTime = 5,
+	spawnProtect = 1,
+	seaRescueDelay = 2,
+
+	-- Player stun and combat windows (ADR-0007 §2).
+	stunPlayerHeavy = 0.3,
+	stunWalkFactor = 0.30,
+	inCombatWindow = 5,
+	afkDamageWindow = 10,
+
+	-- Daily clock (ADR-0007 §7): Brasília, UTC−3.
+	dayOffsetHours = -3,
+
+	-- Quest drops (ADR-0007 §8). The lifetime is set by the Coletar story (GDD says 30 s).
+	dropPickupRange = 6,
+}
+
+export type CombatConfig = typeof(Combat)
+
+return table.freeze(Combat)
