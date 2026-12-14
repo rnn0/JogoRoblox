@@ -23,7 +23,9 @@ export type Deps = {
 	config: Config,
 	--- Server time (`workspace:GetServerTimeNow()`), used to stamp damage.
 	clock: () -> number,
-	--- Called after every change with the new hp and maxHp.
+	--- Called when the shown values change: hp rounded up to a whole number (0 only
+	--- when dead) and maxHp. Regeneration moves hp a little every frame; the
+	--- screen, and the network, only see whole-number steps.
 	mirror: (id: EntityId, hp: number, maxHp: number) -> (),
 }
 
@@ -42,6 +44,8 @@ type Entry = {
 	maxHp: number,
 	regenerates: boolean,
 	lastDamageAt: number?,
+	shownHp: number?,
+	shownMaxHp: number?,
 }
 
 type Internal = Health & {
@@ -80,7 +84,13 @@ function Health.new(deps: Deps): Health
 end
 
 local function changed(self: Internal, id: EntityId, entry: Entry)
-	self.deps.mirror(id, entry.hp, entry.maxHp)
+	local shown = math.ceil(entry.hp)
+	if shown == entry.shownHp and entry.maxHp == entry.shownMaxHp then
+		return
+	end
+	entry.shownHp = shown
+	entry.shownMaxHp = entry.maxHp
+	self.deps.mirror(id, shown, entry.maxHp)
 end
 
 --- Starts tracking an entity at full HP. `regenerates` (players) turns on the
@@ -124,16 +134,19 @@ function Health.subtract(self: Internal, id: EntityId, amount: number): number
 	if entry == nil then
 		return 0
 	end
+	if amount ~= amount then -- NaN would ruin hp for good
+		return entry.hp
+	end
 	entry.hp = math.max(entry.hp - math.max(amount, 0), 0)
 	entry.lastDamageAt = self.deps.clock()
 	changed(self, id, entry)
 	return entry.hp
 end
 
---- Heals up to max HP. A dead entity (hp 0) is not healed: respawning refills it.
+--- Heals up to max HP (NaN and amounts ≤ 0 are ignored). A dead entity (hp 0) is not healed: respawning refills it.
 function Health.heal(self: Internal, id: EntityId, amount: number)
 	local entry = self.entries[id]
-	if entry == nil or entry.hp <= 0 or entry.hp >= entry.maxHp or amount <= 0 then
+	if entry == nil or entry.hp <= 0 or entry.hp >= entry.maxHp or not (amount > 0) then
 		return
 	end
 	entry.hp = math.min(entry.hp + amount, entry.maxHp)

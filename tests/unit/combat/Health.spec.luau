@@ -169,4 +169,32 @@ return function(t: TestKit.Kit)
 			t.expect(values.Health):toBe(50)
 		end)
 	end)
+
+	t.describe("Health espelho e NaN", function()
+		t.it("regeneração manda ao espelho só os passos inteiros, arredondados para cima", function()
+			local health, _clock, mirrored = damagedPlayer(50, 0)
+			local before = mirrored.count
+			health:stepRegen(6)
+			for frame = 1, 60 do
+				health:stepRegen(6 + frame / 60)
+			end
+			-- 1 s a 4% de 172 = +6,88: 50 → 56,88, mostrado 57, em 7 escritas e não 60
+			t.expect(mirrored.hp):toBe(57)
+			t.expect(mirrored.count - before):toBe(7)
+		end)
+
+		t.it("vida entre 0 e 1 aparece como 1, não como 0", function()
+			local health, _clock, mirrored = newHealth()
+			health:register(ID, 100, true)
+			health:subtract(ID, 99.7)
+			t.expect(mirrored.hp):toBe(1)
+		end)
+
+		t.it("dano ou cura NaN não mudam a vida", function()
+			local health = damagedPlayer(50, 0)
+			health:subtract(ID, 0 / 0)
+			health:heal(ID, 0 / 0)
+			t.expect((health:get(ID))):toBe(50)
+		end)
+	end)
 end
