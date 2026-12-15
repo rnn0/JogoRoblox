@@ -27,7 +27,7 @@ local Combat = {
 	awakenMult = 1.5,
 
 	-- Strikes of one player waiting for their windup (story combate/007).
-	maxPendingStrikes = 3,
+	maxPendingStrikes = 12, -- the biggest ability has 10 hits (Tempo Parado)
 
 	-- Kill credit (story combate/006): share of the target's max HP to earn the reward.
 	creditThreshold = 0.10,

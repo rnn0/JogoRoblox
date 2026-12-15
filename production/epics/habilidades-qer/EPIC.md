@@ -35,9 +35,9 @@ Cada poder tem um **M1** (combo de 4 golpes) e **3 habilidades** em Q, E e R. Um
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | [Ciclo de uma habilidade (preparar, sair, recarregar)](story-001-ciclo-da-habilidade.md) | Logic | Ready | ADR-0003 |
+| 001 | [Ciclo de uma habilidade (preparar, sair, recarregar)](story-001-ciclo-da-habilidade.md) | Logic | In Review | ADR-0003 |
 | 002 | [Números dos 4 poderes e orçamento de dano](story-002-numeros-dos-4-poderes.md) | Logic | Ready | ADR-0006 |
-| 003 | [Golpes, golpes de muitos acertos e área no alvo](story-003-golpes-e-area-no-alvo.md) | Logic | Ready | ADR-0001 |
+| 003 | [Golpes, golpes de muitos acertos e área no alvo](story-003-golpes-e-area-no-alvo.md) | Logic | In Review | ADR-0001 |
 | 004 | [Projéteis simulados no servidor](story-004-projeteis.md) | Logic | Ready | ADR-0001 |
 | 005 | [Avanços (Investida e Perfuração Total)](story-005-avancos.md) | Integration | Ready | ADR-0004 |
 | 006 | [Tempo Parado e Lento](story-006-tempo-parado-e-lento.md) | Logic | Ready | ADR-0007 |

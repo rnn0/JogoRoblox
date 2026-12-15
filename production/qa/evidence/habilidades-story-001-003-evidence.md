@@ -1,0 +1,15 @@
+# Habilidades Q/E/R: ciclo (001) e golpes (003): o que testar no Studio
+
+Build: `rojo build default.project.json -o jogo.rbxlx`, abrir no Studio, F5 (Play).
+Sem poder sorteado, o jogo usa o primeiro poder do catálogo (Guardião de Punho, Comum). Para testar outros poderes: rolar, equipar e apertar 1/2/3.
+
+- [ ] Aparece uma barra com Q, E e R (nome da habilidade) no rodapé.
+- [ ] Q (Rajada): sai uma caixa turquesa, e o inimigo leva 8 golpes de 6 em 1,2 s; só o último o atordoa/empurra.
+- [ ] E (Soco Distante): sai uma faixa longa depois de ~0,25 s, 30 de dano.
+- [ ] Apertar Q de novo antes de 6 s não faz nada, e a barra mostra o tempo que falta.
+- [ ] Durante o preparo, clicar (M1) e apertar outra tecla não faz nada.
+- [ ] Shift durante o preparo cancela a habilidade (nenhum golpe sai), e a recarga continua.
+- [ ] Trocar de poder (1/2/3): as recargas são separadas por poder.
+- [ ] Saída do Output sem erro vermelho.
+
+Ainda NÃO existem (histórias 004-007): projétil andando, avanço do personagem, congelar o tempo, escudo, Contra-ataque (R do Guardião de Punho dá "unsupported"). Lâminas Suspensas, Punho Foguete, Investida e Perfuração Total acertam a faixa de uma vez, provisório.

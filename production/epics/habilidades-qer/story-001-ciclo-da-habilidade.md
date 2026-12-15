@@ -1,12 +1,12 @@
 # Story 001: Ciclo de uma habilidade (preparar, sair, recarregar)
 
 > **Epic**: Habilidades Q/E/R
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -79,3 +79,16 @@
 
 - Depends on: `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`; `production/epics/combate/story-004-estados-de-combate.md`; `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md`
 - Unlocks: `production/epics/habilidades-qer/story-003-golpes-e-area-no-alvo.md` a `story-007-escudo-e-contra-ataque.md`
+
+## Files
+- src/server/Combat/AbilityState.luau
+- src/server/Main.server.luau (Combat.Ability, trava do M1, cancelar com esquiva)
+- src/shared/Input/ActionGate.luau (esquiva pode cancelar o preparo)
+- tests/unit/combat/AbilityState.spec.luau
+
+## Completion Notes
+Feito em modo automático (Renan, 2026-12-15); revisão: self, no independent review. Falta a conferência no Studio (production/qa/evidence/habilidades-qer 001/003 evidence). Atordoamento não cancela o preparo ainda (só a morte e a esquiva).
+
+## Calls beyond the design
+- A esquiva cancela a habilidade em preparo (GDD Habilidades regra 3 e esta história); o GDD de Personagem dizia o contrário e foi ajustado · aguardando revisão
+- Recarga por `poder.tecla`, gasta ao aceitar, mesmo se a esquiva cancelar · aguardando revisão

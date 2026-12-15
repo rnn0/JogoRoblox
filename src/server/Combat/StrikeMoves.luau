@@ -76,4 +76,73 @@ function StrikeMoves.m1(loadout: Loadout, step: number, comboLength: number, awa
 	}
 end
 
+--- What one use of an ability does (story habilidades-qer/001 and 003).
+export type AbilityPlan = {
+	--- Id for the cooldown: `<powerId>.<key>` (cooldowns are separate per power).
+	cooldownKey: string,
+	cooldown: number,
+	--- One move per hit; `windup` of each already includes the spacing of the hits.
+	moves: { PlayerStrike.Move },
+	--- Seconds after the press that the first hit lands (the dodge may still cancel before it).
+	firstHitAfter: number,
+	--- Seconds after the press that the last hit lands (the player is busy until then).
+	endsAfter: number,
+}
+
+export type AbilityTiming = {
+	hitSpan: { [string]: number },
+	defaultSpan: number,
+	lightReaction: { [string]: boolean },
+}
+
+--- The plan for the ability `key` (Q/E/R) of the loadout, or nil and why:
+--- "unknown" (no such key) or "unsupported" (counter-attack, no area: not built yet).
+--- Projectiles and dashes are provisional: they hit their line at once, without travelling.
+function StrikeMoves.ability(
+	loadout: Loadout,
+	key: string,
+	awakenMult: number,
+	timing: AbilityTiming
+): (AbilityPlan?, string?)
+	local ability = nil
+	for _, candidate in loadout.power.abilities do
+		if candidate.key == key then
+			ability = candidate
+			break
+		end
+	end
+	if ability == nil then
+		return nil, "unknown"
+	end
+	local shape = ability.shape
+	if ability.kind == "contra-ataque" or shape == nil then
+		return nil, "unsupported"
+	end
+	local id = `{loadout.power.id}.{key}`
+	local hits = math.max(1, ability.hits)
+	local interval = if hits > 1 then (timing.hitSpan[id] or timing.defaultSpan) / hits else 0
+	local amount =
+		CatalogMath.abilityDamage(ability.baseDamage, loadout.rarityMult, if loadout.awakened then awakenMult else 1)
+	local light = timing.lightReaction[id] == true
+	local moves: { PlayerStrike.Move } = {}
+	for hit = 1, hits do
+		local last = hit == hits
+		moves[hit] = {
+			abilityId = id,
+			shape = shape,
+			baseAmount = amount,
+			reaction = if light then "leve" elseif last then "pesado" else "nenhuma",
+			windup = ability.windup + (hit - 1) * interval,
+		}
+	end
+	return {
+		cooldownKey = id,
+		cooldown = ability.cooldown,
+		moves = moves,
+		firstHitAfter = ability.windup,
+		endsAfter = moves[hits].windup,
+	},
+		nil
+end
+
 return StrikeMoves
