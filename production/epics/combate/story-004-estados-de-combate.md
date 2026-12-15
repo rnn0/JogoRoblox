@@ -1,12 +1,12 @@
 # Story 004: Estados de combate no servidor
 
 > **Epic**: Combate
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -54,10 +54,11 @@
 
 ## Files
 
-- `src/server/Combat/CombatState.luau`
-- `tests/unit/combat/CombatState.spec.luau`
-
----
+src/server/Combat/CombatState.luau
+src/server/Net/RemoteGate.luau
+src/shared/NetSchema.luau
+src/server/Main.server.luau
+tests/unit/combat/CombatState.spec.luau
 
 ## QA Test Cases
 
@@ -83,7 +84,7 @@
 **Required evidence**:
 - Logic: `tests/unit/combat/CombatState.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (9 testes; 165 ok no harness local; Studio ainda não rodado)
 
 ---
 
@@ -91,3 +92,18 @@
 
 - Depends on: `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`
 - Unlocks: `production/epics/combate/story-005-dano-e-critico.md`, `production/epics/personagem-e-controles/story-004-bloqueios-por-estado.md`, `production/epics/personagem-e-controles/story-005-esquiva.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (testes de unidade; borda de 5,0 s anotada abaixo)
+**Deviations**: ADVISORY — `isStunned` e `refusedWhenStunned` são extensões do RemoteGate/NetSchema que o ADR-0003 não nomeia (a regra vem do ADR-0007 §2); os motivos de Denied agora incluem `stunned`.
+**Test Evidence**: tests/unit/combat/CombatState.spec.luau (9 testes); 165 ok no harness local; print do Studio ainda não enviado
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Exatamente 5,0 s depois do dano já está fora de combate (`inCombat` usa `<`) (`src/server/Combat/CombatState.luau`) · aguardando revisão
+- Quando o atordoamento acaba o estado volta a Free, no `step` do laço (`CombatState.step`) · aguardando revisão
+- Quem está Dead não é atordoado; outro estado que não Stunned encerra o atordoamento (`CombatState.applyStun`/`setState`) · aguardando revisão
+- Só Combat.M1, Combat.Ability e Combat.Dodge são recusados quando atordoado; ações de interface passam (`src/shared/NetSchema.luau`) · aguardando revisão
+- Motivo do Denied atordoado = `stunned` (`src/server/Net/RemoteGate.luau`) · aguardando revisão
+- Main guarda os modelos de todas as entidades num só `entityModels`, usado pelo espelho de vida e pelos atributos de estado (`src/server/Main.server.luau`) · aguardando revisão
