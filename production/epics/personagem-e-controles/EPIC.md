@@ -33,7 +33,7 @@ O jogador usa o **próprio avatar do Roblox** como lutador (o art bible pede um 
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | [Mira pelo mouse e valores dos controles](story-001-mira-e-valores.md) | Logic | Ready | ADR-0003 |
+| 001 | [Mira pelo mouse e valores dos controles](story-001-mira-e-valores.md) | Logic | Complete | ADR-0003 |
 | 002 | [Combo M1 e fila de entrada](story-002-combo-e-fila.md) | Logic | Ready | ADR-0001 |
 | 003 | [Personagem, câmera e renascer](story-003-personagem-camera-e-renascer.md) | Integration | Ready | ADR-0007 |
 | 004 | [Atordoado, menu e preparando no cliente](story-004-bloqueios-por-estado.md) | Logic | Ready | ADR-0007 |
