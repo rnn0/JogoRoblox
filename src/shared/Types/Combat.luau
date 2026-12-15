@@ -30,4 +30,18 @@ export type DamageOutcome = {
 	killed: boolean,
 }
 
+--- What the `Killed` signal carries (ADR-0007 §4, story combate/006).
+export type KillInfo = {
+	targetId: EntityId,
+	--- "enemy" | "elite" | "boss" (the enemy data decides).
+	kind: string,
+	--- UserId of whoever landed the last processed hit, if a player.
+	killerUserId: number?,
+	--- UserIds with credit: still on the server, damage >= creditThreshold of max HP.
+	creditUserIds: { number },
+	position: Vector3,
+	--- Server clock (GetServerTimeNow) at the kill.
+	at: number,
+}
+
 return {}
