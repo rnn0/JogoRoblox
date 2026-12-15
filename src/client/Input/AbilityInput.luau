@@ -9,6 +9,7 @@
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Aim = require(Shared:WaitForChild("Input"):WaitForChild("Aim"))
 local AbilityArea = require(Shared:WaitForChild("Input"):WaitForChild("AbilityArea"))
+local ProjectileFan = require(Shared:WaitForChild("Input"):WaitForChild("ProjectileFan"))
 local CatalogTypes = require(Shared:WaitForChild("Catalog"):WaitForChild("CatalogTypes"))
 
 export type Deps = {
@@ -27,6 +28,8 @@ export type Deps = {
 	minAreaTime: number,
 	--- Seconds a defense (counter, shield) lasts, by `<powerId>.<key>`; they get a glow instead of an area.
 	defenseTime: (id: string) -> number?,
+	--- Dash of an ability (speed studs/s, seconds), by `<powerId>.<key>`.
+	dashOf: (id: string) -> { speed: number, duration: number }?,
 	--- ActionGate says an ability may start.
 	canUse: () -> boolean,
 	onResult: (handler: (kind: string, payload: any) -> ()) -> (),
@@ -94,6 +97,61 @@ local function draw(
 	game:GetService("Debris"):AddItem(part, time)
 end
 
+-- Draws the blades flying (the server does the real hit test).
+local function flyProjectiles(
+	deps: Deps,
+	power: CatalogTypes.Power,
+	ability: CatalogTypes.Ability,
+	root: BasePart,
+	aimDir: Vector3
+)
+	local projectile = ability.projectile
+	local shape = ability.shape
+	if projectile == nil or shape == nil or shape.kind ~= "linha" then
+		return
+	end
+	local range = shape.length
+	local time = range / projectile.speed
+	for _, dir in ProjectileFan.directions(aimDir, projectile.count, projectile.spreadDeg) do
+		local part = Instance.new("Part")
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Material = Enum.Material.Neon
+		part.Color = deps.color(power)
+		part.Size = Vector3.new(0.7, 0.7, 2.5)
+		local start = root.Position
+		part.CFrame = CFrame.lookAt(start, start + dir)
+		part.Parent = workspace
+		game:GetService("TweenService")
+			:Create(
+				part,
+				TweenInfo.new(time, Enum.EasingStyle.Linear),
+				{ CFrame = CFrame.lookAt(start + dir * range, start + dir * (range + 1)) }
+			)
+			:Play()
+		game:GetService("Debris"):AddItem(part, time)
+	end
+end
+
+-- The dash: a short push of the character along the aim, like the dodge.
+local function dash(root: BasePart, aimDir: Vector3, speed: number, duration: number)
+	local attachment = Instance.new("Attachment")
+	attachment.Parent = root
+	local velocity = Instance.new("LinearVelocity")
+	velocity.Attachment0 = attachment
+	velocity.RelativeTo = Enum.ActuatorRelativeTo.World
+	velocity.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	velocity.PrimaryTangentAxis = Vector3.new(1, 0, 0)
+	velocity.SecondaryTangentAxis = Vector3.new(0, 0, 1)
+	velocity.PlaneVelocity = Vector2.new(aimDir.X * speed, aimDir.Z * speed)
+	velocity.MaxForce = 100000 -- finite on purpose (control manifest)
+	velocity.Parent = root
+	game:GetService("Debris"):AddItem(velocity, duration)
+	game:GetService("Debris"):AddItem(attachment, duration)
+end
+
 local function press(self: Internal, slot: string)
 	local deps = self.deps
 	local power = deps.power()
@@ -127,6 +185,18 @@ local function press(self: Internal, slot: string)
 	self.preparingUntil = now + windup
 	if ability.shape ~= nil then
 		draw(deps, power, ability.shape, root, aimDir, math.max(windup, deps.minAreaTime) + 0.1)
+	end
+	local dashSpec = deps.dashOf(cooldownKey)
+	if ability.projectile ~= nil or dashSpec ~= nil then
+		task.delay(windup, function()
+			if root.Parent == nil then
+				return
+			end
+			flyProjectiles(deps, power, ability, root, aimDir)
+			if dashSpec ~= nil then
+				dash(root, aimDir, dashSpec.speed, dashSpec.duration)
+			end
+		end)
 	end
 	local defenseTime = deps.defenseTime(cooldownKey)
 	if defenseTime ~= nil and character ~= nil then

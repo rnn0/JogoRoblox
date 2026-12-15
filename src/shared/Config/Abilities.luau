@@ -37,6 +37,13 @@ local Abilities = {
 		["broca_nucleo.E"] = { kind = "shield", duration = 2.0, reduction = 0.5 },
 	} :: { [string]: { kind: string, duration: number, reduction: number } },
 
+	-- Dashes: the client moves the character (its own physics) right after the windup;
+	-- the server hits everyone on the path (`linha` shape of the ability).
+	dashes = {
+		["broca_espiral.Q"] = { speed = 70, duration = 0.4 },
+		["broca_nucleo.R"] = { speed = 30, duration = 0.4 },
+	} :: { [string]: { speed: number, duration: number } },
+
 	-- An ability with no windup still shows its area this long (GDD rule 2).
 	minAreaTime = 0.15,
 }

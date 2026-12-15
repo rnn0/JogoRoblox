@@ -1,12 +1,12 @@
 # Story 005: Avanços (Investida e Perfuração Total)
 
 > **Epic**: Habilidades Q/E/R
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -80,3 +80,13 @@
 
 - Depends on: `production/epics/habilidades-qer/story-001-ciclo-da-habilidade.md`; `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md`; `production/epics/personagem-e-controles/story-005-esquiva.md`
 - Unlocks: `production/epics/habilidades-qer/story-008-areas-visiveis-e-teste.md`
+
+## Files
+- src/shared/Config/Abilities.luau (dashes), src/client/Input/AbilityInput.luau, src/client/Main.client.luau
+
+## Completion Notes
+Modo automático; revisão: self, no independent review. Investida (28 studs) e Perfuração Total (12 studs): o cliente empurra o personagem logo depois do preparo e o servidor acerta toda a faixa à frente no mesmo instante. Falta: folga de movimento para o MovementGuard (ainda não ligado) e conferir no Studio.
+
+## Calls beyond the design
+- Perfuração Total anda 30 studs/s por 0,4 s (12 studs) · aguardando revisão
+- A faixa inteira é acertada de uma vez no fim do preparo, não conforme o personagem avança · aguardando revisão

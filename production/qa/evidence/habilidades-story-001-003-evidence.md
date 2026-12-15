@@ -27,3 +27,11 @@ Para testar, role até sair o Guardião do Tempo (ou equipe-o) e aperte R perto 
 - [ ] R sem inimigo atacando: nada acontece e a recarga de 8 s corre.
 - [ ] Dois golpes juntos: só o primeiro é anulado.
 - [ ] E (Núcleo, com escudo): metade do dano por 2 s; esquivar não tira o escudo.
+
+## Projéteis (004) e avanços (005)
+- [ ] Guardião do Tempo, Q (Lâminas): 5 lâminas em leque saem depois de ~0,15 s; num inimigo parado acertam umas 3 (10 cada).
+- [ ] Núcleo Espiral, Q (Punho Foguete): atravessa e acerta dois inimigos em fila (28 cada).
+- [ ] Projétil que bate numa parede não machuca quem está atrás.
+- [ ] Shift antes de a lâmina sair cancela o disparo.
+- [ ] Broca Espiral, Q (Investida): o personagem avança ~28 studs e quem está no caminho leva 18.
+- [ ] Núcleo Espiral, R (Perfuração Total): avança ~12 studs, 4 golpes de 14.
