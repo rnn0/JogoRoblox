@@ -111,10 +111,13 @@ return function(t: TestKit.Kit)
 			t.expect(plan.moves[1].baseAmount):toBe(45)
 		end)
 
-		t.it("Contra-ataque ainda não existe; tecla desconhecida também falha", function()
-			local plan, why = StrikeMoves.ability(loadoutOf("comum", 0), "R", 1.5, timing)
-			t.expect(plan):toBe(nil)
-			t.expect(why):toBe("unsupported")
+		t.it("Contra-ataque: janela de 1 s, 40 de dano, sem golpes; tecla desconhecida falha", function()
+			local plan = StrikeMoves.ability(loadoutOf("comum", 0), "R", 1.5, timing) :: StrikeMoves.AbilityPlan
+			t.expect(#plan.moves):toBe(0)
+			t.expect((plan.defense :: StrikeMoves.Defense).kind):toBe("counter")
+			t.expect((plan.defense :: StrikeMoves.Defense).amount):toBe(40)
+			t.expect(plan.endsAfter):toBe(1)
+			t.expect(plan.cooldown):toBe(8)
 			local _, other = StrikeMoves.ability(loadoutOf("comum", 0), "X", 1.5, timing)
 			t.expect(other):toBe("unknown")
 		end)
@@ -139,6 +142,17 @@ return function(t: TestKit.Kit)
 			local slow = StrikeMoves.ability(tempo, "E", 1.5, timing) :: StrikeMoves.AbilityPlan
 			t.expect((slow.moves[1].effect :: any).kind):toBe("slow")
 			t.expect((slow.moves[1].effect :: any).factor):toBe(0.6)
+		end)
+
+		t.it("Escudo Giratório: 4 × 6 em 2 s e escudo de 50% por 2 s", function()
+			local nucleo = { power = Catalog.powers[4], rarityMult = 1, awakened = false } :: StrikeMoves.Loadout
+			local plan = StrikeMoves.ability(nucleo, "E", 1.5, timing) :: StrikeMoves.AbilityPlan
+			t.expect(#plan.moves):toBe(6)
+			t.expect(plan.moves[1].baseAmount):toBe(4)
+			local defense = plan.defense :: StrikeMoves.Defense
+			t.expect(defense.kind):toBe("shield")
+			t.expect(defense.reduction):toBe(0.5)
+			t.expect(defense.duration):toBe(2)
 		end)
 	end)
 end

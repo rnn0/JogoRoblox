@@ -65,6 +65,8 @@ export type Deps = {
 	grace: (playerId: number) -> number,
 	dodgeTime: (playerId: number) -> number?,
 	perfectDodge: (playerId: number) -> (),
+	--- A counter-attack of the player swallows the strike (true = annulled).
+	counter: ((enemy: number, playerId: number, strikeTime: number) -> boolean)?,
 	--- Size of a player's body for the hit tests.
 	playerSize: Vector3,
 	areaScale: number,
@@ -329,6 +331,7 @@ function EnemyWorld.new(deps: Deps): EnemyWorld
 				fromPlayer = false,
 			})
 		end,
+		counter = deps.counter,
 		perfectDodge = deps.perfectDodge,
 	})
 	return self :: EnemyWorld

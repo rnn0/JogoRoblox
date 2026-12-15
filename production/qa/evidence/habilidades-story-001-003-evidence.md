@@ -21,3 +21,9 @@ Para testar, role até sair o Guardião do Tempo (ou equipe-o) e aperte R perto 
 - [ ] Quando o tempo volta, a vida deles cai de uma vez e eles são empurrados.
 - [ ] Logo depois não dá para congelar o mesmo inimigo por 4 s.
 - [ ] E (Soco Temporal) deixa o inimigo mais lento por 2 s.
+
+## Contra-ataque (R do Guardião de Punho) e Escudo Giratório (E do Núcleo), história 007
+- [ ] R (Punho): brilho por 1 s; se um inimigo atacar nesse tempo, você não leva dano e ele leva 40 e fica atordoado.
+- [ ] R sem inimigo atacando: nada acontece e a recarga de 8 s corre.
+- [ ] Dois golpes juntos: só o primeiro é anulado.
+- [ ] E (Núcleo, com escudo): metade do dano por 2 s; esquivar não tira o escudo.

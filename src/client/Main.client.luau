@@ -130,6 +130,10 @@ local abilities = AbilityInput.new({
 	end,
 	lineHeight = LagCompConfig.lineHeight,
 	minAreaTime = AbilitiesConfig.minAreaTime,
+	defenseTime = function(id: string): number?
+		local defense = AbilitiesConfig.defenses[id]
+		return if defense ~= nil then defense.duration else nil
+	end,
 	canUse = function(): boolean
 		return ActionGate.can("ability", snapshot(), serverNow())
 	end,

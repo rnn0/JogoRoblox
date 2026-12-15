@@ -23,6 +23,8 @@ export type Deps = {
 	inArea: (enemy: EnemyId, playerId: number, at: number) -> boolean,
 	--- The strike lands: the caller runs `Damage.apply`.
 	hit: (enemy: EnemyId, playerId: number, strikeTime: number) -> (),
+	--- A counter-attack may swallow the strike (it also deals its own damage). True = annulled.
+	counter: ((enemy: EnemyId, playerId: number, strikeTime: number) -> boolean)?,
 	--- The dodge was perfect: the caller fires PerfectDodge and resets the dodge cooldown.
 	perfectDodge: (playerId: number) -> (),
 }
@@ -110,6 +112,9 @@ local function decide(self: Internal, item: Item)
 			end
 			return
 		end
+	end
+	if deps.counter ~= nil and deps.counter(item.enemy, playerId, item.strikeTime) then
+		return
 	end
 	deps.hit(item.enemy, playerId, item.strikeTime)
 end

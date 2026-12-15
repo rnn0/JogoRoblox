@@ -87,6 +87,18 @@ export type AbilityPlan = {
 	firstHitAfter: number,
 	--- Seconds after the press that the last hit lands (the player is busy until then).
 	endsAfter: number,
+	--- Defense given by the ability (counter window or shield), if any.
+	defense: Defense?,
+}
+
+--- A counter window or a shield (habilidades-qer rule 8).
+export type Defense = {
+	kind: string,
+	duration: number,
+	--- Share of the damage a shield removes.
+	reduction: number,
+	--- Damage the counter-attack answers with (rarity and awaken included).
+	amount: number,
 }
 
 export type AbilityTiming = {
@@ -94,6 +106,7 @@ export type AbilityTiming = {
 	defaultSpan: number,
 	lightReaction: { [string]: boolean },
 	effects: { [string]: { kind: string, duration: number, factor: number } },
+	defenses: { [string]: { kind: string, duration: number, reduction: number } },
 }
 
 --- The plan for the ability `key` (Q/E/R) of the loadout, or nil and why:
@@ -116,10 +129,31 @@ function StrikeMoves.ability(
 		return nil, "unknown"
 	end
 	local shape = ability.shape
-	if ability.kind == "contra-ataque" or shape == nil then
+	local id = `{loadout.power.id}.{key}`
+	local rarityAwaken = if loadout.awakened then awakenMult else 1
+	local defense = timing.defenses[id]
+	if ability.kind == "contra-ataque" then
+		if defense == nil then
+			return nil, "unsupported"
+		end
+		return {
+			cooldownKey = id,
+			cooldown = ability.cooldown,
+			moves = {},
+			firstHitAfter = 0,
+			endsAfter = defense.duration,
+			defense = {
+				kind = defense.kind,
+				duration = defense.duration,
+				reduction = 0,
+				amount = CatalogMath.abilityDamage(ability.baseDamage, loadout.rarityMult, rarityAwaken),
+			},
+		},
+			nil
+	end
+	if shape == nil then
 		return nil, "unsupported"
 	end
-	local id = `{loadout.power.id}.{key}`
 	local hits = math.max(1, ability.hits)
 	local interval = if hits > 1 then (timing.hitSpan[id] or timing.defaultSpan) / hits else 0
 	local amount =
@@ -142,7 +176,10 @@ function StrikeMoves.ability(
 		cooldown = ability.cooldown,
 		moves = moves,
 		firstHitAfter = ability.windup,
-		endsAfter = moves[hits].windup,
+		endsAfter = math.max(moves[hits].windup, if defense ~= nil then defense.duration else 0),
+		defense = if defense ~= nil
+			then { kind = defense.kind, duration = defense.duration, reduction = defense.reduction, amount = 0 }
+			else nil,
 	},
 		nil
 end
