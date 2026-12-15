@@ -26,6 +26,10 @@ local Combat = {
 	-- Awakened damage multiplier (GDD treino-e-despertar rule 6, Catálogo formula 1).
 	awakenMult = 1.5,
 
+	-- Time control (GDD habilidades-qer rule 9).
+	freezeImmunity = 4, -- seconds immune to freezing after time returns
+	bossSlowFactor = 0.5, -- speed of a boss "frozen" (it only slows)
+
 	-- Strikes of one player waiting for their windup (story combate/007).
 	maxPendingStrikes = 12, -- the biggest ability has 10 hits (Tempo Parado)
 

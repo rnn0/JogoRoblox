@@ -32,6 +32,8 @@ export type Body = {
 	face: (self: Body, direction: Vector3) -> (),
 	--- Awake: the server simulates it. Asleep: frozen in place.
 	setAwake: (self: Body, awake: boolean) -> (),
+	--- Walking speed as a share of normal (0 = stopped, time control).
+	setSpeedFactor: ((self: Body, factor: number) -> ())?,
 	--- Shoves the body: `horizontal` studs/s along `direction` (flat) and `up` studs/s.
 	push: (self: Body, direction: Vector3, horizontal: number, up: number) -> (),
 }
@@ -107,6 +109,8 @@ export type EnemyHandle = {
 	strike: (self: EnemyHandle) -> Strike?,
 	--- Brain mode, for the camp's alert and the specs.
 	mode: (self: EnemyHandle) -> EnemyBrain.Mode,
+	--- Time control: 0 stops the enemy and pauses its warning, 0.6 is a 40% slow, 1 normal.
+	setTimeScale: (self: EnemyHandle, factor: number, now: number) -> (),
 	--- Dead or removed: ends any warning and clears the brain.
 	cleanup: (self: EnemyHandle) -> (),
 }
@@ -117,6 +121,7 @@ type Internal = EnemyHandle & {
 	--- A light hit past the cancel point landed during this warning: the strike goes out.
 	keepStrike: boolean,
 	lastStrike: Strike?,
+	timeScale: number,
 }
 
 local EnemyHandle = {}
@@ -156,6 +161,7 @@ function EnemyHandle.new(deps: Deps): EnemyHandle
 		winding = false,
 		keepStrike = false,
 		lastStrike = nil,
+		timeScale = 1,
 	}
 	return setmetatable(self, EnemyHandle) :: any
 end
@@ -241,6 +247,9 @@ local function startAttack(self: Internal, direction: Vector3, now: number)
 		size = size,
 		duration = attack.windup,
 	}, now)
+	if self.timeScale < 1 then
+		deps.telegraph:setRate(deps.id, self.timeScale, now)
+	end
 end
 
 -- The warning of this enemy has ended long enough ago: the strike is done.
@@ -263,8 +272,24 @@ local function checkStrikeDone(self: Internal, now: number)
 	end
 end
 
+function EnemyHandle.setTimeScale(self: Internal, factor: number, now: number)
+	local deps = self.deps
+	self.timeScale = factor
+	local setSpeed = deps.body.setSpeedFactor
+	if setSpeed ~= nil then
+		setSpeed(deps.body, factor)
+	end
+	if factor <= 0 then
+		deps.body:stop()
+	end
+	deps.telegraph:setRate(deps.id, factor, now)
+end
+
 function EnemyHandle.think(self: Internal, now: number)
 	local deps = self.deps
+	if self.timeScale <= 0 then
+		return -- time is stopped for this enemy: no walking, no new warning, the old one waits
+	end
 	local position = deps.body:position()
 	local perception = deps.perceive(deps.id, position, now)
 

@@ -1,12 +1,12 @@
 # Story 006: Tempo Parado e Lento
 
 > **Epic**: Habilidades Q/E/R
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -80,3 +80,18 @@
 
 - Depends on: `production/epics/habilidades-qer/story-001-ciclo-da-habilidade.md`; `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`
 - Unlocks: `production/epics/habilidades-qer/story-008-areas-visiveis-e-teste.md`
+
+## Files
+- src/server/Combat/TimeControl.luau
+- src/server/Combat/PlayerStrike.luau, StrikeMoves.luau, Damage.luau (noCrit)
+- src/server/Enemy/EnemyHandle.luau, EnemyBodies.luau (setTimeScale)
+- src/shared/Config/Abilities.luau, Combat.luau
+- src/server/Main.server.luau
+- tests/unit/combat/TimeControl.spec.luau (+ StrikeMoves, PlayerStrike, Damage, EnemyHandle)
+
+## Completion Notes
+Corrige o relato do Renan (2026-12-15): o Tempo Parado só dava dano e não congelava. Agora congela inimigos comuns por 2 s (corpo e aviso param), guarda o dano e o aplica de uma vez, pesado, sem novo crítico; imunidade de 4 s; chefe só fica 50% mais lento; Soco Temporal deixa lento 40% por 2 s; se quem parou morre ou sai, o tempo volta. Revisão: self, no independent review. Falta conferir no Studio. Não há número de dano único na tela (Efeitos).
+
+## Calls beyond the design
+- O congelamento atinge quem a primeira pancada do Tempo Parado toca (esfera de 14 studs) · aguardando revisão
+- O dano guardado solta empurrando o inimigo para longe de quem usou · aguardando revisão

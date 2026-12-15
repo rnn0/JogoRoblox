@@ -99,6 +99,17 @@ return function(t: TestKit.Kit)
 			t.expect(plain.isCrit):toBe(false)
 		end)
 
+		t.it("noCrit (dano guardado do tempo parado) não sorteia crítico de novo", function()
+			local always = setup(function()
+				return 0
+			end)
+			local hit = playerHit(ENEMY, 25)
+			hit.noCrit = true
+			local outcome = always:apply(hit)
+			t.expect(outcome.applied):toBe(25)
+			t.expect(outcome.isCrit):toBe(false)
+		end)
+
 		t.it("100.000 acertos com semente fixa: entre 4,8% e 5,2% de críticos", function()
 			local rng = seeded(20261209)
 			local crits = 0

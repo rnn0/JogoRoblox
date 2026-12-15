@@ -40,7 +40,7 @@ Cada poder tem um **M1** (combo de 4 golpes) e **3 habilidades** em Q, E e R. Um
 | 003 | [Golpes, golpes de muitos acertos e área no alvo](story-003-golpes-e-area-no-alvo.md) | Logic | In Review | ADR-0001 |
 | 004 | [Projéteis simulados no servidor](story-004-projeteis.md) | Logic | Ready | ADR-0001 |
 | 005 | [Avanços (Investida e Perfuração Total)](story-005-avancos.md) | Integration | Ready | ADR-0004 |
-| 006 | [Tempo Parado e Lento](story-006-tempo-parado-e-lento.md) | Logic | Ready | ADR-0007 |
+| 006 | [Tempo Parado e Lento](story-006-tempo-parado-e-lento.md) | Logic | In Review | ADR-0007 |
 | 007 | [Escudo Giratório e Contra-ataque](story-007-escudo-e-contra-ataque.md) | Integration | Ready | ADR-0007 |
 | 008 | [Áreas visíveis e teste dos 4 poderes](story-008-areas-visiveis-e-teste.md) | Visual/Feel | Ready | ADR-0003 |
 

@@ -106,7 +106,7 @@ function Damage.apply(self: Internal, hit: DamageHit): DamageOutcome
 	-- 3. Crit: player hits only, one draw per hit.
 	local amount = hit.baseAmount
 	local isCrit = false
-	if hit.fromPlayer and deps.rng() < deps.config.critChance then
+	if hit.fromPlayer and not hit.noCrit and deps.rng() < deps.config.critChance then
 		isCrit = true
 		amount *= deps.config.critMult
 	end

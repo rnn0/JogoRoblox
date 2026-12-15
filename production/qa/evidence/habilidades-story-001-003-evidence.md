@@ -13,3 +13,11 @@ Sem poder sorteado, o jogo usa o primeiro poder do catálogo (Guardião de Punho
 - [ ] Saída do Output sem erro vermelho.
 
 Ainda NÃO existem (histórias 004-007): projétil andando, avanço do personagem, congelar o tempo, escudo, Contra-ataque (R do Guardião de Punho dá "unsupported"). Lâminas Suspensas, Punho Foguete, Investida e Perfuração Total acertam a faixa de uma vez, provisório.
+
+## Tempo Parado (R do Guardião do Tempo) e Soco Temporal (E), história 006
+Para testar, role até sair o Guardião do Tempo (ou equipe-o) e aperte R perto de um inimigo.
+- [ ] Os inimigos em volta (até 14 studs) ficam parados por 2 s, sem andar nem atacar.
+- [ ] Se estavam no meio de um ataque, o aviso para e continua depois do mesmo ponto.
+- [ ] Quando o tempo volta, a vida deles cai de uma vez e eles são empurrados.
+- [ ] Logo depois não dá para congelar o mesmo inimigo por 4 s.
+- [ ] E (Soco Temporal) deixa o inimigo mais lento por 2 s.

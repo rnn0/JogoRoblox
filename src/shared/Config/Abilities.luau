@@ -23,6 +23,13 @@ local Abilities = {
 		["broca_nucleo.E"] = true,
 	} :: { [string]: boolean },
 
+	-- Control effect applied to the enemies the FIRST hit touches. `freeze` stops them,
+	-- `slow` multiplies their speed by `factor`, both for `duration` seconds.
+	effects = {
+		["espirito_tempo.R"] = { kind = "freeze", duration = 2.0, factor = 0 },
+		["espirito_tempo.E"] = { kind = "slow", duration = 2.0, factor = 0.6 },
+	} :: { [string]: { kind: string, duration: number, factor: number } },
+
 	-- An ability with no windup still shows its area this long (GDD rule 2).
 	minAreaTime = 0.15,
 }

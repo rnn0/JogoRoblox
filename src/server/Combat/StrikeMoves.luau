@@ -93,6 +93,7 @@ export type AbilityTiming = {
 	hitSpan: { [string]: number },
 	defaultSpan: number,
 	lightReaction: { [string]: boolean },
+	effects: { [string]: { kind: string, duration: number, factor: number } },
 }
 
 --- The plan for the ability `key` (Q/E/R) of the loadout, or nil and why:
@@ -135,6 +136,7 @@ function StrikeMoves.ability(
 			windup = ability.windup + (hit - 1) * interval,
 		}
 	end
+	moves[1].effect = timing.effects[id]
 	return {
 		cooldownKey = id,
 		cooldown = ability.cooldown,

@@ -28,6 +28,7 @@ type Rig = {
 	calls: { Call },
 	queries: { Query },
 	hits: { PlayerStrike.HitInfo },
+	effects: { string },
 	alive: { [number]: boolean },
 	rtt: { value: number },
 	targets: { number },
@@ -44,6 +45,7 @@ local function setup(maxPending: number?): Rig
 		calls = {},
 		queries = {},
 		hits = {},
+		effects = {},
 		alive = { [1] = true },
 		rtt = { value = 0 },
 		targets = { -1 },
@@ -86,6 +88,10 @@ local function setup(maxPending: number?): Rig
 		candidates = function()
 			return { -1, -2 }
 		end,
+		onEffect = function(attackerId, effect, targets)
+			table.insert(rig.effects, `{attackerId}:{effect.kind}:{#targets}`)
+			table.insert(rig.effects, `calls={#rig.calls}`)
+		end,
 		onHit = function(info: PlayerStrike.HitInfo)
 			table.insert(rig.hits, info)
 		end,
@@ -110,6 +116,17 @@ return function(t: TestKit.Kit)
 			t.expect(rig.calls[1].hitTime):toBeNear(99.95, 1e-9) -- sem ping: o próprio tempo do clique
 			t.expect(#rig.hits):toBe(1)
 			t.expect(rig.hits[1].aimDir):toBe(EAST)
+		end)
+
+		t.it("golpe com efeito de controle: avisa quem a área tocou antes do dano", function()
+			local rig = setup()
+			local seen = rig.effects
+			local frozen = move(0)
+			frozen.effect = { kind = "freeze", duration = 2, factor = 0 }
+			rig.strike:submit(ME, frozen, EAST, Vector3.zero, 99.95, 100)
+			t.expect(seen[1]):toBe("1:freeze:1")
+			t.expect(seen[2]):toBe("calls=0") -- ainda sem dano: o congelamento vem primeiro
+			t.expect(#rig.calls):toBe(1)
 		end)
 
 		t.it("com ping, os inimigos são vistos no passado (viewTime < agora), nunca no futuro", function()
