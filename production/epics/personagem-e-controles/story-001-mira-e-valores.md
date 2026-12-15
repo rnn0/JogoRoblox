@@ -1,12 +1,12 @@
 # Story 001: Mira pelo mouse e valores dos controles
 
 > **Epic**: Personagem e controles
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -56,12 +56,10 @@
 
 ## Files
 
-- `src/client/Input/Aim.luau`
+- `src/shared/Input/Aim.luau`
 - `src/shared/Config/Controls.luau`
 - `tests/unit/input/Aim.spec.luau`
 - `tests/unit/input/ControlsConfig.spec.luau`
-
----
 
 ## QA Test Cases
 
@@ -75,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/input/Aim.spec.luau` e `tests/unit/input/ControlsConfig.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (403 testes ok no harness local; mutações checadas)
 
 ---
 
@@ -83,3 +81,14 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (esqueleto Rojo e TestKit)
 - Unlocks: `production/epics/personagem-e-controles/story-002-combo-e-fila.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 por testes unitários
+**Deviations**: `Aim` ficou em `src/shared/Input/` (não em `src/client/Input/`) e `validate` virou `Controls.check`, devolvendo a lista de problemas (como o `PlayerDataConfig.check`): assim os testes do servidor enxergam os dois. `Aim.direction` recebe também `bodyLook` (último recurso, como a história pede).
+**Test Evidence**: tests/unit/input/Aim.spec.luau, tests/unit/input/ControlsConfig.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Mira sem direção nenhuma (câmera e corpo olhando reto para baixo) cai em (0, 0, -1) · aguardando revisão
+- Faixas verificadas além das duas da história: invencibilidade da esquiva maior que o impulso, zoom mínimo menor que o máximo · aguardando revisão
