@@ -1,12 +1,12 @@
 # Story 007: Inimigo de verdade no mundo
 
 > **Epic**: Inimigos e IA
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -54,12 +54,15 @@
 
 ## Files
 
-- `src/server/Enemy/EnemyFactory.luau`
+- `src/shared/Config/Enemy.luau`
 - `src/server/Enemy/EnemyHandle.luau`
+- `src/server/Enemy/EnemyWorld.luau`
+- `src/server/Enemy/EnemyBodies.luau`
+- `src/server/Config/DebugCamps.luau`
+- `src/server/Main.server.luau`
 - `tests/unit/enemy/EnemyHandle.spec.luau`
+- `tests/unit/enemy/EnemyWorld.spec.luau`
 - `production/qa/evidence/inimigos-story-007-evidence.md`
-
----
 
 ## QA Test Cases
 
@@ -73,7 +76,7 @@
 **Required evidence**:
 - Integration: `tests/unit/enemy/EnemyHandle.spec.luau` passando + playtest no Studio em `production/qa/evidence/inimigos-story-007-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Testes unitários criados (387 ok no harness local); [ ] playtest no Studio aguardando o Renan (production/qa/evidence/inimigos-story-007-evidence.md)
 
 ---
 
@@ -81,3 +84,15 @@
 
 - Depends on: `production/epics/inimigos-e-ia/story-004-cerebro-e-ameaca.md`; `production/epics/inimigos-e-ia/story-005-fichas-de-ataque.md`; `production/epics/inimigos-e-ia/story-006-acampamentos-e-renascer.md`; `production/epics/combate/story-002-historico-e-formas.md`; `production/epics/combate/story-006-credito-e-abate.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`
 - Unlocks: `production/epics/combate/story-007-golpe-do-jogador.md`, `production/epics/combate/story-010-aviso-na-tela-e-teste.md`, `production/epics/inimigos-e-ia/story-008-teste-dos-inimigos.md`
+
+## Implementation Notes (2026-12-15)
+**Status**: In Review. Código e testes prontos; falta o playtest no Studio (Network Owner, aviso, morte).
+**Deviations**: a fábrica ficou dividida: `EnemyHandle` (decisões, testado), `EnemyWorld` (nascer, acordar, avisos, mortes, testado com corpos falsos) e `EnemyBodies` (modelo real, só conferido no Studio). Sem `PathQueue` ligada: o inimigo anda em linha reta por enquanto (`pathBlocked` sempre falso). Camp de teste provisório em `Config/DebugCamps` até o mapa da Área 1. O aviso desenhado e a vida do jogador dependem de outras histórias (combate/010, personagem/003).
+
+## Calls beyond the design
+- Os inimigos ganham ids negativos (-1, -2, ...) para nunca coincidirem com o UserId de um jogador · mantida 2026-12-15 (aguarda revisão)
+- O golpe só conta como feito 0,1 s depois do fim do aviso (`strikeFinishMargin`), para a fila de defensores processar antes · aguardando revisão
+- Ameaça por dano nos últimos 10 s fica em 0 por enquanto (só a proximidade conta) até haver janela de dano · aguardando revisão
+- Inimigo que volta ao acampamento fica no estado "Returning" (invencível) e recupera a vida toda só ao chegar · aguardando revisão
+- Inimigo dorme (e congela no meio da volta) quando nenhum jogador está a menos de 120 studs · aguardando revisão
+- Corpo roxo/azul/cinza placeholder (sem vermelho: vermelho é só perigo) · aguardando revisão

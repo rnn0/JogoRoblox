@@ -73,6 +73,12 @@ local function setup(enemyType: EnemyTypes.EnemyType?, at: Vector3?): World
 		position = function(_self)
 			return position
 		end,
+		cframe = function(_self)
+			return CFrame.new(position)
+		end,
+		size = function(_self)
+			return Vector3.new(3, 5, 2)
+		end,
 		moveTo = function(_self, target: Vector3)
 			table.insert(moves, target)
 			table.insert(calls, "moveTo")
@@ -134,6 +140,13 @@ return function(t: TestKit.Kit)
 			w.handle:wake()
 			w.handle:sleep()
 			t.expect(table.concat(w.calls, ",")):toBe("awake,asleep")
+		end)
+
+		t.it("bodyCFrame devolve a posição e o tamanho do corpo", function()
+			local w = setup(nil, Vector3.new(4, 0, 0))
+			local cf, size = w.handle:bodyCFrame()
+			t.expect(cf.Position):toBe(Vector3.new(4, 0, 0))
+			t.expect(size):toBe(Vector3.new(3, 5, 2))
 		end)
 
 		t.it("sem ninguém por perto não faz nada", function()

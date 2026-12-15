@@ -29,10 +29,19 @@ local PlayerDataConfig = require(Shared:WaitForChild("Config"):WaitForChild("Pla
 local PlayerData = require(script.Parent:WaitForChild("Data"):WaitForChild("PlayerData"))
 local Schema = require(script.Parent:WaitForChild("Data"):WaitForChild("Schema"))
 local LagCompConfig = require(Shared:WaitForChild("Config"):WaitForChild("LagComp"))
+local LagComp = require(script.Parent:WaitForChild("Combat"):WaitForChild("LagComp"))
 local PingService = require(script.Parent:WaitForChild("Combat"):WaitForChild("PingService"))
 local CombatConfig = require(Shared:WaitForChild("Config"):WaitForChild("Combat"))
 local Health = require(script.Parent:WaitForChild("Combat"):WaitForChild("Health"))
 local CombatState = require(script.Parent:WaitForChild("Combat"):WaitForChild("CombatState"))
+local CreditLedger = require(script.Parent:WaitForChild("Combat"):WaitForChild("CreditLedger"))
+local CombatEvents = require(script.Parent:WaitForChild("Combat"):WaitForChild("CombatEvents"))
+local Damage = require(script.Parent:WaitForChild("Combat"):WaitForChild("Damage"))
+local EnemyConfig = require(Shared:WaitForChild("Config"):WaitForChild("Enemy"))
+local EnemyPerf = require(script.Parent:WaitForChild("Config"):WaitForChild("EnemyPerf"))
+local DebugCamps = require(script.Parent:WaitForChild("Config"):WaitForChild("DebugCamps"))
+local EnemyWorld = require(script.Parent:WaitForChild("Enemy"):WaitForChild("EnemyWorld"))
+local EnemyBodies = require(script.Parent:WaitForChild("Enemy"):WaitForChild("EnemyBodies"))
 
 -- Power catalog (catalogo-de-poderes/001). A refused catalog shows in red in the
 -- Output; with no previous valid catalog the server cannot run.
@@ -196,12 +205,119 @@ local health = Health.new({
 	end,
 })
 
+-- Who hurt whom (combate/005-006): the credit book, the signals and the single path
+-- that takes HP away. A kill of an enemy (negative id) goes to the EnemyWorld.
+local creditLedger = CreditLedger.new({ config = CombatConfig })
+local combatEvents = CombatEvents.new(function(message: string)
+	netLog:add(message)
+end)
+local random = Random.new()
+local enemyWorld: EnemyWorld.EnemyWorld? = nil
+local damage = Damage.new({
+	config = CombatConfig,
+	health = health :: any,
+	state = combatState :: any,
+	credit = creditLedger :: any,
+	rng = function(): number
+		return random:NextNumber()
+	end,
+	onKilled = function(target: number, attacker: number?)
+		if target < 0 and enemyWorld ~= nil then
+			enemyWorld:onKilled(target, attacker)
+		end
+	end,
+})
+
+-- The living players, once per frame (enemies ask many times a frame).
+local playerCache: { EnemyWorld.PlayerView } = {}
+local playerCacheAt = -1
+local function livingPlayers(): { EnemyWorld.PlayerView }
+	local stamp = os.clock()
+	if stamp == playerCacheAt then
+		return playerCache
+	end
+	playerCacheAt = stamp
+	local list: { EnemyWorld.PlayerView } = {}
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+		if root ~= nil and root:IsA("BasePart") then
+			table.insert(list, {
+				id = player.UserId,
+				position = root.Position,
+				alive = combatState:isAlive(player),
+				inCombat = combatState:inCombat(player.UserId),
+			})
+		end
+	end
+	playerCache = list
+	return list
+end
+
+-- Line of sight only counts the Map group (ADR-0004); with no map yet nothing blocks.
+local function lineOfSight(from: Vector3, to: Vector3): boolean
+	local map = workspace:FindFirstChild("Map")
+	if map == nil then
+		return true
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { map }
+	return workspace:Raycast(from, to - from, params) == nil
+end
+
+-- The enemies of the world (inimigos-e-ia/007). Provisional camps until the map data.
+enemyWorld = EnemyWorld.new({
+	config = EnemyConfig,
+	perf = EnemyPerf,
+	lag = LagCompConfig,
+	camps = DebugCamps,
+	clock = function(): number
+		return workspace:GetServerTimeNow()
+	end,
+	health = health,
+	combatState = combatState,
+	damage = damage,
+	creditLedger = creditLedger,
+	events = combatEvents,
+	players = livingPlayers,
+	lineOfSight = lineOfSight,
+	createBody = function(request, id, enemyType)
+		return EnemyBodies.create(request.position, id, enemyType)
+	end,
+	bindModel = function(id: number, model: Instance?)
+		entityModels[id] = model :: any
+	end,
+	writeAttributes = function(id: number, attributes)
+		local model: Model? = entityModels[id]
+		if model ~= nil then
+			for _, attribute in attributes do
+				model:SetAttribute(attribute.name, attribute.value)
+			end
+		end
+	end,
+	grace = function(playerId: number): number
+		local player = Players:GetPlayerByUserId(playerId)
+		local rtt = if player then pingService:getRtt(player) else 0
+		return LagComp.defenderGrace(rtt, LagCompConfig)
+	end,
+	dodgeTime = function(_playerId: number): number?
+		return nil -- the dodge arrives with personagem-e-controles
+	end,
+	perfectDodge = function(_playerId: number) end,
+	playerSize = Vector3.new(2, 5, 2),
+	areaScale = 1,
+})
+
 -- The single server loop (ADR-0005). PerfMonitor:measure wraps it in a later story.
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(dt: number)
 	pingService:step()
 	local now = workspace:GetServerTimeNow()
 	health:stepRegen(now)
 	combatState:step(now)
+	if enemyWorld ~= nil then
+		enemyWorld:step(dt)
+	end
 end)
 
 local function onPlayerAdded(player: Player)
@@ -212,6 +328,9 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player: Player)
 	remoteGate:forget(player)
 	pingService:forget(player)
+	if enemyWorld ~= nil then
+		enemyWorld.tokens:releaseAllFor(player.UserId)
+	end
 	suspicion:forget(player)
 	health:remove(player.UserId)
 	combatState:remove(player.UserId)

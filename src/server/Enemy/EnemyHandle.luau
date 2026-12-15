@@ -22,6 +22,9 @@ local Telegraph = require(script.Parent.Parent:WaitForChild("Combat"):WaitForChi
 
 export type Body = {
 	position: (self: Body) -> Vector3,
+	--- Position and size for the position history (rewind of hits).
+	cframe: (self: Body) -> CFrame,
+	size: (self: Body) -> Vector3,
 	moveTo: (self: Body, target: Vector3) -> (),
 	--- Stand still.
 	stop: (self: Body) -> (),
@@ -83,6 +86,8 @@ export type EnemyHandle = {
 	campId: string,
 	enemyType: EnemyTypes.EnemyType,
 	position: (self: EnemyHandle) -> Vector3,
+	--- Where the enemy is and how big, for the position history.
+	bodyCFrame: (self: EnemyHandle) -> (CFrame, Vector3),
 	wake: (self: EnemyHandle) -> (),
 	sleep: (self: EnemyHandle) -> (),
 	think: (self: EnemyHandle, now: number) -> (),
@@ -144,6 +149,10 @@ end
 
 function EnemyHandle.position(self: Internal): Vector3
 	return self.deps.body:position()
+end
+
+function EnemyHandle.bodyCFrame(self: Internal): (CFrame, Vector3)
+	return self.deps.body:cframe(), self.deps.body:size()
 end
 
 function EnemyHandle.wake(self: Internal)
