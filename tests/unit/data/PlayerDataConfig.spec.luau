@@ -10,10 +10,7 @@ local PlayerDataConfig =
 
 -- A copy of the real settings with some values changed.
 local function with(changes: { [string]: any }): any
-	local copy: { [string]: any } = {}
-	for key, value in PlayerDataConfig :: any do
-		copy[key] = value
-	end
+	local copy: { [string]: any } = table.clone(PlayerDataConfig :: any)
 	for key, value in changes do
 		copy[key] = value
 	end
