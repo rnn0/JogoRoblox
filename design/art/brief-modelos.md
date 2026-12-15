@@ -38,7 +38,7 @@ Avatar R15 = cerca de 5 studs de altura.
 
 | Modelo | Altura / tamanho | Triângulos (alvo) | Peças Neon visíveis |
 |---|---|---|---|
-| Espírito | cerca de 6 studs (maior que o avatar), flutua atrás/acima | até 3.000 (estimativa) | 2 (olhos); Tempo 4 (olhos + ponteiros) |
+| Espírito | cerca de 6 studs (maior que o avatar), flutua atrás/acima | até 3.200 (estimativa) | 2 (olhos); Tempo 4 (olhos + ponteiros) |
 | Broca Espiral na mão | 4,7 studs de comprimento | até 1.500 | 1 |
 | Broca Gigante | 14 studs (a mesma broca a 3x) | até 1.500 | 1 |
 | Lâmina Suspensa | 1,5 stud cada | até 150 cada | 0 (brilho por material) |

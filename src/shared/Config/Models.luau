@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Code-built models of the powers (design/art/brief-modelos.md, stage 1):
-	Espírito Guardião (variants Punho and Tempo), Broca Espiral (and Broca Gigante,
+	Espírito Guardião (variants Punho and Tempo: muscular humanoid stands, Punho with mane and scarf, Tempo armoured with a clock), Broca Espiral (and Broca Gigante,
 	the same parts at a bigger scale) and the Lâmina Suspensa of the Guardião do Tempo.
 
 	Shapes follow the art bible: the Espírito is curve and drop (ellipsoids, tail that
@@ -53,90 +53,215 @@ local function ellipsoid(name: string, size: Vector3, offset: Vector3, color: st
 	}
 end
 
---- The Espírito: shoulders wide, head with two glowing eyes, a tail that thins out.
---- `fist` is the diameter of the fists, `shoulderW` the shoulder width: the Punho
---- variant has them bigger.
-local function spiritBody(fist: number, shoulderW: number): { PartSpec }
+local function block(
+	name: string,
+	size: Vector3,
+	offset: Vector3,
+	rotation: Vector3?,
+	color: string,
+	material: Enum.Material
+): PartSpec
+	return {
+		name = name,
+		shape = "Block",
+		size = size,
+		offset = offset,
+		rotation = rotation,
+		color = color,
+		material = material,
+	}
+end
+
+--- The Espírito body, shared by both variants: a muscular humanoid (broad chest, narrow
+--- waist, big arms and fists, a head with two slanted glowing eyes) that ends in a
+--- tail that thins out instead of legs (the "drop" shape of the art bible).
+--- `fist` is the diameter of the fists.
+local function spiritBody(fist: number): { PartSpec }
 	local parts: { PartSpec } = {
-		ellipsoid("torso", Vector3.new(3.2, 3.4, 1.8), Vector3.new(0, 0, 0), "espirito", SPIRIT_ALPHA),
-		ellipsoid("ombros", Vector3.new(shoulderW, 1.3, 1.6), Vector3.new(0, 1.1, 0), "espiritoClaro", SPIRIT_ALPHA),
-		ellipsoid("cabeca", Vector3.new(1.5, 1.5, 1.5), Vector3.new(0, 2.3, 0), "espirito", SPIRIT_ALPHA),
-		ellipsoid("cauda1", Vector3.new(2.0, 2.2, 1.2), Vector3.new(0, -2.0, 0), "espirito", SPIRIT_ALPHA),
-		ellipsoid("cauda2", Vector3.new(1.2, 2.0, 0.8), Vector3.new(0, -3.6, 0), "espiritoEscuro", SPIRIT_ALPHA),
-		ellipsoid("cauda3", Vector3.new(0.5, 1.4, 0.4), Vector3.new(0, -4.8, 0), "espiritoEscuro", SPIRIT_ALPHA),
-		{
-			name = "olhoEsq",
-			shape = "Block",
-			size = Vector3.new(0.35, 0.18, 0.1),
-			offset = Vector3.new(-0.33, 2.4, -0.7),
-			color = "olhos",
-			material = NEON,
-		},
-		{
-			name = "olhoDir",
-			shape = "Block",
-			size = Vector3.new(0.35, 0.18, 0.1),
-			offset = Vector3.new(0.33, 2.4, -0.7),
-			color = "olhos",
-			material = NEON,
-		},
+		ellipsoid("peito", Vector3.new(3.6, 2.2, 1.9), Vector3.new(0, 0.9, 0), "espirito", SPIRIT_ALPHA),
+		ellipsoid("abdomen", Vector3.new(2.2, 1.8, 1.4), Vector3.new(0, -0.7, 0), "espiritoEscuro", SPIRIT_ALPHA),
+		ellipsoid("cauda1", Vector3.new(1.8, 1.8, 1.1), Vector3.new(0, -2.0, 0), "espirito", SPIRIT_ALPHA),
+		ellipsoid("cauda2", Vector3.new(1.0, 1.8, 0.7), Vector3.new(0, -3.4, 0), "espiritoEscuro", SPIRIT_ALPHA),
+		ellipsoid("cauda3", Vector3.new(0.45, 1.3, 0.4), Vector3.new(0, -4.5, 0), "espiritoEscuro", SPIRIT_ALPHA),
+		ellipsoid("cabeca", Vector3.new(1.4, 1.6, 1.4), Vector3.new(0, 2.8, 0), "espirito", SPIRIT_ALPHA),
+		block(
+			"olhoEsq",
+			Vector3.new(0.38, 0.14, 0.1),
+			Vector3.new(-0.34, 2.85, -0.68),
+			Vector3.new(0, 0, -12),
+			"olhos",
+			NEON
+		),
+		block(
+			"olhoDir",
+			Vector3.new(0.38, 0.14, 0.1),
+			Vector3.new(0.34, 2.85, -0.68),
+			Vector3.new(0, 0, 12),
+			"olhos",
+			NEON
+		),
 	}
 	for _, side in { -1, 1 } do
 		local tag = if side < 0 then "Esq" else "Dir"
-		table.insert(
-			parts,
+		local arm: { PartSpec } = {
+			ellipsoid(
+				"ombro" .. tag,
+				Vector3.new(1.5, 1.5, 1.5),
+				Vector3.new(side * 2.1, 1.5, 0),
+				"espiritoClaro",
+				SPIRIT_ALPHA
+			),
 			ellipsoid(
 				"braco" .. tag,
-				Vector3.new(0.9, 1.8, 0.9),
-				Vector3.new(side * (shoulderW / 2), 0.3, 0),
+				Vector3.new(1.1, 2.0, 1.1),
+				Vector3.new(side * 2.4, 0.2, 0),
 				"espirito",
 				SPIRIT_ALPHA
-			)
-		)
-		table.insert(
-			parts,
+			),
+			ellipsoid(
+				"antebraco" .. tag,
+				Vector3.new(1.0, 1.8, 1.0),
+				Vector3.new(side * 2.2, -1.3, -0.4),
+				"espirito",
+				SPIRIT_ALPHA
+			),
 			ellipsoid(
 				"punho" .. tag,
 				Vector3.new(fist, fist, fist),
-				Vector3.new(side * (shoulderW / 2 + 0.2), -1.0, -0.4),
+				Vector3.new(side * 2.2, -2.4, -0.7),
 				"espiritoClaro",
 				SPIRIT_ALPHA
+			),
+		}
+		for _, p in arm do
+			table.insert(parts, p)
+		end
+	end
+	return parts
+end
+
+--- Punho: the fighter. A mane of spikes, long hair down the back and a scarf that
+--- trails behind, flowing in the wind.
+local function punhoExtras(): { PartSpec }
+	local parts: { PartSpec } = {}
+	for k = -3, 3 do
+		local degrees = k * 22
+		local angle = math.rad(degrees)
+		table.insert(
+			parts,
+			block(
+				"juba" .. (k + 3),
+				Vector3.new(0.35, 1.2, 0.35),
+				Vector3.new(0.65 * math.sin(angle), 3.5 + 0.5 * math.cos(angle), 0.1),
+				Vector3.new(0, 0, -degrees),
+				"espiritoClaro",
+				SMOOTH
+			)
+		)
+	end
+	for k = -1, 1 do
+		table.insert(
+			parts,
+			block(
+				"cabelo" .. (k + 1),
+				Vector3.new(0.4, 1.6, 0.3),
+				Vector3.new(k * 0.45, 3.0, 0.85),
+				Vector3.new(20, 0, 0),
+				"espiritoEscuro",
+				SMOOTH
+			)
+		)
+	end
+	table.insert(
+		parts,
+		block("gola", Vector3.new(1.6, 0.35, 1.2), Vector3.new(0, 2.0, 0), nil, "espiritoClaro", SMOOTH)
+	)
+	for i = 0, 3 do
+		table.insert(
+			parts,
+			block(
+				"cachecol" .. i,
+				Vector3.new(1.0, 0.12, 0.9),
+				Vector3.new(0, 2.0 + 0.35 * math.sin(i * 1.2), 0.7 + i * 0.8),
+				Vector3.new(-8 + i * 6, 0, 0),
+				"espiritoClaro",
+				SMOOTH
 			)
 		)
 	end
 	return parts
 end
 
---- The ring of the Guardião do Tempo behind the back: 12 ticks and two neon hands.
-local function clockRing(): { PartSpec }
-	local centerY = 0.8
+--- Tempo: the armoured one. A crowned headband with a crest, angled shoulder pads,
+--- bracers, a clock on the chest and a ring of 12 ticks and two neon hands behind.
+local function tempoExtras(): { PartSpec }
+	local parts: { PartSpec } = {
+		block("faixa", Vector3.new(1.5, 0.3, 1.5), Vector3.new(0, 3.3, 0), nil, "espiritoEscuro", METAL),
+		block("crista", Vector3.new(0.25, 0.9, 0.9), Vector3.new(0, 3.8, 0), nil, "espiritoClaro", METAL),
+		block("cinto", Vector3.new(2.3, 0.3, 1.5), Vector3.new(0, -1.55, 0), nil, "espiritoEscuro", METAL),
+		{
+			name = "relogioPeito",
+			shape = "Cylinder",
+			size = Vector3.new(0.15, 1.0, 1.0),
+			offset = Vector3.new(0, 0.9, -0.95),
+			rotation = Vector3.new(0, 90, 0),
+			color = "espiritoClaro",
+			material = METAL,
+		},
+	}
+	for _, side in { -1, 1 } do
+		local tag = if side < 0 then "Esq" else "Dir"
+		table.insert(
+			parts,
+			block(
+				"ombreira" .. tag,
+				Vector3.new(1.9, 0.35, 1.7),
+				Vector3.new(side * 2.1, 2.3, 0),
+				Vector3.new(0, 0, side * 15),
+				"espiritoEscuro",
+				METAL
+			)
+		)
+		table.insert(
+			parts,
+			block(
+				"braceleteira" .. tag,
+				Vector3.new(1.15, 0.5, 1.15),
+				Vector3.new(side * 2.2, -1.7, -0.4),
+				nil,
+				"espiritoEscuro",
+				METAL
+			)
+		)
+	end
+	local centerY = 1.0
 	local radius = 2.6
 	local backZ = 1.4
-	local parts: { PartSpec } = {}
 	for i = 0, 11 do
 		local angle = math.rad(i * 30)
-		table.insert(parts, {
-			name = "marca" .. i,
-			shape = "Block",
-			size = Vector3.new(0.3, 0.7, 0.2),
-			offset = Vector3.new(radius * math.sin(angle), centerY + radius * math.cos(angle), backZ),
-			rotation = Vector3.new(0, 0, -i * 30),
-			color = "espiritoEscuro",
-			material = METAL,
-		})
+		table.insert(
+			parts,
+			block(
+				"marca" .. i,
+				Vector3.new(0.3, 0.7, 0.2),
+				Vector3.new(radius * math.sin(angle), centerY + radius * math.cos(angle), backZ),
+				Vector3.new(0, 0, -i * 30),
+				"espiritoEscuro",
+				METAL
+			)
+		)
 	end
 	-- Hands: a long one up and a short one at 120 degrees.
 	local function hand(name: string, length: number, degrees: number): PartSpec
 		local angle = math.rad(degrees)
-		return {
-			name = name,
-			shape = "Block",
-			size = Vector3.new(0.22, length, 0.18),
-			offset = Vector3.new((length / 2) * math.sin(angle), centerY + (length / 2) * math.cos(angle), backZ - 0.1),
-			rotation = Vector3.new(0, 0, -degrees),
-			color = "espiritoClaro",
-			material = NEON,
-		}
+		return block(
+			name,
+			Vector3.new(0.22, length, 0.18),
+			Vector3.new((length / 2) * math.sin(angle), centerY + (length / 2) * math.cos(angle), backZ - 0.1),
+			Vector3.new(0, 0, -degrees),
+			"espiritoClaro",
+			NEON
+		)
 	end
 	table.insert(parts, hand("ponteiroLongo", 1.9, 0))
 	table.insert(parts, hand("ponteiroCurto", 1.3, 120))
@@ -196,8 +321,8 @@ end
 local spiritBudget = {
 	maxParts = 40,
 	maxNeon = 4,
-	maxTris = 3000,
-	maxExtent = Vector3.new(5.5, 6.6, 3),
+	maxTris = 3200,
+	maxExtent = Vector3.new(5.5, 6.8, 4),
 }
 
 local punho: ModelSpec = {
@@ -205,7 +330,7 @@ local punho: ModelSpec = {
 	displayName = "Guardião de Punho",
 	scale = SPIRIT_SCALE,
 	primary = "torso",
-	parts = spiritBody(1.9, 5.0),
+	parts = concat(spiritBody(1.7), punhoExtras()),
 	budget = spiritBudget,
 }
 
@@ -214,7 +339,7 @@ local tempo: ModelSpec = {
 	displayName = "Guardião do Tempo",
 	scale = SPIRIT_SCALE,
 	primary = "torso",
-	parts = concat(spiritBody(1.3, 4.6), clockRing()),
+	parts = concat(spiritBody(1.4), tempoExtras()),
 	budget = spiritBudget,
 }
 
