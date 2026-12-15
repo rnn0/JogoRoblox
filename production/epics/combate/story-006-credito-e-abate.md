@@ -1,12 +1,12 @@
 # Story 006: Crédito do abate e sinal de abate
 
 > **Epic**: Combate
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -55,13 +55,12 @@
 
 ## Files
 
-- `src/shared/Signal.luau`
-- `src/server/Combat/CreditLedger.luau`
-- `src/server/Combat/CombatEvents.luau`
-- `tests/unit/combat/CreditLedger.spec.luau`
-- `tests/unit/shared/Signal.spec.luau`
-
----
+src/shared/Signal.luau
+src/shared/Types/Combat.luau
+src/server/Combat/CreditLedger.luau
+src/server/Combat/CombatEvents.luau
+tests/unit/combat/CreditLedger.spec.luau
+tests/unit/shared/Signal.spec.luau
 
 ## QA Test Cases
 
@@ -75,7 +74,7 @@
 **Required evidence**:
 - Logic: `tests/unit/combat/CreditLedger.spec.luau` e `tests/unit/shared/Signal.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (7 + 5 testes; 199 ok no harness local)
 
 ---
 
@@ -83,3 +82,17 @@
 
 - Depends on: `production/epics/combate/story-005-dano-e-critico.md`
 - Unlocks: `production/epics/economia/story-002-recompensa-por-abate.md`; `production/epics/missoes-e-npc/story-002-derrotar-explorar-tecnica.md`; `production/epics/treino-e-despertar/story-001-maestria-por-poder.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (testes de unidade)
+**Deviations**: ADVISORY — `CreditLedger` e `CombatEvents` ainda não estão criados no `Main.server` (evita variáveis sem uso); a história combate/007 liga os dois ao `Damage.apply`.
+**Test Evidence**: tests/unit/combat/CreditLedger.spec.luau (7) e tests/unit/shared/Signal.spec.luau (5); 199 ok no harness local; Studio ainda não rodado
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- `KillInfo` segue a história (`targetId, kind, killerUserId, creditUserIds, position, at`), não o texto do ADR (`targetType, isBoss`) (`src/shared/Types/Combat.luau`) · aguardando revisão
+- A lista de crédito sai em ordem crescente de userId; 10% exatos contam (com folga de 1e-9) (`CreditLedger.creditList`) · aguardando revisão
+- O assassino é o autor do último golpe válido; dano NaN, 0 ou negativo é ignorado (`CreditLedger.add`) · aguardando revisão
+- Um ouvinte do sinal que dá erro não impede os outros; o erro vai para o log da rede (`Signal.Fire`) · aguardando revisão
+- Ouvinte ligado durante um `Fire` só é chamado no próximo; desligado durante o `Fire` é pulado (`Signal.Fire`) · aguardando revisão
