@@ -24,6 +24,9 @@ type Setup = {
 	dodges: { [number]: number },
 	inArea: { [number]: boolean },
 	victims: { number },
+	--- A counter-attack swallows the strike.
+	swallow: boolean,
+	counters: { string },
 }
 
 local function setup(): Setup
@@ -34,6 +37,8 @@ local function setup(): Setup
 		dodges = {},
 		inArea = { [PLAYER] = true, [OTHER] = true },
 		victims = { PLAYER },
+		swallow = false,
+		counters = {},
 	}
 	s.queue = DefenderQueue.new({
 		config = LagCompConfig,
@@ -51,6 +56,10 @@ local function setup(): Setup
 		end,
 		hit = function(enemy: number, playerId: number, strikeTime: number)
 			table.insert(s.hits, `{enemy}>{playerId}@{strikeTime}`)
+		end,
+		counter = function(enemy: number, playerId: number, strikeTime: number): boolean
+			table.insert(s.counters, `{enemy}>{playerId}@{strikeTime}`)
+			return s.swallow
 		end,
 		perfectDodge = function(playerId: number)
 			table.insert(s.perfects, playerId)
@@ -218,6 +227,19 @@ return function(t: TestKit.Kit)
 			s.queue:step(14.1)
 			t.expect(#s.hits):toBe(1)
 			t.expect(s.hits[1]):toBe(`{ENEMY}>{PLAYER}@14`)
+		end)
+
+		t.it("contra-ataque ativo engole o golpe; sem ele o golpe acerta", function()
+			local s = setup()
+			s.swallow = true
+			s.queue:scheduleEnd(ENEMY, 10)
+			s.queue:step(10.1)
+			t.expect(#s.counters):toBe(1)
+			t.expect(#s.hits):toBe(0)
+			local s2 = setup()
+			s2.queue:scheduleEnd(ENEMY, 10)
+			s2.queue:step(10.1)
+			t.expect(#s2.hits):toBe(1)
 		end)
 	end)
 end

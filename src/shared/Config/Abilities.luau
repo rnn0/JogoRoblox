@@ -30,6 +30,13 @@ local Abilities = {
 		["espirito_tempo.E"] = { kind = "slow", duration = 2.0, factor = 0.6 },
 	} :: { [string]: { kind: string, duration: number, factor: number } },
 
+	-- Defense abilities: counter-attack (first enemy strike inside the window is annulled and
+	-- answered) and shield (damage taken is cut by `reduction` while it lasts).
+	defenses = {
+		["espirito_punho.R"] = { kind = "counter", duration = 1.0, reduction = 0 },
+		["broca_nucleo.E"] = { kind = "shield", duration = 2.0, reduction = 0.5 },
+	} :: { [string]: { kind: string, duration: number, reduction: number } },
+
 	-- An ability with no windup still shows its area this long (GDD rule 2).
 	minAreaTime = 0.15,
 }

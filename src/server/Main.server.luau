@@ -268,6 +268,8 @@ local random = Random.new()
 local enemyWorld: EnemyWorld.EnemyWorld? = nil
 local playerStrike: PlayerStrike.PlayerStrike? = nil
 local timeControl: TimeControl.TimeControl? = nil
+-- Counter-attack windows (habilidades-qer/007): the first enemy strike inside is swallowed.
+local counters: { [number]: { from: number, to: number, amount: number } } = {}
 local damage = Damage.new({
 	config = CombatConfig,
 	health = health :: any,
@@ -442,6 +444,40 @@ enemyWorld = EnemyWorld.new({
 	end,
 	dodgeTime = function(playerId: number): number?
 		return dodgeHandler:dodgeTime(playerId)
+	end,
+	counter = function(enemy: number, playerId: number, strikeTime: number): boolean
+		local window = counters[playerId]
+		if window == nil or strikeTime < window.from or strikeTime > window.to or enemyWorld == nil then
+			return false
+		end
+		counters[playerId] = nil -- only the first strike is annulled
+		local handle = enemyWorld:handle(enemy)
+		local player = Players:GetPlayerByUserId(playerId)
+		local root = if player and player.Character then player.Character:FindFirstChild("HumanoidRootPart") else nil
+		damage:apply({
+			attacker = playerId,
+			target = enemy,
+			abilityId = "counter",
+			baseAmount = window.amount,
+			reaction = "pesado",
+			hitTime = strikeTime,
+			fromPlayer = true,
+		})
+		if handle ~= nil and root ~= nil and root:IsA("BasePart") then
+			local away = handle:position() - root.Position
+			local flat = Vector3.new(away.X, 0, away.Z)
+			enemyWorld:onHit(
+				enemy,
+				"pesado",
+				strikeTime,
+				if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, 1)
+			)
+		end
+		-- Perfect when the counter was raised in the last `perfectWindow` of the warning.
+		if strikeTime - window.from <= LagCompConfig.perfectWindow then
+			print("[Habilidades] contra-ataque perfeito")
+		end
+		return true
 	end,
 	perfectDodge = function(_playerId: number) end,
 	playerSize = Vector3.new(2, 5, 2),
@@ -712,6 +748,14 @@ remoteGate:handle(
 			return
 		end
 		abilityState:start(player.UserId, now + plan.firstHitAfter, now + plan.endsAfter)
+		local defense = plan.defense
+		if defense ~= nil then
+			if defense.kind == "shield" then
+				combatState:setEffect(player.UserId, "shield", now + defense.duration, defense.reduction)
+			elseif defense.kind == "counter" then
+				counters[player.UserId] = { from = now, to = now + defense.duration, amount = defense.amount }
+			end
+		end
 		local attacker = { id = player.UserId, position = root.Position }
 		for _, move in plan.moves do
 			local _, formatOk = strikes:submit(attacker, move, aimDir, origin, pressTime, now)
@@ -791,6 +835,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	dodgeHandler:forget(player.UserId)
 	m1Combo:forget(player.UserId)
 	abilityState:forget(player.UserId)
+	counters[player.UserId] = nil
 	respawnQueue:forget(player)
 	playerEntities:onLeaving(player)
 	playerData:release(player)

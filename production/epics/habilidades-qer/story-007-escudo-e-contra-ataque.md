@@ -1,12 +1,12 @@
 # Story 007: Escudo Giratório e Contra-ataque
 
 > **Epic**: Habilidades Q/E/R
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -80,3 +80,16 @@
 
 - Depends on: `production/epics/habilidades-qer/story-001-ciclo-da-habilidade.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md`; `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
 - Unlocks: `production/epics/habilidades-qer/story-008-areas-visiveis-e-teste.md`
+
+## Files
+- src/server/Combat/StrikeMoves.luau (defense), DefenderQueue.luau (counter), src/server/Enemy/EnemyWorld.luau
+- src/shared/Config/Abilities.luau (defenses), src/client/Input/AbilityInput.luau, src/client/Main.client.luau
+- src/server/Main.server.luau (janela do contra-ataque, escudo)
+- tests/unit/combat/StrikeMoves.spec.luau, DefenderQueue.spec.luau
+
+## Completion Notes
+Modo automático; revisão: self, no independent review. Contra-ataque (R do Guardião de Punho): janela de 1,0 s, o primeiro golpe inimigo é engolido e o inimigo leva 40 (pesado); a recarga gasta mesmo sem golpe. Escudo Giratório: 50% menos dano por 2 s mais os 6 golpes em volta; a esquiva não o desliga. Falta: o evento `PerfectDodge` e `CounterHit` (só um print no Output) e a conferência no Studio.
+
+## Calls beyond the design
+- Contra-ataque e escudo mostram um brilho (Highlight) no personagem pela duração, provisório · aguardando revisão
+- A janela vale pelo momento do golpe do inimigo (não pelo momento da decisão) · aguardando revisão

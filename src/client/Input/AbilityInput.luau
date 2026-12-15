@@ -25,6 +25,8 @@ export type Deps = {
 	color: (power: CatalogTypes.Power) -> Color3,
 	lineHeight: number,
 	minAreaTime: number,
+	--- Seconds a defense (counter, shield) lasts, by `<powerId>.<key>`; they get a glow instead of an area.
+	defenseTime: (id: string) -> number?,
 	--- ActionGate says an ability may start.
 	canUse: () -> boolean,
 	onResult: (handler: (kind: string, payload: any) -> ()) -> (),
@@ -109,7 +111,7 @@ local function press(self: Internal, slot: string)
 	end
 	local now = deps.now()
 	local cooldownKey = `{power.id}.{slot}`
-	if ability == nil or ability.shape == nil or now < (self.nextAt[cooldownKey] or 0) then
+	if ability == nil or now < (self.nextAt[cooldownKey] or 0) then
 		return
 	end
 	self.nextAt[cooldownKey] = now + ability.cooldown
@@ -123,7 +125,18 @@ local function press(self: Internal, slot: string)
 	deps.fire(slot, aimDir, root.Position, now)
 	local windup = ability.windup
 	self.preparingUntil = now + windup
-	draw(deps, power, ability.shape, root, aimDir, math.max(windup, deps.minAreaTime) + 0.1)
+	if ability.shape ~= nil then
+		draw(deps, power, ability.shape, root, aimDir, math.max(windup, deps.minAreaTime) + 0.1)
+	end
+	local defenseTime = deps.defenseTime(cooldownKey)
+	if defenseTime ~= nil and character ~= nil then
+		local glow = Instance.new("Highlight")
+		glow.FillColor = deps.color(power)
+		glow.FillTransparency = 0.6
+		glow.OutlineColor = deps.color(power)
+		glow.Parent = character
+		game:GetService("Debris"):AddItem(glow, defenseTime)
+	end
 end
 
 local function buildBar(self: Internal)
