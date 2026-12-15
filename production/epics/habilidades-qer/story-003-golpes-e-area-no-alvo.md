@@ -1,12 +1,12 @@
 # Story 003: Golpes, golpes de muitos acertos e área no alvo
 
 > **Epic**: Habilidades Q/E/R
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -79,3 +79,18 @@
 
 - Depends on: `production/epics/habilidades-qer/story-001-ciclo-da-habilidade.md`; `production/epics/combate/story-007-golpe-do-jogador.md`
 - Unlocks: `production/epics/habilidades-qer/story-008-areas-visiveis-e-teste.md`
+
+## Files
+- src/shared/Config/Abilities.luau
+- src/server/Combat/StrikeMoves.luau (StrikeMoves.ability)
+- src/shared/Input/ActiveLoadout.luau, src/shared/Input/AbilityArea.luau
+- src/client/Input/AbilityInput.luau, src/client/Main.client.luau
+- tests/unit/combat/StrikeMoves.spec.luau, tests/unit/input/AbilityInputLogic.spec.luau
+
+## Completion Notes
+Feito em modo automático; revisão: self, no independent review. Golpes, golpe em linha e em volta funcionam; falta "área no alvo" (nenhum poder do MVP usa) e a conferência no Studio. `maxPendingStrikes` subiu de 3 para 12 (Tempo Parado tem 10 golpes).
+
+## Calls beyond the design
+- Tempo entre os golpes: duração em `Config/Abilities.hitSpan` dividida pelo número de golpes (Rajada 0,15 s; padrão 0,4 s) · aguardando revisão
+- Barra de teclas Q/E/R no rodapé com a recarga (provisória, até o HUD) · aguardando revisão
+- Projéteis e avanços acertam a faixa de uma vez até as histórias 004/005 · aguardando revisão

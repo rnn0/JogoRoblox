@@ -36,12 +36,12 @@ local function preparing(snapshot: Snapshot, now: number): boolean
 end
 
 --- Whether `action` may start now.
-function ActionGate.can(_action: Action, snapshot: Snapshot, now: number): boolean
+function ActionGate.can(action: Action, snapshot: Snapshot, now: number): boolean
 	if snapshot.combatState == "Dead" or snapshot.menuOpen or stunned(snapshot, now) then
 		return false
 	end
-	if preparing(snapshot, now) then
-		return false -- an ability in preparation cannot be cancelled by anything
+	if action ~= "dodge" and preparing(snapshot, now) then
+		return false -- only the dodge may cancel an ability in preparation (habilidades-qer rule 3)
 	end
 	return true
 end

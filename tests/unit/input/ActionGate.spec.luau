@@ -46,16 +46,20 @@ return function(t: TestKit.Kit)
 			t.expect(ActionGate.can("ability", s, 10)):toBe(false)
 		end)
 
-		t.it("habilidade em preparo bloqueia outra habilidade e a esquiva; no fim de um M1 a esquiva sai", function()
-			local s = free()
-			s.windupEndsAt = 10.5
-			t.expect(ActionGate.can("ability", s, 10.2)):toBe(false)
-			t.expect(ActionGate.can("dodge", s, 10.2)):toBe(false)
-			t.expect(ActionGate.can("ability", s, 10.5)):toBe(true)
-			local m1 = free()
-			m1.m1Active = true
-			t.expect(ActionGate.can("dodge", m1, 10)):toBe(true)
-		end)
+		t.it(
+			"habilidade em preparo bloqueia M1 e outra habilidade, mas a esquiva a cancela; no fim de um M1 a esquiva sai",
+			function()
+				local s = free()
+				s.windupEndsAt = 10.5
+				t.expect(ActionGate.can("ability", s, 10.2)):toBe(false)
+				t.expect(ActionGate.can("m1", s, 10.2)):toBe(false)
+				t.expect(ActionGate.can("dodge", s, 10.2)):toBe(true)
+				t.expect(ActionGate.can("ability", s, 10.5)):toBe(true)
+				local m1 = free()
+				m1.m1Active = true
+				t.expect(ActionGate.can("dodge", m1, 10)):toBe(true)
+			end
+		)
 	end)
 
 	t.describe("ActionGate.walkFactor", function()

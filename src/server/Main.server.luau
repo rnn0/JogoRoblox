@@ -43,9 +43,11 @@ local RollConfig = require(Shared:WaitForChild("Config"):WaitForChild("Roll"))
 local DebugMap = require(script.Parent:WaitForChild("World"):WaitForChild("DebugMap"))
 local HitQuery = require(script.Parent:WaitForChild("Combat"):WaitForChild("HitQuery"))
 local PlayerStrike = require(script.Parent:WaitForChild("Combat"):WaitForChild("PlayerStrike"))
+local AbilityState = require(script.Parent:WaitForChild("Combat"):WaitForChild("AbilityState"))
 local M1Combo = require(script.Parent:WaitForChild("Combat"):WaitForChild("M1Combo"))
 local StrikeMoves = require(script.Parent:WaitForChild("Combat"):WaitForChild("StrikeMoves"))
 local Cooldowns = require(script.Parent:WaitForChild("Net"):WaitForChild("Cooldowns"))
+local AbilitiesConfig = require(Shared:WaitForChild("Config"):WaitForChild("Abilities"))
 local ControlsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Controls"))
 local EnemyConfig = require(Shared:WaitForChild("Config"):WaitForChild("Enemy"))
 local EnemyPerf = require(script.Parent:WaitForChild("Config"):WaitForChild("EnemyPerf"))
@@ -435,11 +437,18 @@ playerStrike = PlayerStrike.new({
 })
 local strikes = playerStrike :: PlayerStrike.PlayerStrike
 local m1Combo = M1Combo.new(ControlsConfig)
+local abilityState = AbilityState.new()
 -- The active loadout slot of each player (keys 1/2/3, Loadout.SetActive); 1 by default.
 local activeSlot: { [Player]: number } = {}
 
 remoteGate:handle("Combat.Dodge", function(player: Player, _moveDir: Vector3, pressTime: number)
-	local result = dodgeHandler:handle(player.UserId, pressTime, workspace:GetServerTimeNow())
+	local dodgeNow = workspace:GetServerTimeNow()
+	local result = dodgeHandler:handle(player.UserId, pressTime, dodgeNow)
+	if result.accepted and abilityState:preparing(player.UserId, dodgeNow) then
+		-- A dodge before the first hit cancels the ability; its cooldown keeps running (GDD rule 3).
+		strikes:forget(player.UserId)
+		abilityState:cancel(player.UserId)
+	end
 	if not result.formatOk then
 		suspicion:add(player, NetConfig.formatInvalidPoints, "Combat.Dodge: pressTime fora do formato")
 	end
@@ -554,6 +563,16 @@ local function m1Dropped(reason: string)
 	end
 end
 
+-- The equipped power of the active slot. Provisional, Studio only: a player with no
+-- power fights with the first power of the catalog (common, not awakened).
+local function currentLoadout(player: Player, view: { [string]: any }, catalog: any): StrikeMoves.Loadout?
+	local loadout = StrikeMoves.loadout(view, catalog, activeSlot[player] or 1)
+	if loadout == nil and RunService:IsStudio() then
+		loadout = { power = catalog.powers[1], rarityMult = catalog.rarities[1].rarityMult, awakened = false }
+	end
+	return loadout
+end
+
 remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin: Vector3, pressTime: number)
 	local now = workspace:GetServerTimeNow()
 	local view = playerData:getView(player)
@@ -564,15 +583,13 @@ remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin:
 		m1Dropped("sem dados salvos, catálogo ou personagem")
 		return
 	end
-	local loadout = StrikeMoves.loadout(view, catalog, activeSlot[player] or 1)
-	if loadout == nil and RunService:IsStudio() then
-		-- Provisional, Studio only: no roll exists yet, so a player with no power fights
-		-- with the first power of the catalog (common, not awakened).
-		loadout = { power = catalog.powers[1], rarityMult = catalog.rarities[1].rarityMult, awakened = false }
-	end
+	local loadout = currentLoadout(player, view, catalog)
 	if loadout == nil then
 		m1Dropped("nenhum poder equipado")
 		return -- no power equipped: nothing to strike with
+	end
+	if abilityState:busy(player.UserId, now) then
+		return -- an ability is being prepared or delivered: M1 waits (GDD habilidades rule 3)
 	end
 	-- A click inside the cooldown is dropped quietly (the client already paces itself).
 	if not cooldowns:tryUse(player, "M1", ControlsConfig.m1Cooldown, now) then
@@ -586,6 +603,56 @@ remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin:
 		suspicion:add(player, NetConfig.formatInvalidPoints, "Combat.M1: pressTime fora do formato")
 	end
 end)
+
+-- Q/E/R (habilidades-qer/001 and 003): one ability at a time, cooldown per power and key.
+local function denyAbility(player: Player, slot: string, reason: string, cooldownEndsAt: number?)
+	(remotes:WaitForChild("Result") :: RemoteEvent):FireClient(
+		player,
+		"Denied",
+		{ action = "Ability", slot = slot, reason = reason, cooldownEndsAt = cooldownEndsAt }
+	)
+end
+
+remoteGate:handle(
+	"Combat.Ability",
+	function(player: Player, slot: string, aimDir: Vector3, origin: Vector3, pressTime: number)
+		local now = workspace:GetServerTimeNow()
+		local view = playerData:getView(player)
+		local catalog = catalogStore:get()
+		local character = player.Character
+		local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+		if view == nil or catalog == nil or root == nil or not root:IsA("BasePart") then
+			return
+		end
+		local loadout = currentLoadout(player, view, catalog)
+		if loadout == nil then
+			return
+		end
+		if abilityState:busy(player.UserId, now) then
+			denyAbility(player, slot, "busy", nil)
+			return
+		end
+		local plan, why = StrikeMoves.ability(loadout, slot, CombatConfig.awakenMult, AbilitiesConfig)
+		if plan == nil then
+			denyAbility(player, slot, why or "unknown", nil)
+			return
+		end
+		local used, endsAt = cooldowns:tryUse(player, plan.cooldownKey, plan.cooldown, now)
+		if not used then
+			denyAbility(player, slot, "cooldown", endsAt)
+			return
+		end
+		abilityState:start(player.UserId, now + plan.firstHitAfter, now + plan.endsAfter)
+		local attacker = { id = player.UserId, position = root.Position }
+		for _, move in plan.moves do
+			local _, formatOk = strikes:submit(attacker, move, aimDir, origin, pressTime, now)
+			if not formatOk then
+				suspicion:add(player, NetConfig.formatInvalidPoints, "Combat.Ability: pressTime fora do formato")
+				break
+			end
+		end
+	end
+)
 
 DebugMap.build(workspace)
 
@@ -651,6 +718,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	activeSlot[player] = nil
 	dodgeHandler:forget(player.UserId)
 	m1Combo:forget(player.UserId)
+	abilityState:forget(player.UserId)
 	respawnQueue:forget(player)
 	playerEntities:onLeaving(player)
 	playerData:release(player)

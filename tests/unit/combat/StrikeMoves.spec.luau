@@ -74,4 +74,57 @@ return function(t: TestKit.Kit)
 			t.expect(StrikeMoves.m1(common, 5, 5, 1.5).baseAmount):toBe(10)
 		end)
 	end)
+
+	t.describe("StrikeMoves.ability", function()
+		local timing =
+			require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Abilities"))
+		local function loadoutOf(rarityId: string, awakened: number): StrikeMoves.Loadout
+			return StrikeMoves.loadout(view(rarityId, awakened), Catalog, 1) :: StrikeMoves.Loadout
+		end
+
+		t.it("Rajada: 8 golpes de 6 em 1,2 s depois de 0,1 s; só o último é pesado", function()
+			local plan = StrikeMoves.ability(loadoutOf("comum", 0), "Q", 1.5, timing) :: StrikeMoves.AbilityPlan
+			t.expect(#plan.moves):toBe(8)
+			t.expect(plan.moves[1].baseAmount):toBe(6)
+			t.expect(plan.moves[1].windup):toBeNear(0.1, 0.0001)
+			t.expect(plan.moves[8].windup):toBeNear(0.1 + 7 * 0.15, 0.0001)
+			t.expect(plan.moves[1].reaction):toBe("nenhuma")
+			t.expect(plan.moves[7].reaction):toBe("nenhuma")
+			t.expect(plan.moves[8].reaction):toBe("pesado")
+			t.expect(plan.cooldown):toBe(6)
+			t.expect(plan.cooldownKey):toBe("espirito_punho.Q")
+			t.expect(plan.firstHitAfter):toBeNear(0.1, 0.0001)
+			t.expect(plan.endsAfter):toBeNear(plan.moves[8].windup, 0.0001)
+		end)
+
+		t.it("Soco Distante: um golpe pesado de 30; Insano sem despertar = 38 (37,5)", function()
+			local plan = StrikeMoves.ability(loadoutOf("insano", 0), "E", 1.5, timing) :: StrikeMoves.AbilityPlan
+			t.expect(#plan.moves):toBe(1)
+			t.expect(plan.moves[1].baseAmount):toBe(38)
+			t.expect(plan.moves[1].reaction):toBe("pesado")
+			t.expect(plan.moves[1].shape.kind):toBe("linha")
+			t.expect(plan.endsAfter):toBe(plan.firstHitAfter)
+		end)
+
+		t.it("despertar multiplica o dano da habilidade", function()
+			local plan = StrikeMoves.ability(loadoutOf("comum", 1), "E", 1.5, timing) :: StrikeMoves.AbilityPlan
+			t.expect(plan.moves[1].baseAmount):toBe(45)
+		end)
+
+		t.it("Contra-ataque ainda não existe; tecla desconhecida também falha", function()
+			local plan, why = StrikeMoves.ability(loadoutOf("comum", 0), "R", 1.5, timing)
+			t.expect(plan):toBe(nil)
+			t.expect(why):toBe("unsupported")
+			local _, other = StrikeMoves.ability(loadoutOf("comum", 0), "X", 1.5, timing)
+			t.expect(other):toBe("unknown")
+		end)
+
+		t.it("habilidade leve (Lâminas Suspensas) não tem golpe pesado", function()
+			local blades = { power = Catalog.powers[2], rarityMult = 1, awakened = false } :: StrikeMoves.Loadout
+			local plan = StrikeMoves.ability(blades, "Q", 1.5, timing) :: StrikeMoves.AbilityPlan
+			for _, move in plan.moves do
+				t.expect(move.reaction):toBe("leve")
+			end
+		end)
+	end)
 end
