@@ -19,4 +19,8 @@ return table.freeze({
 	thinkInterval = 0.2, -- seconds between decisions of one enemy
 	returnAfterNoTarget = 5, -- seconds with nobody in aggroRange before going back
 	idleRange = 10, -- studs from the camp point while idle
+	arriveRange = 3, -- studs from the camp point that count as arrived
+	noPathLimit = 3, -- seconds without a path to the target before giving up (melee)
+	prowlMin = 6, -- studs: melee enemies without a token keep between these
+	prowlMax = 8,
 })
