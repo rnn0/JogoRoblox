@@ -37,6 +37,7 @@ local CombatState = require(script.Parent:WaitForChild("Combat"):WaitForChild("C
 local CreditLedger = require(script.Parent:WaitForChild("Combat"):WaitForChild("CreditLedger"))
 local CombatEvents = require(script.Parent:WaitForChild("Combat"):WaitForChild("CombatEvents"))
 local Damage = require(script.Parent:WaitForChild("Combat"):WaitForChild("Damage"))
+local DebugMap = require(script.Parent:WaitForChild("World"):WaitForChild("DebugMap"))
 local HitQuery = require(script.Parent:WaitForChild("Combat"):WaitForChild("HitQuery"))
 local PlayerStrike = require(script.Parent:WaitForChild("Combat"):WaitForChild("PlayerStrike"))
 local M1Combo = require(script.Parent:WaitForChild("Combat"):WaitForChild("M1Combo"))
@@ -434,6 +435,8 @@ remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin:
 	end
 end)
 
+DebugMap.build(workspace)
+
 -- The single server loop (ADR-0005). PerfMonitor:measure wraps it in a later story.
 RunService.Heartbeat:Connect(function(dt: number)
 	pingService:step()
@@ -442,6 +445,20 @@ RunService.Heartbeat:Connect(function(dt: number)
 	combatState:step(now)
 	respawnQueue:step(now)
 	strikes:step(now)
+	-- Fell off the world: a death like any other (the Humanoid cannot die, see PlayerEntities).
+	for _, player in Players:GetPlayers() do
+		local root = if player.Character then player.Character:FindFirstChild("HumanoidRootPart") else nil
+		if
+			root ~= nil
+			and root:IsA("BasePart")
+			and root.Position.Y < CombatConfig.voidY
+			and combatState:isAlive(player)
+		then
+			combatState:setState(player.UserId, "Dead")
+			combatEvents.PlayerDied:Fire(player)
+			respawnQueue:schedule(player, now + CombatConfig.respawnTime)
+		end
+	end
 	if enemyWorld ~= nil then
 		enemyWorld:step(dt)
 	end

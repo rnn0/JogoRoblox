@@ -10,7 +10,7 @@ local CameraSetup = require(Shared:WaitForChild("Camera"):WaitForChild("CameraSe
 local Controls = require(Shared:WaitForChild("Config"):WaitForChild("Controls"))
 
 local function fakePlayer(): CameraSetup.PlayerLike
-	return { CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128, DevEnableMouseLock = true }
+	return { CameraMinZoomDistance = 0.5, CameraMaxZoomDistance = 128 }
 end
 
 return function(t: TestKit.Kit)
@@ -26,7 +26,6 @@ return function(t: TestKit.Kit)
 			CameraSetup.apply(player, starterGui, Controls, function() end)
 			t.expect(player.CameraMinZoomDistance):toBe(10)
 			t.expect(player.CameraMaxZoomDistance):toBe(28)
-			t.expect(player.DevEnableMouseLock):toBe(false)
 			t.expect(#calls):toBe(1)
 			t.expect(calls[1][1]):toBe("ResetButtonCallback")
 			t.expect(calls[1][2]):toBe(false)

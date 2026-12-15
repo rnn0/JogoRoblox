@@ -36,6 +36,9 @@ local Combat = {
 	respawnTime = 5,
 	spawnProtect = 1,
 	seaRescueDelay = 2,
+	-- A character below this height fell off the world: it counts as a death (provisional,
+	-- until the SeaZone rescue of ADR-0007 §5 exists).
+	voidY = -100,
 
 	-- Player stun and combat windows (ADR-0007 §2).
 	stunPlayerHeavy = 0.3,

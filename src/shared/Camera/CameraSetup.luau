@@ -14,7 +14,6 @@ export type Config = {
 export type PlayerLike = {
 	CameraMinZoomDistance: number,
 	CameraMaxZoomDistance: number,
-	DevEnableMouseLock: boolean,
 }
 
 export type StarterGuiLike = {
@@ -33,7 +32,6 @@ function CameraSetup.apply(
 )
 	player.CameraMinZoomDistance = config.camMinZoom
 	player.CameraMaxZoomDistance = config.camMaxZoom
-	player.DevEnableMouseLock = false
 	for _ = 1, 10 do
 		local ok = pcall(function()
 			starterGui:SetCore("ResetButtonCallback", false)
