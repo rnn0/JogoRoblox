@@ -1,12 +1,12 @@
 # Story 003: Conjuntos de sorteio de cada Fragmento e poderes retirados
 
 > **Epic**: Catálogo de poderes
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -56,9 +56,7 @@
 ## Files
 
 - `src/shared/Catalog/CatalogPools.luau`
-- `tests/unit/catalog/CatalogPools.spec.luau`
-
----
+- `tests/unit/roll/Roll.spec.luau`
 
 ## QA Test Cases
 
@@ -72,7 +70,7 @@
 **Required evidence**:
 - Logic: `tests/unit/catalog/CatalogPools.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (testes em tests/unit/roll/Roll.spec.luau)
 
 ---
 
@@ -80,3 +78,12 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md`
 - Unlocks: épico Roleta de Fragmentos
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 por testes unitários
+**Test Evidence**: tests/unit/roll/Roll.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- `CatalogPools.pick` devolve nil para conjunto vazio e o último poder se o número sorteado estourar por arredondamento · aguardando revisão

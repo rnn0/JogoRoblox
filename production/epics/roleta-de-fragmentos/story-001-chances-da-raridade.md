@@ -1,12 +1,12 @@
 # Story 001: Chances da raridade, poção e garantia
 
 > **Epic**: Roleta de Fragmentos
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -54,11 +54,9 @@
 
 ## Files
 
-- `src/shared/Roll/RarityOdds.luau`
 - `src/shared/Config/Roll.luau`
-- `tests/unit/roll/RarityOdds.spec.luau`
-
----
+- `src/shared/Roll/RarityOdds.luau`
+- `tests/unit/roll/Roll.spec.luau`
 
 ## QA Test Cases
 
@@ -72,7 +70,7 @@
 **Required evidence**:
 - Logic: `tests/unit/roll/RarityOdds.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (484 testes ok no harness local; mutações checadas)
 
 ---
 
@@ -80,3 +78,13 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (esqueleto Rojo e TestKit)
 - Unlocks: `production/epics/roleta-de-fragmentos/story-002-rolar-e-gravar.md`, `production/epics/roleta-de-fragmentos/story-003-tabela-de-chances.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 por testes unitários
+**Test Evidence**: tests/unit/roll/Roll.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- A semente do teste de 1.000.000 sorteios é um gerador Park-Miller fixo (sem `Random`), para o teste rodar igual em qualquer lugar · aguardando revisão
+- `Roll.check` valida baseChance somando 1, luckBonus ≤ 1,25 e revealSkipAfter < revealTime · aguardando revisão

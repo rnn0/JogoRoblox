@@ -25,6 +25,8 @@ local net = NetClient.new(NetSchema)
 local M1Input = require(script.Parent:WaitForChild("Input"):WaitForChild("M1Input"))
 local Dodge = require(script.Parent:WaitForChild("Input"):WaitForChild("Dodge"))
 local CharacterController = require(script.Parent:WaitForChild("Input"):WaitForChild("CharacterController"))
+local RollPanel = require(script.Parent:WaitForChild("Roll"):WaitForChild("RollPanel"))
+local RollConfig = require(Shared:WaitForChild("Config"):WaitForChild("Roll"))
 local ActionGate = require(Shared:WaitForChild("Input"):WaitForChild("ActionGate"))
 local CombatConfig = require(Shared:WaitForChild("Config"):WaitForChild("Combat"))
 local CatalogConfig = require(Shared:WaitForChild("Config"):WaitForChild("Catalog"))
@@ -41,6 +43,7 @@ end)
 
 -- What the character may do now: the server writes CombatState and StunEndsAt on it.
 local m1Input: M1Input.M1Input? = nil
+local rollPanel: RollPanel.RollPanel? = nil
 local function snapshot(): ActionGate.Snapshot
 	local character = Players.LocalPlayer.Character
 	local state = if character then character:GetAttribute("CombatState") else nil
@@ -48,7 +51,7 @@ local function snapshot(): ActionGate.Snapshot
 	return {
 		combatState = if type(state) == "string" then state else "Free",
 		stunEndsAt = if type(stunEndsAt) == "number" then stunEndsAt else 0,
-		menuOpen = false, -- the roll and power screens arrive with the HUD epic
+		menuOpen = rollPanel ~= nil and rollPanel:isOpen(),
 		windupEndsAt = nil, -- abilities in preparation arrive with Habilidades
 		m1Active = m1Input ~= nil and m1Input:active(),
 	}
@@ -104,3 +107,28 @@ CharacterController.new({
 	walk = { stunWalkFactor = CombatConfig.stunWalkFactor, m1WalkFactor = Controls.m1WalkFactor },
 	snapshot = snapshot,
 }):start()
+
+-- The roll panel and the loadout keys (roleta-de-fragmentos, personagem-e-controles/004).
+local rollRemote = net:get("Roll.Roll")
+local equipRemote = net:get("Loadout.Equip")
+local activeRemote = net:get("Loadout.SetActive")
+local panel = RollPanel.new({
+	player = Players.LocalPlayer,
+	catalog = CatalogConfig,
+	rollConfig = RollConfig,
+	roll = function(fragmentType: string)
+		rollRemote:FireServer(fragmentType)
+	end,
+	equip = function(slot: number, uid: string)
+		equipRemote:FireServer(slot, uid)
+	end,
+	setActive = function(slot: number)
+		activeRemote:FireServer(slot)
+	end,
+	onResult = function(handler: (kind: string, payload: any) -> ())
+		net:on("Result", handler)
+	end,
+	input = game:GetService("UserInputService"),
+})
+rollPanel = panel
+panel:start()

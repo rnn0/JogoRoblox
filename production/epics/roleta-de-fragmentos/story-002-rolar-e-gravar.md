@@ -1,12 +1,12 @@
 # Story 002: Rolar, contar a garantia e gravar junto
 
 > **Epic**: Roleta de Fragmentos
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -55,10 +55,10 @@
 
 ## Files
 
-- `src/server/Systems/Roll/RollService.luau`
-- `tests/unit/roll/RollService.spec.luau`
-
----
+- `src/server/Roll/RollService.luau`
+- `src/server/Data/PlayerData.luau`
+- `tests/unit/roll/Roll.spec.luau`
+- `tests/unit/data/PlayerDataChanges.spec.luau`
 
 ## QA Test Cases
 
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/roll/RollService.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (484 testes ok no harness local; mutações checadas)
 
 ---
 
@@ -80,3 +80,15 @@
 
 - Depends on: `production/epics/roleta-de-fragmentos/story-001-chances-da-raridade.md`; `production/epics/dados-do-jogador/story-003-gravacao-importante.md`; `production/epics/catalogo-de-poderes/story-003-conjuntos-de-sorteio.md`
 - Unlocks: `production/epics/roleta-de-fragmentos/story-004-pedido-e-avisos.md`, `production/epics/roleta-de-fragmentos/story-006-liberar-poder.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 por testes unitários (a gravação real só se vê com a ProfileStore no Studio)
+**Deviations**: a folga de 7 s de gravação do data-003 foi feita aqui junto
+**Test Evidence**: tests/unit/roll/Roll.spec.luau, tests/unit/data/PlayerDataChanges.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- O primeiro poder rolado vai sozinho para o espaço 1 do equipamento · aguardando revisão
+- Recusas em ordem: dados, combate, conjunto vazio, sem Fragmento, inventário cheio; nada é gasto em nenhuma · aguardando revisão
+- `PlayerData` ganhou `applyRoll`, `setEquipped`, `addFragments`, `requestImportantSave` (folga de 7 s) e `step`; as outras funções de mudança do ADR (moeda, maestria, etc.) ficam na história data-003 · aguardando revisão
