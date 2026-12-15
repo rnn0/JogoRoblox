@@ -1,6 +1,6 @@
 # Brief de modelos 3D (proposta para aprovação)
 
-> **Status**: Proposta, aguardando aprovação do Renan (2026-12-15)
+> **Status**: Trilha A aprovada pelo Renan (2026-12-15); etapa 1 feita em código, falta a captura de tela no Studio
 > **Base**: `design/art/art-bible.md` (seções 1 a 4), `design/gdd/catalogo-de-poderes.md`, `habilidades-qer.md`, `inimigos-e-ia.md`
 > **Regra de nomes (Pilar 4)**: arquétipo com nome próprio. Nenhum nome, traje, pose, máscara ou visual de personagem oficial de anime, nem em prompt de IA.
 
@@ -38,9 +38,9 @@ Avatar R15 = cerca de 5 studs de altura.
 
 | Modelo | Altura / tamanho | Triângulos (alvo) | Peças Neon visíveis |
 |---|---|---|---|
-| Espírito | 6 studs (maior que o avatar), flutua a 3 studs atrás/acima | até 2.500 | 2 (olhos + núcleo) |
-| Broca Espiral na mão | 4 studs | até 1.200 | 1 |
-| Broca Gigante | 12 a 14 studs | até 3.000 | 2 |
+| Espírito | cerca de 6 studs (maior que o avatar), flutua atrás/acima | até 3.000 (estimativa) | 2 (olhos); Tempo 4 (olhos + ponteiros) |
+| Broca Espiral na mão | 4,7 studs de comprimento | até 1.500 | 1 |
+| Broca Gigante | 14 studs (a mesma broca a 3x) | até 1.500 | 1 |
 | Lâmina Suspensa | 1,5 stud cada | até 150 cada | 0 (brilho por material) |
 | Capanga / Arremessador | 5,5 studs | até 1.500 | 0 |
 | Brutamontes | 8 studs | até 2.500 | 0 |
