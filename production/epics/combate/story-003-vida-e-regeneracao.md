@@ -1,12 +1,12 @@
 # Story 003: Vida, regeneração e espelho para a tela
 
 > **Epic**: Combate
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: 2026-12-11
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -92,3 +92,20 @@ tests/unit/combat/Health.spec.luau
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (esqueleto Rojo e TestKit)
 - Unlocks: `production/epics/combate/story-005-dano-e-critico.md`, `production/epics/personagem-e-controles/story-003-personagem-camera-e-renascer.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing
+**Deviations**: ADVISORY — `stepRegen(now)` e `register(id, maxHp, regenerates?)` diferem da Key Interfaces do ADR-0007 (`stepRegen(now, inCombat)`); a espera vem do horário gravado por `subtract`. Atualizar o texto do ADR quando ele for editado.
+**Test Evidence**: tests/unit/combat/Health.spec.luau (16 testes); Studio production/qa/evidence/story-003-vida-e-regeneracao/studio-1-ok.png (153 ok, antes da revisão); 156 ok no harness local depois do PR #41
+**Reviewed by**: /code-review (roblox-specialist, achados conferidos) — APPROVED WITH SUGGESTIONS, 1, 2 e 4 aplicadas no PR #41
+**Closed by**: Claude, no modo automático pedido pelo Renan em 2026-12-15 (escolhas abaixo aguardam a revisão dele)
+
+## Calls beyond the design
+- `subtract` grava o horário do dano; sem callback `inCombat` (`src/server/Combat/Health.luau`) · aguardando revisão
+- Só entidade registrada com `regenerates` (jogador) regenera (`Health.register`) · aguardando revisão
+- `heal` não cura vida 0 (renascer enche) (`Health.heal`) · aguardando revisão
+- Primeiro passo da regeneração só começa a contar (`Health.stepRegen`) · aguardando revisão
+- `dropLifetime` fora do CombatConfig, fica para a história do Coletar (`src/shared/Config/Combat.luau`) · aguardando revisão
+- Espelho mostra a vida arredondada para cima, só quando o inteiro muda; Humanoid mostra 1 com vida 0 (`Health.changed`/`writeMirror`) · aguardando revisão
+- Main já cria Health, roda `stepRegen` no laço e acha o modelo por `healthModels` (`src/server/Main.server.luau`) · aguardando revisão

@@ -37,7 +37,7 @@ Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com form
 |---|-------|------|--------|-----|
 | 001 | [Relógio comum e compensação de lag](story-001-relogio-e-compensacao.md) | Logic | Complete | ADR-0001 |
 | 002 | [Histórico de posições, formas de acerto e linha de visão](story-002-historico-e-formas.md) | Logic | Ready | ADR-0001 |
-| 003 | [Vida, regeneração e espelho para a tela](story-003-vida-e-regeneracao.md) | Logic | Ready | ADR-0007 |
+| 003 | [Vida, regeneração e espelho para a tela](story-003-vida-e-regeneracao.md) | Logic | Complete | ADR-0007 |
 | 004 | [Estados de combate no servidor](story-004-estados-de-combate.md) | Logic | Ready | ADR-0007 |
 | 005 | [Aplicar dano (Damage.apply) e crítico](story-005-dano-e-critico.md) | Logic | Ready | ADR-0007 |
 | 006 | [Crédito do abate e sinal de abate](story-006-credito-e-abate.md) | Logic | Ready | ADR-0007 |
