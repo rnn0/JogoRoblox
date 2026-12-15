@@ -396,6 +396,16 @@ playerStrike = PlayerStrike.new({
 	end,
 	onHit = function(info: PlayerStrike.HitInfo)
 		world:onHit(info.target, info.reaction, info.hitTime, info.aimDir)
+		-- Provisional hit flash (the real impact comes with Efeitos).
+		local model: Model? = entityModels[info.target]
+		if model ~= nil then
+			local flash = Instance.new("Highlight")
+			flash.FillColor = Color3.new(1, 1, 1)
+			flash.FillTransparency = 0.3
+			flash.OutlineTransparency = 1
+			flash.Parent = model
+			game:GetService("Debris"):AddItem(flash, 0.12)
+		end
 	end,
 })
 local strikes = playerStrike :: PlayerStrike.PlayerStrike
@@ -404,6 +414,15 @@ local m1Combo = M1Combo.new(ControlsConfig)
 -- Provisional: the active power is the first loadout slot until the swap (personagem/004).
 local ACTIVE_SLOT = 1
 
+-- Studio help: says once why a click did nothing.
+local droppedWarned: { [string]: boolean } = {}
+local function m1Dropped(reason: string)
+	if RunService:IsStudio() and not droppedWarned[reason] then
+		droppedWarned[reason] = true
+		warn(`[M1] clique ignorado: {reason}`)
+	end
+end
+
 remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin: Vector3, pressTime: number)
 	local now = workspace:GetServerTimeNow()
 	local view = playerData:getView(player)
@@ -411,6 +430,7 @@ remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin:
 	local character = player.Character
 	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
 	if view == nil or catalog == nil or root == nil or not root:IsA("BasePart") then
+		m1Dropped("sem dados salvos, catálogo ou personagem")
 		return
 	end
 	local loadout = StrikeMoves.loadout(view, catalog, ACTIVE_SLOT)
@@ -420,6 +440,7 @@ remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin:
 		loadout = { power = catalog.powers[1], rarityMult = catalog.rarities[1].rarityMult, awakened = false }
 	end
 	if loadout == nil then
+		m1Dropped("nenhum poder equipado")
 		return -- no power equipped: nothing to strike with
 	end
 	-- A click inside the cooldown is dropped quietly (the client already paces itself).
