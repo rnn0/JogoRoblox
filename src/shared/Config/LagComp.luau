@@ -31,6 +31,7 @@ local LagComp = {
 	historyHz = 20,
 	historySeconds = 1.0,
 	requireLineOfSight = true,
+	lineHeight = 6, -- height of a "linha" strip (studs)
 
 	-- Echo (ADR-0001 §1): Net.Ping every pingInterval s, moving average weight rttAlpha.
 	pingInterval = 2,
