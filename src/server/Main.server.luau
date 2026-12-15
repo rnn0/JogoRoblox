@@ -578,6 +578,9 @@ playerData.Changed:Connect(mirrorData)
 remoteGate:handle("Roll.Roll", function(player: Player, fragmentType: string)
 	local outcome, denied = rollService:roll(player, fragmentType)
 	if outcome == nil then
+		if RunService:IsStudio() then
+			warn(`[Roleta] recusada: {denied}`)
+		end
 		resultRemote:FireClient(player, "Denied", { action = "Roll", reason = denied })
 		return
 	end

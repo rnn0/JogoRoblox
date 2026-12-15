@@ -293,7 +293,10 @@ function PlayerData.requestImportantSave(self: Internal, player: Player)
 	if now - session.lastSaveAt >= saveGap(self) then
 		session.lastSaveAt = now
 		session.savePending = false
-		session.profile:Save()
+		local profile = session.profile
+		task.spawn(function()
+			profile:Save() -- may yield: the caller (a roll) must not wait for the store
+		end)
 	else
 		session.savePending = true
 	end
@@ -305,7 +308,10 @@ function PlayerData.step(self: Internal)
 		if session.savePending and session.profile ~= nil and now - session.lastSaveAt >= saveGap(self) then
 			session.savePending = false
 			session.lastSaveAt = now
-			session.profile:Save()
+			local profile = session.profile
+			task.spawn(function()
+				profile:Save()
+			end)
 		end
 	end
 end

@@ -234,6 +234,10 @@ function RemoteGate.process(self: Internal, player: Player, action: string, args
 	local ok, trace = (xpcall :: any)(handler, traceback, player, table.unpack(clean, 1, count))
 	if not ok then
 		self.deps.log(`[Rede] erro no handler de {action}: {trace}`)
+		if self.sendResult then
+			-- The client must not wait forever for an answer that will not come.
+			self.sendResult(player, "Denied", { action = action, reason = "error" })
+		end
 		return "error"
 	end
 	return "ok"
