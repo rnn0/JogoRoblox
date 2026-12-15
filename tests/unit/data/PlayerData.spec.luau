@@ -24,6 +24,7 @@ type Setup = {
 	store: FakeStore.FakeStore,
 	player: Player,
 	logs: { string },
+	kicks: { string },
 	catalogCalls: { string },
 }
 
@@ -46,6 +47,7 @@ local function setup(saved: { [string]: any }?, extra: { [string]: any }?): Setu
 	local logs: { string } = {}
 	local catalogCalls: { string } = {}
 	local store = FakeStore.new(Schema.template(), saved)
+	local kicks: { string } = {}
 	local deps: any = {
 		store = store,
 		catalog = {
@@ -65,6 +67,9 @@ local function setup(saved: { [string]: any }?, extra: { [string]: any }?): Setu
 		log = function(message: string)
 			table.insert(logs, message)
 		end,
+		kick = function(_player: Player, message: string)
+			table.insert(kicks, message)
+		end,
 	}
 	if extra then
 		for key, value in extra do
@@ -76,6 +81,7 @@ local function setup(saved: { [string]: any }?, extra: { [string]: any }?): Setu
 		store = store,
 		player = newPlayer(),
 		logs = logs,
+		kicks = kicks,
 		catalogCalls = catalogCalls,
 	}
 end
@@ -301,6 +307,7 @@ return function(t: TestKit.Kit)
 			t.expect(saved.schemaVersion):toBe(1)
 			t.expect(#saved.ownedPowers):toBe(1)
 			t.expect(#s.logs > 0):toBe(true)
+			t.expect(#s.kicks):toBe(1)
 		end)
 
 		t.it("registro de versão mais nova fica Somente leitura e não é mexido", function()

@@ -5,7 +5,7 @@
 	module owns the format, migrations, validation and the rules of change.
 
 	Story data-001: create, load, validate, release and the read-only view.
-	Load failures and session takeover are story data-002; important saves,
+	Story data-002: a failed load or a taken session kicks the player. Important saves,
 	change functions and Read-only behaviour are story data-003.
 ]]
 
@@ -29,6 +29,8 @@ export type ProfileLike = {
 	Save: (self: any) -> (),
 	EndSession: (self: any) -> (),
 	IsActive: (self: any) -> boolean,
+	--- Fires the reason ("Manual", "External" or "Shutdown") when the session ends.
+	OnLastSave: SignalLike<string>,
 }
 
 --- What the store must offer (ProfileStore, ProfileStore.Mock or FakeStore).
@@ -39,6 +41,10 @@ export type StoreAdapter = {
 export type Config = {
 	keyPrefix: string,
 	loadTimeout: number,
+	--- Shown when the data could not be loaded (rule 8).
+	failedMessage: string,
+	--- Shown when another server took the session (rule 6).
+	externalMessage: string,
 }
 
 export type Deps = {
@@ -47,6 +53,8 @@ export type Deps = {
 	clock: () -> number,
 	config: Config,
 	log: (message: string) -> (),
+	--- Removes the player from the server with a message (`Player:Kick` in the game).
+	kick: (player: Player, message: string) -> (),
 	migrations: { [number]: Migrations.Step }?, -- defaults to Migrations.steps; tests inject their own
 	currentVersion: number?, -- defaults to Schema.CURRENT_VERSION
 }
@@ -171,23 +179,35 @@ function PlayerData.loadAsync(self: Internal, player: Player): LoadState
 		return "Leaving"
 	end
 	if profile == nil then
-		-- The kick and its message are story data-002.
 		session.state = "Failed"
+		deps.log(`[Dados] UserId {player.UserId}: não foi possível abrir a sessão, jogador removido`)
+		deps.kick(player, deps.config.failedMessage)
 		return "Failed"
 	end
 
 	session.profile = profile
 	profile:AddUserId(player.UserId)
+	-- Another server took the session: stop accepting changes and send the player away.
+	-- (Never OnSessionEnd for this: ADR-0002 forbids it.)
+	profile.OnLastSave:Connect(function(reason: string)
+		-- `release` sets the state to Leaving, so a player who already left is skipped.
+		if reason == "External" and (session.state == "Loaded" or session.state == "ReadOnly") then
+			session.state = "Leaving"
+			deps.log(`[Dados] UserId {player.UserId}: sessão aberta em outro servidor, jogador removido`)
+			deps.kick(player, deps.config.externalMessage)
+		end
+	end)
 
 	-- Migrations, reconcile and validation run on the live table the autosave writes.
 	-- If any of them errors, put the record back as it was loaded, so a half-migrated
-	-- record is never saved, and end in Failed (the kick is story data-002).
+	-- record is never saved, and end in Failed with the player kicked.
 	local backup = deepCopy(profile.Data)
 	local ok, result = pcall(prepare, self, player, profile)
 	if not ok then
 		profile.Data = backup
 		deps.log(`[Dados] UserId {player.UserId}: erro ao preparar o registro, nada foi mudado: {tostring(result)}`)
 		session.state = "Failed"
+		deps.kick(player, deps.config.failedMessage)
 		return "Failed"
 	end
 	session.state = result :: LoadState

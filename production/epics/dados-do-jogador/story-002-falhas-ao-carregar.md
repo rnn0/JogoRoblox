@@ -1,12 +1,12 @@
 # Story 002: Falhas ao carregar, tempo limite e sessão tomada por outro servidor
 
 > **Epic**: Dados do jogador e salvamento
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -58,10 +58,13 @@
 
 ## Files
 
-- `src/server/Data/PlayerData.luau`
-- `tests/unit/data/PlayerDataLoadFailures.spec.luau`, `tests/unit/data/PlayerDataConfig.spec.luau`
-
----
+src/server/Data/PlayerData.luau
+src/shared/Config/PlayerData.luau
+src/server/Main.server.luau
+tests/unit/data/FakeStore.luau
+tests/unit/data/PlayerData.spec.luau
+tests/unit/data/PlayerDataLoadFailures.spec.luau
+tests/unit/data/PlayerDataConfig.spec.luau
 
 ## QA Test Cases
 
@@ -75,7 +78,7 @@
 **Required evidence**:
 - Logic: `tests/unit/data/PlayerDataLoadFailures.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (12 testes novos; 236 ok no harness local)
 
 ---
 
@@ -83,3 +86,17 @@
 
 - Depends on: `production/epics/dados-do-jogador/story-001-criar-carregar-e-validar.md`
 - Unlocks: `production/epics/dados-do-jogador/story-004-teste-no-studio.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 passing (testes de unidade)
+**Deviations**: None. O teste de configuração roda sobre `PlayerDataConfig.check`, que fica na própria configuração.
+**Test Evidence**: tests/unit/data/PlayerDataLoadFailures.spec.luau (6), tests/unit/data/PlayerDataConfig.spec.luau (5), 1 asserção nova em PlayerData.spec.luau; 236 ok no harness local; o teste real com a ProfileStore (entrar, sessão tomada por outro servidor) é a história data-004 no Studio
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Quem teve a sessão tomada fica no estado `Leaving` (sem dados lidos nem mudanças) e é expulso uma vez só (`PlayerData.loadAsync`, ouvinte de `OnLastSave`) · aguardando revisão
+- Erro ao preparar o registro (migração com erro) também expulsa com a mensagem da regra 8, sem gravar nada além do registro original (`PlayerData.loadAsync`) · aguardando revisão
+- As mensagens e os tempos internos da ProfileStore (630, 5, 10, 40 s e espalhamento de 180 s do autosave) ficam em `Config/PlayerData`; o espalhamento de 180 s é a minha estimativa conservadora (`src/shared/Config/PlayerData.luau`) · aguardando revisão
+- Não repito `StartSessionAsync` ao receber `nil` (a ideia de tentar de novo uma vez, da revisão da data-001, não está no ADR) · aguardando revisão
+- O `Main` expulsa com `Player:Kick(message)` (`src/server/Main.server.luau`) · aguardando revisão
