@@ -33,7 +33,7 @@ Inimigos vivem em **acampamentos** espalhados pelo mundo. Ficam parados ou andan
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | [Os 3 tipos de inimigo e a escala por área](story-001-tipos-e-escala.md) | Logic | Ready | ADR-0006 |
+| 001 | [Os 3 tipos de inimigo e a escala por área](story-001-tipos-e-escala.md) | Logic | Complete | ADR-0006 |
 | 002 | [Agendador da IA, dormir e limite de 60 acordados](story-002-agendador-e-dormir.md) | Logic | Ready | ADR-0005 |
 | 003 | [Fila de busca de caminho](story-003-fila-de-caminho.md) | Logic | Ready | ADR-0005 |
 | 004 | [Máquina de estados, ameaça e volta ao acampamento](story-004-cerebro-e-ameaca.md) | Logic | Ready | ADR-0007 |

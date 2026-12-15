@@ -1,12 +1,12 @@
 # Story 001: Os 3 tipos de inimigo e a escala por área
 
 > **Epic**: Inimigos e IA
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -53,12 +53,10 @@
 
 ## Files
 
-- `src/shared/Config/EnemyTypes.luau`
-- `src/shared/Config/Enemy.luau`
-- `src/shared/Enemy/EnemyStats.luau`
-- `tests/unit/enemy/EnemyStats.spec.luau`
-
----
+src/shared/Config/EnemyTypes.luau
+src/shared/Config/Enemy.luau
+src/shared/Enemy/EnemyStats.luau
+tests/unit/enemy/EnemyStats.spec.luau
 
 ## QA Test Cases
 
@@ -72,7 +70,7 @@
 **Required evidence**:
 - Logic: `tests/unit/enemy/EnemyStats.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (8 testes; 267 ok no harness local)
 
 ---
 
@@ -80,3 +78,17 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (esqueleto Rojo e TestKit)
 - Unlocks: `production/epics/inimigos-e-ia/story-004-cerebro-e-ameaca.md`, `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 2/2 passing (testes de unidade)
+**Deviations**: None.
+**Test Evidence**: tests/unit/enemy/EnemyStats.spec.luau (8 testes); 267 ok no harness local; Studio ainda não rodado
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- O "cone de 90°, 6 studs" do Capanga virou uma caixa de 8 de largura × 6 de altura × 6 de comprimento, centro a 3 studs à frente, porque as formas de acerto do jogo são caixa, esfera e linha (`src/shared/Config/EnemyTypes.luau`) · aguardando revisão
+- Brutamontes usa esfera de raio 8 em volta dele; Arremessador, linha de 3 × 25 (`EnemyTypes`) · aguardando revisão
+- Escala inválida (NaN, 0 ou negativa) conta como 1 (`EnemyStats.scaled`) · aguardando revisão
+- Entram também em `Config/Enemy`: `respawnClearRange` 15, `thinkInterval` 0,2, `returnAfterNoTarget` 5 e `idleRange` 10, que o GDD cita no texto mas não lista nos knobs · aguardando revisão
+- Capanga e Arremessador reagem "leve" e Brutamontes "pesado" (atordoa o jogador); `rewardTable` = id do tipo até a Economia definir as tabelas (`EnemyTypes`) · aguardando revisão
