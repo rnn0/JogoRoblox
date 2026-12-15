@@ -157,7 +157,7 @@ local function refresh(self: Internal)
 				local row = make("Frame", { Size = UDim2.new(1, -8, 0, 28), BackgroundTransparency = 1 }, list)
 				local slotOf = table.find(equipped, uid)
 				make("TextLabel", {
-					Size = UDim2.new(0.55, 0, 1, 0),
+					Size = UDim2.fromScale(0.55, 1),
 					BackgroundTransparency = 1,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextColor3 = color(rarity.color),
@@ -167,7 +167,7 @@ local function refresh(self: Internal)
 				}, row)
 				for slot = 1, 3 do
 					local equip = make("TextButton", {
-						Size = UDim2.new(0, 36, 0, 24),
+						Size = UDim2.fromOffset(36, 24),
 						Position = UDim2.new(0.55, (slot - 1) * 40, 0, 2),
 						Text = tostring(slot),
 						Font = Enum.Font.GothamBold,
@@ -181,7 +181,7 @@ local function refresh(self: Internal)
 				end
 			end
 		end
-		list.CanvasSize = UDim2.new(0, 0, 0, #string.split(owned, ";") * 30)
+		list.CanvasSize = UDim2.fromOffset(0, #string.split(owned, ";") * 30)
 	end
 end
 
@@ -268,7 +268,7 @@ local function build(self: Internal)
 	)
 	self.gui = gui
 	local openButton = make("TextButton", {
-		Size = UDim2.new(0, 170, 0, 44),
+		Size = UDim2.fromOffset(170, 44),
 		Position = UDim2.new(1, -190, 1, -64),
 		Text = "ROLAR PODER",
 		Font = Enum.Font.GothamBlack,
@@ -277,7 +277,7 @@ local function build(self: Internal)
 		TextColor3 = Color3.new(0, 0, 0),
 	}, gui)
 	local panel = make("Frame", {
-		Size = UDim2.new(0, 480, 0, 470),
+		Size = UDim2.fromOffset(480, 470),
 		Position = UDim2.new(0.5, -240, 0.5, -235),
 		BackgroundColor3 = Color3.fromRGB(24, 24, 32),
 		Visible = false,
@@ -309,7 +309,7 @@ local function build(self: Internal)
 	end
 	local chances = make("TextLabel", {
 		Size = UDim2.new(1, -16, 0, 150),
-		Position = UDim2.new(0, 8, 0, 70),
+		Position = UDim2.fromOffset(8, 70),
 		BackgroundTransparency = 1,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -319,7 +319,7 @@ local function build(self: Internal)
 		Text = "",
 	}, panel)
 	local rollButton = make("TextButton", {
-		Size = UDim2.new(0, 200, 0, 38),
+		Size = UDim2.fromOffset(200, 38),
 		Position = UDim2.new(0.5, -100, 0, 226),
 		Text = "Rolar",
 		Font = Enum.Font.GothamBlack,
@@ -329,7 +329,7 @@ local function build(self: Internal)
 	}, panel)
 	local status = make("TextLabel", {
 		Size = UDim2.new(1, -16, 0, 34),
-		Position = UDim2.new(0, 8, 0, 268),
+		Position = UDim2.fromOffset(8, 268),
 		BackgroundTransparency = 1,
 		Font = Enum.Font.GothamBold,
 		TextSize = 18,
@@ -338,7 +338,7 @@ local function build(self: Internal)
 	}, panel)
 	make("TextLabel", {
 		Size = UDim2.new(1, -16, 0, 20),
-		Position = UDim2.new(0, 8, 0, 304),
+		Position = UDim2.fromOffset(8, 304),
 		BackgroundTransparency = 1,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Font = Enum.Font.Gotham,
@@ -348,7 +348,7 @@ local function build(self: Internal)
 	}, panel)
 	local list = make("ScrollingFrame", {
 		Size = UDim2.new(1, -16, 0, 130),
-		Position = UDim2.new(0, 8, 0, 326),
+		Position = UDim2.fromOffset(8, 326),
 		BackgroundColor3 = Color3.fromRGB(32, 32, 42),
 		CanvasSize = UDim2.new(),
 		ScrollBarThickness = 6,
@@ -363,7 +363,7 @@ local function build(self: Internal)
 	end
 	openButton.Activated:Connect(toggle)
 	make("TextButton", {
-		Size = UDim2.new(0, 28, 0, 28),
+		Size = UDim2.fromOffset(28, 28),
 		Position = UDim2.new(1, -32, 0, 2),
 		Text = "X",
 		Font = Enum.Font.GothamBlack,
@@ -391,7 +391,7 @@ local function build(self: Internal)
 		elseif kind == "Announce" then
 			local banner = make("TextLabel", {
 				Size = UDim2.new(1, 0, 0, 40),
-				Position = UDim2.new(0, 0, 0, 60),
+				Position = UDim2.fromOffset(0, 60),
 				BackgroundColor3 = Color3.fromRGB(16, 12, 24),
 				BackgroundTransparency = 0.2,
 				Font = Enum.Font.GothamBlack,
