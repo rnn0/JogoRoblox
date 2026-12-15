@@ -25,5 +25,6 @@ return table.freeze({
 	prowlMax = 8,
 	extraFightersFrom = 2, -- a camp grows when MORE than this many players fight near it
 	killY = -100, -- studs: an enemy lower than this fell off the map and dies without reward
+	strikeFinishMargin = 0.1, -- seconds after the end of a warning before the enemy counts the strike as done
 	respawnBirthGuard = 1, -- seconds of invincibility after spawning (Combate applies it)
 })
