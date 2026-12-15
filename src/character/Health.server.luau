@@ -1,0 +1,4 @@
+--!strict
+-- Empty on purpose: a script called "Health" inside the character replaces Roblox's
+-- own, which would heal Humanoid.Health by itself. The HP is the server's `Health`
+-- module (ADR-0007 §1); the Humanoid only mirrors it.

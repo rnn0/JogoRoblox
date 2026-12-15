@@ -1,12 +1,12 @@
 # Story 003: Personagem, câmera e renascer
 
 > **Epic**: Personagem e controles
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -58,12 +58,16 @@
 ## Files
 
 - `src/character/Health.server.luau` (vazio, de propósito)
-- `src/character/CharacterStates.client.luau`
+- `src/shared/Camera/CameraSetup.luau`
 - `src/server/Character/RespawnQueue.luau`
-- `src/client/Camera/CameraSetup.luau`
+- `src/server/Character/PlayerEntities.luau`
+- `src/server/Main.server.luau`
+- `src/client/Main.client.luau`
+- `default.project.json`
 - `tests/unit/character/RespawnQueue.spec.luau`
-
----
+- `tests/unit/character/PlayerEntities.spec.luau`
+- `tests/unit/character/CameraSetup.spec.luau`
+- `production/qa/evidence/personagem-story-003-evidence.md`
 
 ## QA Test Cases
 
@@ -77,7 +81,7 @@
 **Required evidence**:
 - Integration: `tests/unit/character/RespawnQueue.spec.luau` passando + playtest no Studio documentado em `production/qa/evidence/personagem-story-003-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Testes unitários criados (417 ok no harness local); [ ] playtest no Studio aguardando o Renan (production/qa/evidence/personagem-story-003-evidence.md)
 
 ---
 
@@ -85,3 +89,14 @@
 
 - Depends on: `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md` (`MovementGuard:reset`); `production/epics/combate/story-003-vida-e-regeneracao.md`; `production/epics/combate/story-004-estados-de-combate.md`
 - Unlocks: `production/epics/personagem-e-controles/story-006-sentir-os-controles.md`
+
+## Implementation Notes (2026-12-15)
+**Status**: In Review. Falta só o playtest no Studio.
+**Deviations**: `CameraSetup` ficou em `src/shared/Camera` (para os testes do servidor enxergarem); `CharacterStates.client` não foi criado (o estado vem pelos atributos já escritos pelo CombatState; a história 004 trata os bloqueios); a fila usa `LoadCharacterAsync` (a antiga `LoadCharacter` está marcada como obsoleta); o reset de recargas (`onRespawn`) e do `MovementGuard` (`resetMovement`) existem na fila mas o Main ainda não liga nenhum: não existem ainda (rede/003 e ADR-0004). O ponto de renascer é o `SpawnLocation` do lugar.
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- O personagem só é criado depois que os dados carregam (Loaded ou ReadOnly); `CharacterAutoLoads` fica desligado · aguardando revisão
+- Proteção de nascimento de 1 s (`spawnProtect`) também no jogador, vida máxima pelo nível salvo · aguardando revisão
+- Um script vazio `Health` em StarterCharacterScripts para o Roblox não curar a vida sozinho · aguardando revisão
+- Se o jogador morre, o evento `PlayerDied` dispara e a fila agenda 5 s depois; um novo agendamento troca o anterior · aguardando revisão
