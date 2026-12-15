@@ -102,8 +102,8 @@ stories:
     name: "Suspeita, queda no tempo e kick"
     file: "production/epics/rede-e-validacao/story-003-suspeita-e-kick.md"
     priority: nice-to-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 0.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-15"
