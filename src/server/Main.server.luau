@@ -22,6 +22,8 @@ local Catalog = require(Shared:WaitForChild("Config"):WaitForChild("Catalog"))
 local CatalogStore = require(Shared:WaitForChild("Catalog"):WaitForChild("CatalogStore"))
 local NetConfig = require(Shared:WaitForChild("Config"):WaitForChild("Net"))
 local NetSchema = require(Shared:WaitForChild("NetSchema"))
+local Suspicion = require(script.Parent:WaitForChild("Net"):WaitForChild("Suspicion"))
+local NetLog = require(script.Parent:WaitForChild("Net"):WaitForChild("Log"))
 local RemoteGate = require(script.Parent:WaitForChild("Net"):WaitForChild("RemoteGate"))
 local PlayerDataConfig = require(Shared:WaitForChild("Config"):WaitForChild("PlayerData"))
 local PlayerData = require(script.Parent:WaitForChild("Data"):WaitForChild("PlayerData"))
@@ -104,19 +106,36 @@ local combatState = CombatState.new({
 	end,
 })
 
--- Remotes and the request gate (rede-e-validacao/001-002): rate, format, state.
--- Real suspicion and the kick come with story net-003; until then points only go
--- to the Output.
+-- Network log and suspicion (rede-e-validacao/003): every event goes to the Output
+-- and to a buffer of the last 200; above the limit the player is kicked (only logged
+-- in Studio).
+local netLog = NetLog.new({
+	capacity = NetConfig.logCapacity,
+	write = function(message: string)
+		warn(message)
+	end,
+})
+local suspicion = Suspicion.new({
+	config = NetConfig,
+	clock = function(): number
+		return workspace:GetServerTimeNow()
+	end,
+	kick = function(player: Player, message: string)
+		player:Kick(message)
+	end,
+	log = function(message: string)
+		netLog:add(message)
+	end,
+	isStudio = RunService:IsStudio(),
+})
+
+-- Remotes and the request gate (rede-e-validacao/001-003): rate, format, state.
 local remoteGate = RemoteGate.new({
 	schema = NetSchema,
-	suspicion = {
-		add = function(_, player: Player, points: number, reason: string)
-			warn(`[Rede] suspeita +{points} para {player.Name}: {reason}`)
-		end,
-	},
+	suspicion = suspicion,
 	limits = NetConfig,
 	log = function(message: string)
-		warn(message)
+		netLog:add(message)
 	end,
 	now = function(): number
 		return workspace:GetServerTimeNow()
@@ -190,6 +209,7 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player: Player)
 	remoteGate:forget(player)
 	pingService:forget(player)
+	suspicion:forget(player)
 	health:remove(player.UserId)
 	combatState:remove(player.UserId)
 	entityModels[player.UserId] = nil

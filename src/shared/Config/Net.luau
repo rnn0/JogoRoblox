@@ -31,6 +31,15 @@ local Net = {
 	-- Suspicion points for a request that fails the format check (GDD formula 4).
 	formatInvalidPoints = 1,
 
+	-- Suspicion counter (GDD formula 4, rule 15): it falls suspicionDecay points per
+	-- second (1 point / 10 s); above suspicionKickThreshold the player is kicked.
+	-- Above half the threshold every event is logged in detail.
+	suspicionKickThreshold = 20,
+	suspicionDecay = 0.1,
+	kickMessage = "Conexão instável detectada",
+	-- The log keeps the last events in memory (ADR-0003 guardrail).
+	logCapacity = 200,
+
 	-- Slack on cooldowns for packets that arrive together (GDD formula 2). Must stay
 	-- below the smallest cooldown in the Catalog (0.3 s).
 	cooldownGrace = 0.08,
