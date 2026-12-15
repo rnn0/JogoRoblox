@@ -1,12 +1,12 @@
 # Story 005: Fichas de ataque
 
 > **Epic**: Inimigos e IA
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -69,7 +69,7 @@
 **Required evidence**:
 - Logic: `tests/unit/enemy/AttackTokens.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (341 testes ok no harness local; mutações checadas)
 
 ---
 
@@ -77,3 +77,13 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (esqueleto Rojo e TestKit)
 - Unlocks: `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 (os dois primeiros por teste direto; o terceiro porque a ficha só sai por release/releaseEnemy/releaseAllFor, nunca por congelar)
+**Deviations**: `release(playerId, enemyId)` leva o jogador, para casar com a interface que o EnemyBrain já usa; `releaseEnemy(enemyId)` e `held` foram acrescentados. Não ligado ao Main (história 007).
+**Test Evidence**: tests/unit/enemy/AttackTokens.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Cada inimigo segura no máximo uma ficha; pedir de outro jogador com a ficha na mão falha · aguardando revisão

@@ -37,7 +37,7 @@ Inimigos vivem em **acampamentos** espalhados pelo mundo. Ficam parados ou andan
 | 002 | [Agendador da IA, dormir e limite de 60 acordados](story-002-agendador-e-dormir.md) | Logic | Complete | ADR-0005 |
 | 003 | [Fila de busca de caminho](story-003-fila-de-caminho.md) | Logic | Complete | ADR-0005 |
 | 004 | [Máquina de estados, ameaça e volta ao acampamento](story-004-cerebro-e-ameaca.md) | Logic | Complete | ADR-0007 |
-| 005 | [Fichas de ataque](story-005-fichas-de-ataque.md) | Logic | Ready | N/A |
+| 005 | [Fichas de ataque](story-005-fichas-de-ataque.md) | Logic | Complete | N/A |
 | 006 | [Acampamentos, renascer e escala por jogadores](story-006-acampamentos-e-renascer.md) | Logic | Ready | ADR-0005 |
 | 007 | [Inimigo de verdade no mundo](story-007-inimigo-no-mundo.md) | Integration | Ready | ADR-0001 |
 | 008 | [Teste dos inimigos com jogadores](story-008-teste-dos-inimigos.md) | Visual/Feel | Ready | ADR-0005 |
