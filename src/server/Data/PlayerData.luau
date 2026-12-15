@@ -41,6 +41,8 @@ export type StoreAdapter = {
 export type Config = {
 	keyPrefix: string,
 	loadTimeout: number,
+	--- Seconds between two writes (ProfileStore limit, ADR-0002).
+	minWriteGap: number?,
 	--- Shown when the data could not be loaded (rule 8).
 	failedMessage: string,
 	--- Shown when another server took the session (rule 6).
@@ -68,9 +70,31 @@ export type PlayerData = {
 	release: (self: PlayerData, player: Player) -> (),
 	getState: (self: PlayerData, player: Player) -> LoadState?,
 	getView: (self: PlayerData, player: Player) -> DataView?,
+	--- Spends 1 Fragment of `fragmentType` (earned first, then bought), adds the power and sets
+	--- the pity counter in one step. False when not Loaded or no Fragment (nothing changes).
+	applyRoll: (self: PlayerData, player: Player, fragmentType: string, power: PowerEntry, newPity: number) -> boolean,
+	--- Puts up to 3 owned powers (by uid) in the loadout. False for an unknown or repeated uid.
+	setEquipped: (self: PlayerData, player: Player, uids: { string }) -> boolean,
+	--- Adds earned Fragments (quests, debug grants).
+	addFragments: (self: PlayerData, player: Player, fragmentType: string, amount: number) -> boolean,
+	--- Asks for a save soon: at once when the last was over `minWriteGap` ago, else later (step).
+	requestImportantSave: (self: PlayerData, player: Player) -> (),
+	--- Flushes the saves that waited for the write gap (call every Heartbeat).
+	step: (self: PlayerData) -> (),
+}
+
+--- One owned power, as saved (GDD dados-do-jogador).
+export type PowerEntry = {
+	uid: string,
+	powerId: string,
+	rarityId: string,
+	obtainedAt: number,
+	fromPaid: boolean,
 }
 
 type Session = {
+	lastSaveAt: number,
+	savePending: boolean,
 	state: LoadState,
 	profile: ProfileLike?,
 	leaving: boolean,
@@ -160,7 +184,8 @@ end
 --- Yields. Returns the state the player ends in.
 function PlayerData.loadAsync(self: Internal, player: Player): LoadState
 	local deps = self.deps
-	local session: Session = { state = "Loading", profile = nil, leaving = false }
+	local session: Session =
+		{ state = "Loading", profile = nil, leaving = false, lastSaveAt = -1000, savePending = false }
 	self.sessions[player] = session
 
 	local started = deps.clock()
@@ -244,6 +269,120 @@ function PlayerData.getView(self: Internal, player: Player): DataView?
 		return nil
 	end
 	return deepFreeze(deepCopy(session.profile.Data))
+end
+
+-- The record of a player whose data is Loaded; nil otherwise (changes are refused).
+local function loadedData(self: Internal, player: Player): ({ [string]: any }?, Session?)
+	local session = self.sessions[player]
+	if session == nil or session.profile == nil or session.state ~= "Loaded" then
+		return nil, nil
+	end
+	return session.profile.Data, session
+end
+
+local function saveGap(self: Internal): number
+	return self.deps.config.minWriteGap or 7
+end
+
+function PlayerData.requestImportantSave(self: Internal, player: Player)
+	local _, session = loadedData(self, player)
+	if session == nil or session.profile == nil then
+		return
+	end
+	local now = self.deps.clock()
+	if now - session.lastSaveAt >= saveGap(self) then
+		session.lastSaveAt = now
+		session.savePending = false
+		session.profile:Save()
+	else
+		session.savePending = true
+	end
+end
+
+function PlayerData.step(self: Internal)
+	local now = self.deps.clock()
+	for _, session in self.sessions do
+		if session.savePending and session.profile ~= nil and now - session.lastSaveAt >= saveGap(self) then
+			session.savePending = false
+			session.lastSaveAt = now
+			session.profile:Save()
+		end
+	end
+end
+
+local function spendOne(fragments: { [string]: any }, key: string): boolean
+	local have = fragments[key]
+	if type(have) == "number" and have >= 1 then
+		fragments[key] = have - 1
+		return true
+	end
+	return false
+end
+
+function PlayerData.applyRoll(
+	self: Internal,
+	player: Player,
+	fragmentType: string,
+	power: PowerEntry,
+	newPity: number
+): boolean
+	local data = loadedData(self, player)
+	if data == nil or type(data.fragments) ~= "table" or type(data.ownedPowers) ~= "table" then
+		return false
+	end
+	local fromPaid = false
+	if not spendOne(data.fragments, fragmentType) then
+		if not spendOne(data.fragments, fragmentType .. "_pago") then
+			return false
+		end
+		fromPaid = true
+	end
+	local entry = table.clone(power)
+	entry.fromPaid = fromPaid
+	table.insert(data.ownedPowers, entry)
+	data.pityCount = newPity
+	if type(data.stats) == "table" then
+		data.stats.powersRolled = (data.stats.powersRolled or 0) + 1
+	end
+	PlayerData.requestImportantSave(self, player)
+	fireChanged(self, player)
+	return true
+end
+
+function PlayerData.setEquipped(self: Internal, player: Player, uids: { string }): boolean
+	local data = loadedData(self, player)
+	if data == nil or type(data.ownedPowers) ~= "table" or #uids > 3 then
+		return false
+	end
+	local seen: { [string]: boolean } = {}
+	for _, uid in uids do
+		local owned = false
+		for _, entry in data.ownedPowers do
+			if entry.uid == uid then
+				owned = true
+				break
+			end
+		end
+		if not owned or seen[uid] then
+			return false
+		end
+		seen[uid] = true
+	end
+	data.equipped = table.clone(uids)
+	PlayerData.requestImportantSave(self, player)
+	fireChanged(self, player)
+	return true
+end
+
+function PlayerData.addFragments(self: Internal, player: Player, fragmentType: string, amount: number): boolean
+	local data = loadedData(self, player)
+	if data == nil or type(data.fragments) ~= "table" or amount <= 0 or amount ~= amount then
+		return false
+	end
+	data.fragments[fragmentType] = (data.fragments[fragmentType] or 0) + amount
+	PlayerData.requestImportantSave(self, player)
+	fireChanged(self, player)
+	return true
 end
 
 return PlayerData

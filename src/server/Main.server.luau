@@ -38,6 +38,8 @@ local CreditLedger = require(script.Parent:WaitForChild("Combat"):WaitForChild("
 local CombatEvents = require(script.Parent:WaitForChild("Combat"):WaitForChild("CombatEvents"))
 local Damage = require(script.Parent:WaitForChild("Combat"):WaitForChild("Damage"))
 local DodgeHandler = require(script.Parent:WaitForChild("Combat"):WaitForChild("DodgeHandler"))
+local RollService = require(script.Parent:WaitForChild("Roll"):WaitForChild("RollService"))
+local RollConfig = require(Shared:WaitForChild("Config"):WaitForChild("Roll"))
 local DebugMap = require(script.Parent:WaitForChild("World"):WaitForChild("DebugMap"))
 local HitQuery = require(script.Parent:WaitForChild("Combat"):WaitForChild("HitQuery"))
 local PlayerStrike = require(script.Parent:WaitForChild("Combat"):WaitForChild("PlayerStrike"))
@@ -433,8 +435,8 @@ playerStrike = PlayerStrike.new({
 })
 local strikes = playerStrike :: PlayerStrike.PlayerStrike
 local m1Combo = M1Combo.new(ControlsConfig)
--- Provisional: the active power is the first loadout slot until the swap (personagem/004).
-local ACTIVE_SLOT = 1
+-- The active loadout slot of each player (keys 1/2/3, Loadout.SetActive); 1 by default.
+local activeSlot: { [Player]: number } = {}
 
 remoteGate:handle("Combat.Dodge", function(player: Player, _moveDir: Vector3, pressTime: number)
 	local result = dodgeHandler:handle(player.UserId, pressTime, workspace:GetServerTimeNow())
@@ -448,6 +450,98 @@ remoteGate:handle("Combat.Dodge", function(player: Player, _moveDir: Vector3, pr
 			"Denied",
 			{ action = "Dodge", reason = "cooldown", cooldownEndsAt = result.cooldownEndsAt }
 		)
+	end
+end)
+
+-- The roll (roleta-de-fragmentos): the server draws, spends and saves, then answers.
+local resultRemote = remotes:WaitForChild("Result") :: RemoteEvent
+local rollService = RollService.new({
+	playerData = playerData :: any,
+	catalog = function()
+		return catalogStore:get()
+	end,
+	config = RollConfig,
+	rng = function(): number
+		return random:NextNumber()
+	end,
+	newUid = function(): string
+		return game:GetService("HttpService"):GenerateGUID(false)
+	end,
+	now = os.time,
+	inCombat = function(player: Player): boolean
+		return combatState:inCombat(player.UserId)
+	end,
+	luckActive = function(_player: Player): boolean
+		return false -- luck potions arrive with Economia
+	end,
+})
+
+-- Mirrors for the on-screen panel (provisional until the HUD State channel): the Fragments, the
+-- pity counter and the owned powers, as Player attributes. The saved table never leaves the server.
+local function mirrorData(player: Player, view: { [string]: any })
+	local catalog = catalogStore:get()
+	if catalog ~= nil and type(view.fragments) == "table" then
+		for _, fragment in catalog.fragmentTypes do
+			local earned = view.fragments[fragment.id] or 0
+			local paid = view.fragments[fragment.id .. "_pago"] or 0
+			player:SetAttribute("Frag_" .. fragment.id, earned + paid)
+		end
+	end
+	player:SetAttribute("PityCount", view.pityCount or 0)
+	local owned = ""
+	if type(view.ownedPowers) == "table" then
+		for _, entry in view.ownedPowers do
+			owned ..= `{entry.uid}|{entry.powerId}|{entry.rarityId};`
+		end
+	end
+	player:SetAttribute("OwnedPowers", owned)
+	local equipped = if type(view.equipped) == "table" then table.concat(view.equipped, ";") else ""
+	player:SetAttribute("Equipped", equipped)
+end
+playerData.Changed:Connect(mirrorData)
+
+remoteGate:handle("Roll.Roll", function(player: Player, fragmentType: string)
+	local outcome, denied = rollService:roll(player, fragmentType)
+	if outcome == nil then
+		resultRemote:FireClient(player, "Denied", { action = "Roll", reason = denied })
+		return
+	end
+	resultRemote:FireClient(player, "Roll", outcome)
+	if outcome.rarityId == "insano" then
+		local catalog = catalogStore:get()
+		local powerName = outcome.powerId
+		if catalog ~= nil then
+			for _, power in catalog.powers do
+				if power.id == outcome.powerId then
+					powerName = power.displayName
+				end
+			end
+		end
+		for _, other in Players:GetPlayers() do
+			resultRemote:FireClient(
+				other,
+				"Announce",
+				{ text = `{player.DisplayName} tirou um poder INSANO: {powerName}!` }
+			)
+		end
+	end
+end)
+
+remoteGate:handle("Loadout.Equip", function(player: Player, slot: number, uid: string)
+	local view = playerData:getView(player)
+	if view == nil or type(view.equipped) ~= "table" or slot > #view.equipped + 1 then
+		return
+	end
+	local list: { string } = table.clone(view.equipped)
+	list[slot] = uid
+	playerData:setEquipped(player, list)
+end)
+
+remoteGate:handle("Loadout.SetActive", function(player: Player, slot: number)
+	local view = playerData:getView(player)
+	if view ~= nil and type(view.equipped) == "table" and view.equipped[slot] ~= nil then
+		activeSlot[player] = slot
+		player:SetAttribute("ActiveSlot", slot)
 	end
 end)
 
@@ -470,7 +564,7 @@ remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin:
 		m1Dropped("sem dados salvos, catálogo ou personagem")
 		return
 	end
-	local loadout = StrikeMoves.loadout(view, catalog, ACTIVE_SLOT)
+	local loadout = StrikeMoves.loadout(view, catalog, activeSlot[player] or 1)
 	if loadout == nil and RunService:IsStudio() then
 		-- Provisional, Studio only: no roll exists yet, so a player with no power fights
 		-- with the first power of the catalog (common, not awakened).
@@ -503,6 +597,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	combatState:step(now)
 	respawnQueue:step(now)
 	strikes:step(now)
+	playerData:step()
 	-- Fell off the world: a death like any other (the Humanoid cannot die, see PlayerEntities).
 	for _, player in Players:GetPlayers() do
 		local root = if player.Character then player.Character:FindFirstChild("HumanoidRootPart") else nil
@@ -529,6 +624,16 @@ local function onPlayerAdded(player: Player)
 	local state = playerData:loadAsync(player)
 	-- Only a player whose data is there gets a body (a failed load was kicked).
 	if state == "Loaded" or state == "ReadOnly" then
+		if RunService:IsStudio() and state == "Loaded" then
+			-- Provisional, Studio only: Fragments to try the roll (nothing earns them yet).
+			playerData:addFragments(player, "poder", 20)
+			playerData:addFragments(player, "mundo_espirito", 10)
+			playerData:addFragments(player, "mundo_broca", 10)
+		end
+		local view = playerData:getView(player)
+		if view ~= nil then
+			mirrorData(player, view)
+		end
 		respawnQueue:schedule(player, workspace:GetServerTimeNow())
 	end
 end
@@ -543,6 +648,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	suspicion:forget(player)
 	strikes:forget(player.UserId)
 	cooldowns:forget(player)
+	activeSlot[player] = nil
 	dodgeHandler:forget(player.UserId)
 	m1Combo:forget(player.UserId)
 	respawnQueue:forget(player)
