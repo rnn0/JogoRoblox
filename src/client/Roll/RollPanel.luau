@@ -35,6 +35,8 @@ type Internal = RollPanel & {
 	open: boolean,
 	selected: string,
 	busy: boolean,
+	--- The server answered later than the wait: show it when it comes.
+	timedOut: boolean,
 	pending: { [string]: any }?,
 	gui: ScreenGui?,
 	widgets: { [string]: any },
@@ -58,6 +60,7 @@ function RollPanel.new(deps: Deps): RollPanel
 		open = false,
 		selected = deps.catalog.fragmentTypes[1].id,
 		busy = false,
+		timedOut = false,
 		pending = nil,
 		gui = nil,
 		widgets = {},
@@ -191,6 +194,8 @@ local function showResult(self: Internal, payload: { [string]: any })
 	local power = powerOf(deps, payload.powerId)
 	local rarity = rarityOf(deps, payload.rarityId)
 	if power == nil or rarity == nil then
+		self.busy = false -- an unknown power must never leave the button locked
+		w.status.Text = "Resultado desconhecido. Tente de novo."
 		return
 	end
 	w.status.Text = `Você tirou: {power.displayName} — {rarity.displayName}!`
@@ -255,6 +260,12 @@ local function startReveal(self: Internal)
 		self.pending = nil
 		if result ~= nil then
 			showResult(self, result)
+		elseif self.busy then
+			-- No answer: free the button; a late answer is still shown when it arrives.
+			self.timedOut = true
+			self.busy = false
+			w.status.Text = "O servidor demorou a responder. Tente de novo."
+			w.status.TextColor3 = Color3.fromRGB(255, 120, 120)
 		end
 	end)
 end
@@ -376,13 +387,19 @@ local function build(self: Internal)
 			return
 		end
 		self.busy = true
+		self.timedOut = false
 		self.pending = nil
 		deps.roll(self.selected)
 		startReveal(self)
 	end)
 	deps.onResult(function(kind: string, payload: any)
 		if kind == "Roll" then
-			self.pending = payload
+			if self.timedOut then
+				self.timedOut = false
+				showResult(self, payload)
+			else
+				self.pending = payload
+			end
 		elseif kind == "Denied" and payload.action == "Roll" then
 			self.pending = nil
 			self.busy = false
