@@ -44,6 +44,7 @@ local DebugMap = require(script.Parent:WaitForChild("World"):WaitForChild("Debug
 local HitQuery = require(script.Parent:WaitForChild("Combat"):WaitForChild("HitQuery"))
 local PlayerStrike = require(script.Parent:WaitForChild("Combat"):WaitForChild("PlayerStrike"))
 local TimeControl = require(script.Parent:WaitForChild("Combat"):WaitForChild("TimeControl"))
+local ProjectileSim = require(script.Parent:WaitForChild("Combat"):WaitForChild("ProjectileSim"))
 local AbilityState = require(script.Parent:WaitForChild("Combat"):WaitForChild("AbilityState"))
 local M1Combo = require(script.Parent:WaitForChild("Combat"):WaitForChild("M1Combo"))
 local StrikeMoves = require(script.Parent:WaitForChild("Combat"):WaitForChild("StrikeMoves"))
@@ -538,6 +539,34 @@ playerStrike = PlayerStrike.new({
 	end,
 })
 local strikes = playerStrike :: PlayerStrike.PlayerStrike
+local projectiles = ProjectileSim.new({
+	hitQuery = hitQuery :: any,
+	damage = damage,
+	candidates = function(): { number }
+		return world:ids()
+	end,
+	distance = function(id: number, from: Vector3): number
+		local _, position = world:current(id)
+		return if position ~= nil then (position - from).Magnitude else math.huge
+	end,
+	blocked = function(from: Vector3, to: Vector3): boolean
+		return not lineOfSight(from, to)
+	end,
+	onHit = function(
+		_attacker: number,
+		target: number,
+		reaction: string,
+		aimDir: Vector3,
+		_origin: Vector3,
+		at: number
+	)
+		world:onHit(target, reaction, at, aimDir)
+	end,
+}, function(ownerId: number): Vector3?
+	local owner = Players:GetPlayerByUserId(ownerId)
+	local root = if owner and owner.Character then owner.Character:FindFirstChild("HumanoidRootPart") else nil
+	return if root ~= nil and root:IsA("BasePart") then root.Position else nil
+end)
 local m1Combo = M1Combo.new(ControlsConfig)
 local abilityState = AbilityState.new()
 -- The active loadout slot of each player (keys 1/2/3, Loadout.SetActive); 1 by default.
@@ -549,6 +578,7 @@ remoteGate:handle("Combat.Dodge", function(player: Player, _moveDir: Vector3, pr
 	if result.accepted and abilityState:preparing(player.UserId, dodgeNow) then
 		-- A dodge before the first hit cancels the ability; its cooldown keeps running (GDD rule 3).
 		strikes:forget(player.UserId)
+		projectiles:cancel(player.UserId)
 		abilityState:cancel(player.UserId)
 	end
 	if not result.formatOk then
@@ -756,6 +786,9 @@ remoteGate:handle(
 				counters[player.UserId] = { from = now, to = now + defense.duration, amount = defense.amount }
 			end
 		end
+		if plan.projectile ~= nil then
+			projectiles:schedule(player.UserId, now + plan.firstHitAfter, aimDir, plan.projectile)
+		end
 		local attacker = { id = player.UserId, position = root.Position }
 		for _, move in plan.moves do
 			local _, formatOk = strikes:submit(attacker, move, aimDir, origin, pressTime, now)
@@ -778,6 +811,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	clock:step(now)
 	respawnQueue:step(now)
 	strikes:step(now)
+	projectiles:step(now)
 	playerData:step()
 	-- Fell off the world: a death like any other (the Humanoid cannot die, see PlayerEntities).
 	for _, player in Players:GetPlayers() do
@@ -835,6 +869,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	dodgeHandler:forget(player.UserId)
 	m1Combo:forget(player.UserId)
 	abilityState:forget(player.UserId)
+	projectiles:cancel(player.UserId)
 	counters[player.UserId] = nil
 	respawnQueue:forget(player)
 	playerEntities:onLeaving(player)

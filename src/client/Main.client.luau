@@ -130,6 +130,9 @@ local abilities = AbilityInput.new({
 	end,
 	lineHeight = LagCompConfig.lineHeight,
 	minAreaTime = AbilitiesConfig.minAreaTime,
+	dashOf = function(id: string): { speed: number, duration: number }?
+		return AbilitiesConfig.dashes[id]
+	end,
 	defenseTime = function(id: string): number?
 		local defense = AbilitiesConfig.defenses[id]
 		return if defense ~= nil then defense.duration else nil

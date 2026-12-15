@@ -122,12 +122,28 @@ return function(t: TestKit.Kit)
 			t.expect(other):toBe("unknown")
 		end)
 
-		t.it("habilidade leve (Lâminas Suspensas) não tem golpe pesado", function()
+		t.it("Lâminas Suspensas: 5 projéteis leves de 10 em leque de 30°, sem golpe instantâneo", function()
 			local blades = { power = Catalog.powers[2], rarityMult = 1, awakened = false } :: StrikeMoves.Loadout
 			local plan = StrikeMoves.ability(blades, "Q", 1.5, timing) :: StrikeMoves.AbilityPlan
-			for _, move in plan.moves do
-				t.expect(move.reaction):toBe("leve")
-			end
+			t.expect(#plan.moves):toBe(0)
+			local projectile = plan.projectile :: any
+			t.expect(projectile.count):toBe(5)
+			t.expect(projectile.spreadDeg):toBe(30)
+			t.expect(projectile.speed):toBe(100)
+			t.expect(projectile.range):toBe(25)
+			t.expect(projectile.amount):toBe(10)
+			t.expect(projectile.reaction):toBe("leve")
+			t.expect(projectile.pierce):toBe(false)
+			t.expect(plan.firstHitAfter):toBeNear(0.15, 0.0001)
+		end)
+
+		t.it("Punho Foguete: atravessa, 28 pesado, 20 studs", function()
+			local nucleo = { power = Catalog.powers[4], rarityMult = 1, awakened = false } :: StrikeMoves.Loadout
+			local projectile = (StrikeMoves.ability(nucleo, "Q", 1.5, timing) :: StrikeMoves.AbilityPlan).projectile :: any
+			t.expect(projectile.pierce):toBe(true)
+			t.expect(projectile.amount):toBe(28)
+			t.expect(projectile.reaction):toBe("pesado")
+			t.expect(projectile.range):toBe(20)
 		end)
 
 		t.it("Tempo Parado congela no primeiro golpe (10 golpes de 8 em 2 s); Soco Temporal deixa lento", function()

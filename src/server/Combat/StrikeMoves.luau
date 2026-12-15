@@ -10,6 +10,7 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local CatalogTypes = require(Shared:WaitForChild("Catalog"):WaitForChild("CatalogTypes"))
 local CatalogMath = require(Shared:WaitForChild("Catalog"):WaitForChild("CatalogMath"))
 local PlayerStrike = require(script.Parent:WaitForChild("PlayerStrike"))
+local ProjectileSim = require(script.Parent:WaitForChild("ProjectileSim"))
 
 export type Loadout = {
 	power: CatalogTypes.Power,
@@ -89,6 +90,8 @@ export type AbilityPlan = {
 	endsAfter: number,
 	--- Defense given by the ability (counter window or shield), if any.
 	defense: Defense?,
+	--- A projectile ability: launched at `firstHitAfter`, flown by the ProjectileSim (no moves).
+	projectile: ProjectileSim.Spec?,
 }
 
 --- A counter window or a shield (habilidades-qer rule 8).
@@ -148,11 +151,37 @@ function StrikeMoves.ability(
 				reduction = 0,
 				amount = CatalogMath.abilityDamage(ability.baseDamage, loadout.rarityMult, rarityAwaken),
 			},
+			projectile = nil,
 		},
 			nil
 	end
 	if shape == nil then
 		return nil, "unsupported"
+	end
+	local projectile = ability.projectile
+	if projectile ~= nil then
+		local light = timing.lightReaction[id] == true
+		local shapeLine = if shape.kind == "linha" then shape else nil
+		return {
+			cooldownKey = id,
+			cooldown = ability.cooldown,
+			moves = {},
+			firstHitAfter = ability.windup,
+			endsAfter = ability.windup,
+			defense = nil,
+			projectile = {
+				abilityId = id,
+				count = projectile.count,
+				spreadDeg = projectile.spreadDeg,
+				speed = projectile.speed,
+				range = if shapeLine then shapeLine.length else 20,
+				width = if shapeLine then shapeLine.width else 2,
+				pierce = projectile.pierce,
+				amount = CatalogMath.abilityDamage(ability.baseDamage, loadout.rarityMult, rarityAwaken),
+				reaction = if light then "leve" else "pesado",
+			},
+		},
+			nil
 	end
 	local hits = math.max(1, ability.hits)
 	local interval = if hits > 1 then (timing.hitSpan[id] or timing.defaultSpan) / hits else 0
@@ -180,6 +209,7 @@ function StrikeMoves.ability(
 		defense = if defense ~= nil
 			then { kind = defense.kind, duration = defense.duration, reduction = defense.reduction, amount = 0 }
 			else nil,
+		projectile = nil,
 	},
 		nil
 end
