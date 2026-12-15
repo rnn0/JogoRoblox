@@ -23,4 +23,7 @@ return table.freeze({
 	noPathLimit = 3, -- seconds without a path to the target before giving up (melee)
 	prowlMin = 6, -- studs: melee enemies without a token keep between these
 	prowlMax = 8,
+	extraFightersFrom = 2, -- a camp grows when MORE than this many players fight near it
+	killY = -100, -- studs: an enemy lower than this fell off the map and dies without reward
+	respawnBirthGuard = 1, -- seconds of invincibility after spawning (Combate applies it)
 })

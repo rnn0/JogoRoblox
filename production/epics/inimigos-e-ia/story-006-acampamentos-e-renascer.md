@@ -1,12 +1,12 @@
 # Story 006: Acampamentos, renascer e escala por jogadores
 
 > **Epic**: Inimigos e IA
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -53,10 +53,9 @@
 
 ## Files
 
+- `src/shared/Config/Enemy.luau`
 - `src/server/Enemy/CampSpawner.luau`
 - `tests/unit/enemy/CampSpawner.spec.luau`
-
----
 
 ## QA Test Cases
 
@@ -70,7 +69,7 @@
 **Required evidence**:
 - Logic: `tests/unit/enemy/CampSpawner.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (356 testes ok no harness local; mutações checadas)
 
 ---
 
@@ -78,3 +77,16 @@
 
 - Depends on: `production/epics/area-1-e-mundo/story-001-dados-do-mapa.md`; `production/epics/inimigos-e-ia/story-002-agendador-e-dormir.md`; `production/epics/combate/story-004-estados-de-combate.md`
 - Unlocks: `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 por testes unitários
+**Deviations**: a história pedia `world` e `scheduler`; como os dados do mapa (Área 1 história 001) ainda não existem, o spawner recebe a lista de acampamentos (`camps`, com `slots` de tipo e ponto) e uma função `hasRoom` que a história 007 liga ao EnemyScheduler. Não ligado ao Main.
+**Test Evidence**: tests/unit/enemy/CampSpawner.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- No primeiro passo todos os pontos nascem, mesmo com jogador em cima (a espera de 15 s só vale depois de uma morte) · aguardando revisão
+- O extra usa o tipo e o ponto dos inimigos fixos em rodízio; o extra que morre depois da luta não renasce · aguardando revisão
+- "Em combate perto" = a até aggroRange (40) do centro do acampamento, medido sem altura · aguardando revisão
+- Mais de 2 jogadores (`extraFightersFrom`) e queda abaixo de Y = -100 (`killY`) em Config/Enemy · aguardando revisão
