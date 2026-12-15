@@ -212,6 +212,30 @@ return function(t: TestKit.Kit)
 			t.expect(w.telegraph:get(ID) ~= nil):toBe(true)
 		end)
 
+		t.it("tempo parado: não pensa nem anda e o aviso pausa; ao voltar, continua do mesmo ponto", function()
+			local w = setup()
+			w.players = { player(1, 5) }
+			w.handle:think(0)
+			w.handle:setTimeScale(0, 0.3) -- aviso em 50% (0,3 de 0,6)
+			local count = #w.calls
+			w.handle:think(5)
+			t.expect(#w.calls):toBe(count)
+			t.expect(w.telegraph:get(ID) ~= nil):toBe(true)
+			w.handle:setTimeScale(1, 5)
+			local state = w.telegraph:get(ID)
+			t.expect(Telegraph.progressAt(state :: Telegraph.State, 5)):toBeNear(0.5, 1e-6)
+			t.expect(Telegraph.progressAt(state :: Telegraph.State, 5.3)):toBeNear(1, 1e-6)
+		end)
+
+		t.it("lento 40%: o aviso enche mais devagar", function()
+			local w = setup()
+			w.players = { player(1, 5) }
+			w.handle:think(0)
+			w.handle:setTimeScale(0.6, 0)
+			local state = w.telegraph:get(ID) :: Telegraph.State
+			t.expect(Telegraph.progressAt(state, 0.6)):toBeNear(0.6, 1e-6)
+		end)
+
 		t.it("atordoado no meio do aviso: cancela, solta a ficha e volta a perseguir", function()
 			local w = setup()
 			w.players = { player(1, 5) }

@@ -21,6 +21,8 @@ export type DamageHit = {
 	hitTime: number,
 	--- The attacker is a player: only these hits can crit and earn credit.
 	fromPlayer: boolean,
+	--- Skip the crit draw (stored damage released by a time freeze was already drawn).
+	noCrit: boolean?,
 }
 
 export type DamageOutcome = {

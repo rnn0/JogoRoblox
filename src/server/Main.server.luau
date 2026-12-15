@@ -43,6 +43,7 @@ local RollConfig = require(Shared:WaitForChild("Config"):WaitForChild("Roll"))
 local DebugMap = require(script.Parent:WaitForChild("World"):WaitForChild("DebugMap"))
 local HitQuery = require(script.Parent:WaitForChild("Combat"):WaitForChild("HitQuery"))
 local PlayerStrike = require(script.Parent:WaitForChild("Combat"):WaitForChild("PlayerStrike"))
+local TimeControl = require(script.Parent:WaitForChild("Combat"):WaitForChild("TimeControl"))
 local AbilityState = require(script.Parent:WaitForChild("Combat"):WaitForChild("AbilityState"))
 local M1Combo = require(script.Parent:WaitForChild("Combat"):WaitForChild("M1Combo"))
 local StrikeMoves = require(script.Parent:WaitForChild("Combat"):WaitForChild("StrikeMoves"))
@@ -266,6 +267,7 @@ end)
 local random = Random.new()
 local enemyWorld: EnemyWorld.EnemyWorld? = nil
 local playerStrike: PlayerStrike.PlayerStrike? = nil
+local timeControl: TimeControl.TimeControl? = nil
 local damage = Damage.new({
 	config = CombatConfig,
 	health = health :: any,
@@ -274,8 +276,14 @@ local damage = Damage.new({
 	rng = function(): number
 		return random:NextNumber()
 	end,
+	onFrozen = function(target: number, amount: number): boolean
+		return timeControl ~= nil and timeControl:store(target, amount, workspace:GetServerTimeNow())
+	end,
 	onKilled = function(target: number, attacker: number?)
 		if target < 0 then
+			if timeControl ~= nil then
+				timeControl:forget(target)
+			end
 			if enemyWorld ~= nil then
 				enemyWorld:onKilled(target, attacker)
 			end
@@ -285,12 +293,57 @@ local damage = Damage.new({
 		if playerStrike ~= nil then
 			playerStrike:forget(target)
 		end
+		if timeControl ~= nil then
+			timeControl:ownerGone(target, workspace:GetServerTimeNow())
+		end
 		if player ~= nil then
 			combatEvents.PlayerDied:Fire(player)
 			respawnQueue:schedule(player, workspace:GetServerTimeNow() + CombatConfig.respawnTime)
 		end
 	end,
 })
+
+-- Time control (habilidades-qer/006): speed of the body and the warning, and the stored damage.
+local clock = TimeControl.new({
+	config = CombatConfig,
+	onScale = function(id: number, factor: number, now: number)
+		local handle = if enemyWorld ~= nil then enemyWorld:handle(id) else nil
+		if handle ~= nil then
+			handle:setTimeScale(factor, now)
+		end
+	end,
+	onRelease = function(id: number, stored: number, owner: number?, now: number)
+		-- All the damage taken while frozen lands at once, heavy, with no second crit draw.
+		local hit = {
+			attacker = owner,
+			target = id,
+			abilityId = "tempo_parado",
+			baseAmount = stored,
+			reaction = "pesado",
+			hitTime = now,
+			fromPlayer = owner ~= nil,
+			noCrit = true,
+		}
+		local outcome = damage:apply(hit :: any)
+		local handle = if enemyWorld ~= nil then enemyWorld:handle(id) else nil
+		if outcome.blocked == nil and handle ~= nil and enemyWorld ~= nil then
+			local ownerPlayer = if owner ~= nil then Players:GetPlayerByUserId(owner) else nil
+			local ownerRoot = if ownerPlayer and ownerPlayer.Character
+				then ownerPlayer.Character:FindFirstChild("HumanoidRootPart")
+				else nil
+			local away = if ownerRoot and ownerRoot:IsA("BasePart")
+				then Vector3.new(
+					handle:position().X - ownerRoot.Position.X,
+					0,
+					handle:position().Z - ownerRoot.Position.Z
+				)
+				else Vector3.zero
+			enemyWorld:onHit(id, "pesado", now, if away.Magnitude > 0.01 then away.Unit else Vector3.new(0, 0, 1))
+		end
+	end,
+})
+
+timeControl = clock
 
 -- The living players, once per frame (enemies ask many times a frame).
 local playerCache: { EnemyWorld.PlayerView } = {}
@@ -420,6 +473,19 @@ playerStrike = PlayerStrike.new({
 	end,
 	candidates = function(): { number }
 		return world:ids()
+	end,
+	onEffect = function(attackerId: number, effect, targets: { number }, _hitTime: number)
+		local now = workspace:GetServerTimeNow()
+		for _, target in targets do
+			local handle = if enemyWorld ~= nil then enemyWorld:handle(target) else nil
+			if handle ~= nil and timeControl ~= nil then
+				if effect.kind == "freeze" then
+					timeControl:freeze(target, now, effect.duration, attackerId, handle.isBoss)
+				elseif effect.kind == "slow" then
+					timeControl:slow(target, now, effect.duration, effect.factor)
+				end
+			end
+		end
 	end,
 	onHit = function(info: PlayerStrike.HitInfo)
 		world:onHit(info.target, info.reaction, info.hitTime, info.aimDir)
@@ -662,6 +728,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local now = workspace:GetServerTimeNow()
 	health:stepRegen(now)
 	combatState:step(now)
+	clock:step(now)
 	respawnQueue:step(now)
 	strikes:step(now)
 	playerData:step()
@@ -675,6 +742,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 			and combatState:isAlive(player)
 		then
 			combatState:setState(player.UserId, "Dead")
+			clock:ownerGone(player.UserId, now)
 			combatEvents.PlayerDied:Fire(player)
 			respawnQueue:schedule(player, now + CombatConfig.respawnTime)
 		end
@@ -714,6 +782,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	end
 	suspicion:forget(player)
 	strikes:forget(player.UserId)
+	clock:ownerGone(player.UserId, workspace:GetServerTimeNow())
 	cooldowns:forget(player)
 	activeSlot[player] = nil
 	dodgeHandler:forget(player.UserId)

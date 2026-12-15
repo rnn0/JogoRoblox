@@ -126,5 +126,19 @@ return function(t: TestKit.Kit)
 				t.expect(move.reaction):toBe("leve")
 			end
 		end)
+
+		t.it("Tempo Parado congela no primeiro golpe (10 golpes de 8 em 2 s); Soco Temporal deixa lento", function()
+			local tempo = { power = Catalog.powers[2], rarityMult = 1, awakened = false } :: StrikeMoves.Loadout
+			local plan = StrikeMoves.ability(tempo, "R", 1.5, timing) :: StrikeMoves.AbilityPlan
+			t.expect(#plan.moves):toBe(10)
+			t.expect(plan.moves[1].baseAmount):toBe(8)
+			t.expect(plan.moves[1].effect ~= nil):toBe(true)
+			t.expect((plan.moves[1].effect :: any).kind):toBe("freeze")
+			t.expect((plan.moves[1].effect :: any).duration):toBe(2)
+			t.expect(plan.moves[2].effect):toBe(nil)
+			local slow = StrikeMoves.ability(tempo, "E", 1.5, timing) :: StrikeMoves.AbilityPlan
+			t.expect((slow.moves[1].effect :: any).kind):toBe("slow")
+			t.expect((slow.moves[1].effect :: any).factor):toBe(0.6)
+		end)
 	end)
 end

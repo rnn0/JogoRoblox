@@ -30,6 +30,8 @@ export type Move = {
 	reaction: "leve" | "pesado" | "nenhuma",
 	--- Seconds between the press and the hit (0 for M1).
 	windup: number,
+	--- Control effect on the enemies this hit touches (time freeze / slow), applied before the damage.
+	effect: { kind: string, duration: number, factor: number }?,
 }
 
 export type Attacker = {
@@ -73,6 +75,13 @@ export type Deps = {
 	--- Every enemy that can be hit.
 	candidates: () -> { Types.EntityId },
 	onHit: ((info: HitInfo) -> ())?,
+	--- A move with an `effect` touched these enemies.
+	onEffect: ((
+		attackerId: number,
+		effect: { kind: string, duration: number, factor: number },
+		targets: { Types.EntityId },
+		hitTime: number
+	) -> ())?,
 }
 
 export type Submit = "resolved" | "queued" | "refused"
@@ -129,6 +138,9 @@ local function resolve(self: Internal, waiting: Waiting, viewTime: number)
 		viewTime,
 		deps.candidates()
 	)
+	if move.effect ~= nil and deps.onEffect ~= nil and #targets > 0 then
+		deps.onEffect(waiting.attackerId, move.effect, targets, waiting.hitTime)
+	end
 	for _, target in targets do
 		local outcome = deps.damage:apply({
 			attacker = waiting.attackerId,

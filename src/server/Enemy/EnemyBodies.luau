@@ -110,6 +110,12 @@ function EnemyBodies.create(position: Vector3, id: number, enemyType: EnemyTypes
 				root.AssemblyLinearVelocity = direction * horizontal + Vector3.new(0, up, 0)
 			end
 		end,
+		setSpeedFactor = function(_self, factor: number)
+			humanoid.WalkSpeed = enemyType.speed * factor
+			if factor <= 0 and not root.Anchored then
+				root.AssemblyLinearVelocity = Vector3.zero
+			end
+		end,
 		setAwake = function(_self, awake: boolean)
 			if awake then
 				root.Anchored = false
