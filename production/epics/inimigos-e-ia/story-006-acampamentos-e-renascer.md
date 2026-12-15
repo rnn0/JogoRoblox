@@ -86,7 +86,7 @@
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- No primeiro passo todos os pontos nascem, mesmo com jogador em cima (a espera de 15 s só vale depois de uma morte) · aguardando revisão
-- O extra usa o tipo e o ponto dos inimigos fixos em rodízio; o extra que morre depois da luta não renasce · aguardando revisão
-- "Em combate perto" = a até aggroRange (40) do centro do acampamento, medido sem altura · aguardando revisão
-- Mais de 2 jogadores (`extraFightersFrom`) e queda abaixo de Y = -100 (`killY`) em Config/Enemy · aguardando revisão
+- No primeiro passo todos os pontos nascem, mesmo com jogador em cima (a espera de 15 s só vale depois de uma morte) · mantida 2026-12-15
+- O extra usa o tipo e o ponto dos inimigos fixos em rodízio; o extra que morre depois da luta não renasce · mantida 2026-12-15
+- "Em combate perto" = a até aggroRange (40) do centro do acampamento, medido sem altura · mantida 2026-12-15
+- Mais de 2 jogadores (`extraFightersFrom`) e queda abaixo de Y = -100 (`killY`) em Config/Enemy · mantida 2026-12-15

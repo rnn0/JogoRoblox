@@ -88,8 +88,8 @@ tests/unit/enemy/EnemyScheduler.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- O turno de cada inimigo é o que tem menos inimigos no momento do registro (balanceia), não rodízio (`EnemyScheduler.register`) · aguardando revisão
-- O chefe acorda além do limite de 60; quem fica a mais de `simRange` dorme sempre (`updateAwake`) · aguardando revisão
-- O atraso acumulado nunca passa de uma rodada (`thinkInterval`), para o servidor não rodar turnos em enxurrada depois de um quadro lento (`EnemyScheduler.step`) · aguardando revisão
-- A distância é até o jogador mais perto; sem nenhum jogador no servidor todos dormem (`nearest`) · aguardando revisão
-- O modo econômico (45 acordados, 0,4 s) fica só como números em `EnemyPerf`; quem liga é o `PerfMonitor`, em outra história (`src/server/Config/EnemyPerf.luau`) · aguardando revisão
+- O turno de cada inimigo é o que tem menos inimigos no momento do registro (balanceia), não rodízio (`EnemyScheduler.register`) · mantida 2026-12-15
+- O chefe acorda além do limite de 60; quem fica a mais de `simRange` dorme sempre (`updateAwake`) · mantida 2026-12-15
+- O atraso acumulado nunca passa de uma rodada (`thinkInterval`), para o servidor não rodar turnos em enxurrada depois de um quadro lento (`EnemyScheduler.step`) · mantida 2026-12-15
+- A distância é até o jogador mais perto; sem nenhum jogador no servidor todos dormem (`nearest`) · mantida 2026-12-15
+- O modo econômico (45 acordados, 0,4 s) fica só como números em `EnemyPerf`; quem liga é o `PerfMonitor`, em outra história (`src/server/Config/EnemyPerf.luau`) · mantida 2026-12-15

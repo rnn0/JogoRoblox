@@ -87,8 +87,8 @@ tests/unit/enemy/EnemyStats.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- O "cone de 90°, 6 studs" do Capanga virou uma caixa de 8 de largura × 6 de altura × 6 de comprimento, centro a 3 studs à frente, porque as formas de acerto do jogo são caixa, esfera e linha (`src/shared/Config/EnemyTypes.luau`) · aguardando revisão
-- Brutamontes usa esfera de raio 8 em volta dele; Arremessador, linha de 3 × 25 (`EnemyTypes`) · aguardando revisão
-- Escala inválida (NaN, 0 ou negativa) conta como 1 (`EnemyStats.scaled`) · aguardando revisão
-- Entram também em `Config/Enemy`: `respawnClearRange` 15, `thinkInterval` 0,2, `returnAfterNoTarget` 5 e `idleRange` 10, que o GDD cita no texto mas não lista nos knobs · aguardando revisão
-- Capanga e Arremessador reagem "leve" e Brutamontes "pesado" (atordoa o jogador); `rewardTable` = id do tipo até a Economia definir as tabelas (`EnemyTypes`) · aguardando revisão
+- O "cone de 90°, 6 studs" do Capanga virou uma caixa de 8 de largura × 6 de altura × 6 de comprimento, centro a 3 studs à frente, porque as formas de acerto do jogo são caixa, esfera e linha (`src/shared/Config/EnemyTypes.luau`) · mantida 2026-12-15
+- Brutamontes usa esfera de raio 8 em volta dele; Arremessador, linha de 3 × 25 (`EnemyTypes`) · mantida 2026-12-15
+- Escala inválida (NaN, 0 ou negativa) conta como 1 (`EnemyStats.scaled`) · mantida 2026-12-15
+- Entram também em `Config/Enemy`: `respawnClearRange` 15, `thinkInterval` 0,2, `returnAfterNoTarget` 5 e `idleRange` 10, que o GDD cita no texto mas não lista nos knobs · mantida 2026-12-15
+- Capanga e Arremessador reagem "leve" e Brutamontes "pesado" (atordoa o jogador); `rewardTable` = id do tipo até a Economia definir as tabelas (`EnemyTypes`) · mantida 2026-12-15

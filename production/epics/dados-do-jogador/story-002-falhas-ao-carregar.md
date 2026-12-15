@@ -95,8 +95,8 @@ tests/unit/data/PlayerDataConfig.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- Quem teve a sessão tomada fica no estado `Leaving` (sem dados lidos nem mudanças) e é expulso uma vez só (`PlayerData.loadAsync`, ouvinte de `OnLastSave`) · aguardando revisão
-- Erro ao preparar o registro (migração com erro) também expulsa com a mensagem da regra 8, sem gravar nada além do registro original (`PlayerData.loadAsync`) · aguardando revisão
-- As mensagens e os tempos internos da ProfileStore (630, 5, 10, 40 s e espalhamento de 180 s do autosave) ficam em `Config/PlayerData`; o espalhamento de 180 s é a minha estimativa conservadora (`src/shared/Config/PlayerData.luau`) · aguardando revisão
-- Não repito `StartSessionAsync` ao receber `nil` (a ideia de tentar de novo uma vez, da revisão da data-001, não está no ADR) · aguardando revisão
-- O `Main` expulsa com `Player:Kick(message)` (`src/server/Main.server.luau`) · aguardando revisão
+- Quem teve a sessão tomada fica no estado `Leaving` (sem dados lidos nem mudanças) e é expulso uma vez só (`PlayerData.loadAsync`, ouvinte de `OnLastSave`) · mantida 2026-12-15
+- Erro ao preparar o registro (migração com erro) também expulsa com a mensagem da regra 8, sem gravar nada além do registro original (`PlayerData.loadAsync`) · mantida 2026-12-15
+- As mensagens e os tempos internos da ProfileStore (630, 5, 10, 40 s e espalhamento de 180 s do autosave) ficam em `Config/PlayerData`; o espalhamento de 180 s é a minha estimativa conservadora (`src/shared/Config/PlayerData.luau`) · mantida 2026-12-15
+- Não repito `StartSessionAsync` ao receber `nil` (a ideia de tentar de novo uma vez, da revisão da data-001, não está no ADR) · mantida 2026-12-15
+- O `Main` expulsa com `Player:Kick(message)` (`src/server/Main.server.luau`) · mantida 2026-12-15

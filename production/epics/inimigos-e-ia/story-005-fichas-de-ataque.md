@@ -86,4 +86,4 @@
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- Cada inimigo segura no máximo uma ficha; pedir de outro jogador com a ficha na mão falha · aguardando revisão
+- Cada inimigo segura no máximo uma ficha; pedir de outro jogador com a ficha na mão falha · mantida 2026-12-15

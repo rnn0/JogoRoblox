@@ -92,8 +92,8 @@ tests/unit/combat/HitQuery.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- Faixa `linha` tem altura fixa `lineHeight = 6` studs em `Config/LagComp`, porque o Catálogo só dá largura e comprimento (`src/shared/Config/LagComp.luau`) · aguardando revisão
-- `caixa`: o centro fica `offset` à frente da origem; `esfera`: raio em volta da origem, qualquer mira; `linha`: começa na origem (`HitShapes.overlaps`) · aguardando revisão
-- A mira ignora a altura; mira zero olha para -Z (`HitShapes.forwardBox`) · aguardando revisão
-- A linha de visão é conferida da origem até o centro do alvo, na posição que tocou a área (`HitQuery.query`) · aguardando revisão
-- Alvo sem posição nenhuma é pulado em silêncio; resultado na ordem dos candidatos, sem repetidos (`HitQuery.query`) · aguardando revisão
+- Faixa `linha` tem altura fixa `lineHeight = 6` studs em `Config/LagComp`, porque o Catálogo só dá largura e comprimento (`src/shared/Config/LagComp.luau`) · mantida 2026-12-15
+- `caixa`: o centro fica `offset` à frente da origem; `esfera`: raio em volta da origem, qualquer mira; `linha`: começa na origem (`HitShapes.overlaps`) · mantida 2026-12-15
+- A mira ignora a altura; mira zero olha para -Z (`HitShapes.forwardBox`) · mantida 2026-12-15
+- A linha de visão é conferida da origem até o centro do alvo, na posição que tocou a área (`HitQuery.query`) · mantida 2026-12-15
+- Alvo sem posição nenhuma é pulado em silêncio; resultado na ordem dos candidatos, sem repetidos (`HitQuery.query`) · mantida 2026-12-15

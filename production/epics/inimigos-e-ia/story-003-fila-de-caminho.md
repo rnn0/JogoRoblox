@@ -85,8 +85,8 @@ tests/unit/enemy/PathQueue.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- A fila espera no máximo 16 pedidos (`maxPendingPaths`); o 17º recebe "full" e o inimigo segue em linha reta ou com o caminho velho (`PathQueue.request`) · aguardando revisão
-- Pedido parado na fila por mais de 3 s é descartado e o inimigo é avisado com "Stale" (`pathStaleAfter`) · aguardando revisão
-- Quem pede de novo enquanto ainda espera troca o destino pelo mais novo, sem duplicar (`PathQueue.request`) · aguardando revisão
-- Erro do cálculo, resultado sem pontos ou qualquer status que não seja `Success`/`NoPath` voltam como "Error", sem pontos (`PathQueue.start`) · aguardando revisão
-- Um cálculo já em andamento ainda responde ao inimigo mesmo depois de `forget`; quem recebe confere o próprio estado (`PathQueue.forget`) · aguardando revisão
+- A fila espera no máximo 16 pedidos (`maxPendingPaths`); o 17º recebe "full" e o inimigo segue em linha reta ou com o caminho velho (`PathQueue.request`) · mantida 2026-12-15
+- Pedido parado na fila por mais de 3 s é descartado e o inimigo é avisado com "Stale" (`pathStaleAfter`) · mantida 2026-12-15
+- Quem pede de novo enquanto ainda espera troca o destino pelo mais novo, sem duplicar (`PathQueue.request`) · mantida 2026-12-15
+- Erro do cálculo, resultado sem pontos ou qualquer status que não seja `Success`/`NoPath` voltam como "Error", sem pontos (`PathQueue.start`) · mantida 2026-12-15
+- Um cálculo já em andamento ainda responde ao inimigo mesmo depois de `forget`; quem recebe confere o próprio estado (`PathQueue.forget`) · mantida 2026-12-15

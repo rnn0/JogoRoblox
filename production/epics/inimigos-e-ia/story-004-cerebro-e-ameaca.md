@@ -92,8 +92,8 @@
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- Pede ficha de ataque quando o alvo está dentro do alcance + faixa de rondar (prowlMax 8) · aguardando revisão
-- Capanga/Brutamontes rondam a 6–8 studs antes de atacar (prowlMin/prowlMax em Config/Enemy) · aguardando revisão
-- Arremessador só ataca entre 10 e 22 studs e recua abaixo de 10 · aguardando revisão
-- Sem caminho por mais de 3 s volta ao acampamento, exceto o Arremessador que vê o alvo · aguardando revisão
-- Troca de alvo a cada 2 s, só se a ameaça nova for 1,3x maior · aguardando revisão
+- Pede ficha de ataque quando o alvo está dentro do alcance + faixa de rondar (prowlMax 8) · mantida 2026-12-15
+- Capanga/Brutamontes rondam a 6–8 studs antes de atacar (prowlMin/prowlMax em Config/Enemy) · mantida 2026-12-15
+- Arremessador só ataca entre 10 e 22 studs e recua abaixo de 10 · mantida 2026-12-15
+- Sem caminho por mais de 3 s volta ao acampamento, exceto o Arremessador que vê o alvo · mantida 2026-12-15
+- Troca de alvo a cada 2 s, só se a ameaça nova for 1,3x maior · mantida 2026-12-15
