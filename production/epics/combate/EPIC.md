@@ -41,7 +41,7 @@ Todo golpe (M1 ou habilidade) cria uma **área de acerto** no servidor, com form
 | 004 | [Estados de combate no servidor](story-004-estados-de-combate.md) | Logic | Complete | ADR-0007 |
 | 005 | [Aplicar dano (Damage.apply) e crítico](story-005-dano-e-critico.md) | Logic | Complete | ADR-0007 |
 | 006 | [Crédito do abate e sinal de abate](story-006-credito-e-abate.md) | Logic | Complete | ADR-0007 |
-| 007 | [Golpe do jogador do pedido ao dano](story-007-golpe-do-jogador.md) | Integration | Ready | ADR-0001 |
+| 007 | [Golpe do jogador do pedido ao dano](story-007-golpe-do-jogador.md) | Integration | In Review | ADR-0001 |
 | 008 | [Aviso de inimigo com ritmo e espera do defensor](story-008-aviso-e-espera-do-defensor.md) | Logic | Complete | ADR-0001 |
 | 009 | [Postura de chefe](story-009-postura-de-chefe.md) | Logic | Ready | ADR-0007 |
 | 010 | [Aviso vermelho na tela e teste com jogadores](story-010-aviso-na-tela-e-teste.md) | Visual/Feel | Ready | ADR-0007 |

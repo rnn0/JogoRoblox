@@ -1,12 +1,12 @@
 # Story 007: Golpe do jogador do pedido ao dano
 
 > **Epic**: Combate
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -57,10 +57,21 @@
 
 - `src/server/Combat/PlayerStrike.luau`
 - `src/server/Combat/StrikeQueue.luau`
+- `src/server/Combat/M1Combo.luau`
+- `src/server/Combat/StrikeMoves.luau`
+- `src/server/Enemy/EnemyHandle.luau`
+- `src/server/Enemy/EnemyWorld.luau`
+- `src/server/Enemy/EnemyBodies.luau`
+- `src/server/Main.server.luau`
+- `src/shared/Config/Combat.luau`
+- `src/shared/Config/Enemy.luau`
 - `tests/unit/combat/PlayerStrike.spec.luau`
+- `tests/unit/combat/StrikeQueue.spec.luau`
+- `tests/unit/combat/M1Combo.spec.luau`
+- `tests/unit/combat/StrikeMoves.spec.luau`
+- `tests/unit/enemy/EnemyHandle.spec.luau`
+- `tests/unit/enemy/EnemyWorld.spec.luau`
 - `production/qa/evidence/combate-story-007-evidence.md`
-
----
 
 ## QA Test Cases
 
@@ -74,7 +85,7 @@
 **Required evidence**:
 - Integration: `tests/unit/combat/PlayerStrike.spec.luau` passando + playtest no Studio em `production/qa/evidence/combate-story-007-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (448 testes ok no harness local; mutações checadas; falta o teste no Studio)
 
 ---
 
@@ -82,3 +93,20 @@
 
 - Depends on: `production/epics/combate/story-001-relogio-e-compensacao.md`; `production/epics/combate/story-002-historico-e-formas.md`; `production/epics/combate/story-005-dano-e-critico.md`; `production/epics/combate/story-008-aviso-e-espera-do-defensor.md` (progresso do aviso); `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`; `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
 - Unlocks: `production/epics/personagem-e-controles/story-006-sentir-os-controles.md`, `production/epics/rede-e-validacao/story-005-teste-com-ping-alto.md`
+
+## Completion Notes
+**Completed**: aguardando o teste no Studio (production/qa/evidence/combate-story-007-evidence.md)
+**Criteria**: 3/3 por testes unitários (38 do Soco Distante: StrikeMoves + CatalogMath; cancelamento a 40%/60%: EnemyHandle.onHit; atordoamento e empurrão: Damage.apply + EnemyHandle.onHit)
+**Deviations**: o Soco Distante (habilidade) ainda não tem handler (Habilidades); o mesmo `PlayerStrike` serve, com `windup` > 0. `Cooldowns` agora está ligado só no M1.
+**Test Evidence**: tests/unit/combat/PlayerStrike.spec.luau, StrikeQueue.spec, StrikeMoves.spec, M1Combo.spec, EnemyHandle.spec (onHit)
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- O poder ativo é o slot 1 do equipamento até a troca de poder (personagem 004) · aguardando revisão
+- No Studio, quem não tem poder luta com o primeiro poder do catálogo, comum e sem despertar (não existe roleta ainda) · aguardando revisão
+- Clique dentro do intervalo de 0,3 s é descartado em silêncio (sem Denied) · aguardando revisão
+- Golpe pesado sempre cancela o aviso do inimigo; o leve só abaixo de 50% (`lightCancelBelow`); exatamente 50% não está definido · aguardando revisão
+- Empurrão: leve 6 studs/s para trás, pesado 90 para trás e 40 para cima, na direção da mira (só horizontal), em Config/Enemy · aguardando revisão
+- `awakenMult` 1,5 em Config/Combat; o aumento de 20% das áreas do despertar não é aplicado ainda · aguardando revisão
+- No máximo 3 golpes de preparo esperando por jogador (`maxPendingStrikes`) · aguardando revisão
+- O atacante que morre antes do fim do preparo perde o golpe; ser atordoado não cancela · aguardando revisão

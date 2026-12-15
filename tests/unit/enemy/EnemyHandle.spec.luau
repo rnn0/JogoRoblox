@@ -29,6 +29,7 @@ type World = {
 	flags: { stunned: boolean, campAlerted: boolean },
 	faces: { Vector3 },
 	reschedules: { number? },
+	pushes: { { direction: Vector3, horizontal: number, up: number } },
 }
 
 local function player(id: number, x: number): EnemyBrain.PlayerInfo
@@ -47,6 +48,7 @@ local function setup(enemyType: EnemyTypes.EnemyType?, at: Vector3?): World
 	local moves: { Vector3 } = {}
 	local faces: { Vector3 } = {}
 	local reschedules: { number? } = {}
+	local pushes: { { direction: Vector3, horizontal: number, up: number } } = {}
 	local position = at or CAMP
 	local tokens = AttackTokens.new({ config = Config })
 	local etype = enemyType or EnemyTypes.capanga
@@ -68,6 +70,7 @@ local function setup(enemyType: EnemyTypes.EnemyType?, at: Vector3?): World
 		flags = { stunned = false, campAlerted = false },
 		faces = faces,
 		reschedules = reschedules,
+		pushes = pushes,
 	}
 	local body: EnemyHandle.Body = {
 		position = function(_self)
@@ -91,6 +94,9 @@ local function setup(enemyType: EnemyTypes.EnemyType?, at: Vector3?): World
 		end,
 		setAwake = function(_self, awake: boolean)
 			table.insert(calls, if awake then "awake" else "asleep")
+		end,
+		push = function(_self, direction: Vector3, horizontal: number, up: number)
+			table.insert(pushes, { direction = direction, horizontal = horizontal, up = up })
 		end,
 	}
 	world.handle = EnemyHandle.new({
@@ -212,6 +218,7 @@ return function(t: TestKit.Kit)
 			w.handle:think(0)
 			t.expect(w.tokens:held(1)):toBe(1)
 			w.flags.stunned = true
+			w.handle:onHit("leve", 0.1, Vector3.new(1, 0, 0))
 			w.handle:think(0.3)
 			t.expect(w.telegraph:get(ID)):toBe(nil)
 			t.expect(w.tokens:held(1)):toBe(0)
@@ -254,6 +261,71 @@ return function(t: TestKit.Kit)
 			t.expect(w.telegraph:get(ID)):toBe(nil)
 			t.expect(w.brain:mode()):toBe("Idle")
 			t.expect(w.tokens:held(1)):toBe(0)
+		end)
+	end)
+
+	t.describe("EnemyHandle.onHit (cancelamento e empurrão)", function()
+		-- capanga: janela de aviso longa o bastante para pegar 40% e 60%.
+		local function winding(): World
+			local w = setup()
+			w.players = { player(1, 5) }
+			w.handle:think(0)
+			return w
+		end
+		local windup = EnemyTypes.capanga.attack.windup
+
+		t.it("golpe leve a 40% do aviso cancela o ataque", function()
+			local w = winding()
+			w.flags.stunned = true
+			w.handle:onHit("leve", windup * 0.4, Vector3.new(1, 0, 0))
+			t.expect(w.telegraph:get(ID)):toBe(nil)
+			t.expect(w.tokens:held(1)):toBe(0)
+		end)
+
+		t.it("golpe leve a 60% do aviso não cancela: o ataque sai mesmo assim", function()
+			local w = winding()
+			w.flags.stunned = true
+			w.handle:onHit("leve", windup * 0.6, Vector3.new(1, 0, 0))
+			t.expect(w.telegraph:get(ID) ~= nil):toBe(true)
+			w.handle:think(windup * 0.7) -- atordoado: não anda nem ataca de novo, o aviso segue
+			t.expect(w.telegraph:get(ID) ~= nil):toBe(true)
+			w.handle:think(windup + 0.2)
+			t.expect(w.telegraph:get(ID)):toBe(nil) -- o golpe terminou
+			t.expect(w.tokens:held(1)):toBe(0)
+		end)
+
+		t.it("golpe pesado cancela o aviso mesmo a 90%", function()
+			local w = winding()
+			w.flags.stunned = true
+			w.handle:onHit("pesado", windup * 0.9, Vector3.new(1, 0, 0))
+			t.expect(w.telegraph:get(ID)):toBe(nil)
+		end)
+
+		t.it("leve empurra 6 para trás sem subir; pesado 90 para trás e 40 para cima", function()
+			local w = winding()
+			w.handle:onHit("leve", 0, Vector3.new(0, 3, -1)) -- inclinação vertical é ignorada
+			t.expect(w.pushes[1].horizontal):toBe(6)
+			t.expect(w.pushes[1].up):toBe(0)
+			t.expect(w.pushes[1].direction.Z):toBeNear(-1, 1e-6)
+			t.expect(w.pushes[1].direction.Y):toBe(0)
+			w.handle:onHit("pesado", 0, Vector3.new(1, 0, 0))
+			t.expect(w.pushes[2].horizontal):toBe(90)
+			t.expect(w.pushes[2].up):toBe(40)
+		end)
+
+		t.it("sem reação não faz nada; direção vertical pura não empurra", function()
+			local w = winding()
+			w.handle:onHit("nenhuma", 0, Vector3.new(1, 0, 0))
+			t.expect(#w.pushes):toBe(0)
+			t.expect(w.telegraph:get(ID) ~= nil):toBe(true)
+			w.handle:onHit("leve", 0, Vector3.new(0, 1, 0))
+			t.expect(#w.pushes):toBe(0)
+		end)
+
+		t.it("golpe leve fora de um aviso só empurra", function()
+			local w = setup()
+			w.handle:onHit("leve", 0, Vector3.new(1, 0, 0))
+			t.expect(#w.pushes):toBe(1)
 		end)
 	end)
 end

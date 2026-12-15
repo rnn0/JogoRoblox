@@ -37,6 +37,12 @@ local CombatState = require(script.Parent:WaitForChild("Combat"):WaitForChild("C
 local CreditLedger = require(script.Parent:WaitForChild("Combat"):WaitForChild("CreditLedger"))
 local CombatEvents = require(script.Parent:WaitForChild("Combat"):WaitForChild("CombatEvents"))
 local Damage = require(script.Parent:WaitForChild("Combat"):WaitForChild("Damage"))
+local HitQuery = require(script.Parent:WaitForChild("Combat"):WaitForChild("HitQuery"))
+local PlayerStrike = require(script.Parent:WaitForChild("Combat"):WaitForChild("PlayerStrike"))
+local M1Combo = require(script.Parent:WaitForChild("Combat"):WaitForChild("M1Combo"))
+local StrikeMoves = require(script.Parent:WaitForChild("Combat"):WaitForChild("StrikeMoves"))
+local Cooldowns = require(script.Parent:WaitForChild("Net"):WaitForChild("Cooldowns"))
+local ControlsConfig = require(Shared:WaitForChild("Config"):WaitForChild("Controls"))
 local EnemyConfig = require(Shared:WaitForChild("Config"):WaitForChild("Enemy"))
 local EnemyPerf = require(script.Parent:WaitForChild("Config"):WaitForChild("EnemyPerf"))
 local DebugCamps = require(script.Parent:WaitForChild("Config"):WaitForChild("DebugCamps"))
@@ -253,6 +259,7 @@ local combatEvents = CombatEvents.new(function(message: string)
 end)
 local random = Random.new()
 local enemyWorld: EnemyWorld.EnemyWorld? = nil
+local playerStrike: PlayerStrike.PlayerStrike? = nil
 local damage = Damage.new({
 	config = CombatConfig,
 	health = health :: any,
@@ -269,6 +276,9 @@ local damage = Damage.new({
 			return
 		end
 		local player = Players:GetPlayerByUserId(target)
+		if playerStrike ~= nil then
+			playerStrike:forget(target)
+		end
 		if player ~= nil then
 			combatEvents.PlayerDied:Fire(player)
 			respawnQueue:schedule(player, workspace:GetServerTimeNow() + CombatConfig.respawnTime)
@@ -357,6 +367,73 @@ enemyWorld = EnemyWorld.new({
 	areaScale = 1,
 })
 
+-- The player's strike (combate/007): M1 now; Q/E/R reuse the same path.
+local world = enemyWorld :: EnemyWorld.EnemyWorld
+local hitQuery = HitQuery.new({
+	histories = world.histories :: any,
+	current = function(id: number)
+		return world:current(id)
+	end,
+	lineOfSight = lineOfSight,
+	config = LagCompConfig,
+})
+playerStrike = PlayerStrike.new({
+	lag = LagCompConfig,
+	maxPending = CombatConfig.maxPendingStrikes,
+	hitQuery = hitQuery :: any,
+	damage = damage,
+	rtt = function(playerId: number): number
+		local player = Players:GetPlayerByUserId(playerId)
+		return if player then pingService:getRtt(player) else 0
+	end,
+	isAlive = function(playerId: number): boolean
+		local player = Players:GetPlayerByUserId(playerId)
+		return player ~= nil and combatState:isAlive(player)
+	end,
+	candidates = function(): { number }
+		return world:ids()
+	end,
+	onHit = function(info: PlayerStrike.HitInfo)
+		world:onHit(info.target, info.reaction, info.hitTime, info.aimDir)
+	end,
+})
+local strikes = playerStrike :: PlayerStrike.PlayerStrike
+local cooldowns = Cooldowns.new(NetConfig.cooldownGrace)
+local m1Combo = M1Combo.new(ControlsConfig)
+-- Provisional: the active power is the first loadout slot until the swap (personagem/004).
+local ACTIVE_SLOT = 1
+
+remoteGate:handle("Combat.M1", function(player: Player, aimDir: Vector3, origin: Vector3, pressTime: number)
+	local now = workspace:GetServerTimeNow()
+	local view = playerData:getView(player)
+	local catalog = catalogStore:get()
+	local character = player.Character
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if view == nil or catalog == nil or root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local loadout = StrikeMoves.loadout(view, catalog, ACTIVE_SLOT)
+	if loadout == nil and RunService:IsStudio() then
+		-- Provisional, Studio only: no roll exists yet, so a player with no power fights
+		-- with the first power of the catalog (common, not awakened).
+		loadout = { power = catalog.powers[1], rarityMult = catalog.rarities[1].rarityMult, awakened = false }
+	end
+	if loadout == nil then
+		return -- no power equipped: nothing to strike with
+	end
+	-- A click inside the cooldown is dropped quietly (the client already paces itself).
+	if not cooldowns:tryUse(player, "M1", ControlsConfig.m1Cooldown, now) then
+		return
+	end
+	local step = m1Combo:advance(player.UserId, now)
+	local move = StrikeMoves.m1(loadout, step, ControlsConfig.comboLength, CombatConfig.awakenMult)
+	local _, formatOk =
+		strikes:submit({ id = player.UserId, position = root.Position }, move, aimDir, origin, pressTime, now)
+	if not formatOk then
+		suspicion:add(player, NetConfig.formatInvalidPoints, "Combat.M1: pressTime fora do formato")
+	end
+end)
+
 -- The single server loop (ADR-0005). PerfMonitor:measure wraps it in a later story.
 RunService.Heartbeat:Connect(function(dt: number)
 	pingService:step()
@@ -364,6 +441,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	health:stepRegen(now)
 	combatState:step(now)
 	respawnQueue:step(now)
+	strikes:step(now)
 	if enemyWorld ~= nil then
 		enemyWorld:step(dt)
 	end
@@ -388,6 +466,9 @@ Players.PlayerRemoving:Connect(function(player: Player)
 		enemyWorld.tokens:releaseAllFor(player.UserId)
 	end
 	suspicion:forget(player)
+	strikes:forget(player.UserId)
+	cooldowns:forget(player)
+	m1Combo:forget(player.UserId)
 	respawnQueue:forget(player)
 	playerEntities:onLeaving(player)
 	playerData:release(player)

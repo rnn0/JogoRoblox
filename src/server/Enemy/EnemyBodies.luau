@@ -105,6 +105,11 @@ function EnemyBodies.create(position: Vector3, id: number, enemyType: EnemyTypes
 				root.CFrame = CFrame.lookAt(root.Position, root.Position + flat.Unit)
 			end
 		end,
+		push = function(_self, direction: Vector3, horizontal: number, up: number)
+			if not root.Anchored then
+				root.AssemblyLinearVelocity = direction * horizontal + Vector3.new(0, up, 0)
+			end
+		end,
 		setAwake = function(_self, awake: boolean)
 			if awake then
 				root.Anchored = false

@@ -77,6 +77,12 @@ export type EnemyWorld = {
 	handle: (self: EnemyWorld, id: number) -> EnemyHandle.EnemyHandle?,
 	--- Position history of an enemy, for the rewind of the player's hits.
 	history: (self: EnemyWorld, id: number) -> PositionHistory.PositionHistory?,
+	--- The ids of the living enemies (the candidates of a player's strike).
+	ids: (self: EnemyWorld) -> { number },
+	--- Where an enemy is right now and how big (nil: unknown id).
+	current: (self: EnemyWorld, id: number) -> (CFrame?, Vector3?),
+	--- A player's hit landed on an enemy: cancels its warning and shoves it (see EnemyHandle.onHit).
+	onHit: (self: EnemyWorld, id: number, reaction: string, hitTime: number, aimDir: Vector3) -> (),
 	--- `Damage.onKilled` goes here for ids below 0.
 	onKilled: (self: EnemyWorld, id: number, attacker: number?) -> (),
 	--- All histories by id (the HitQuery reads this table).
@@ -342,6 +348,29 @@ end
 
 function EnemyWorld.history(self: Internal, id: number): PositionHistory.PositionHistory?
 	return self.histories[id]
+end
+
+function EnemyWorld.ids(self: Internal): { number }
+	local list: { number } = {}
+	for id in self.handles do
+		table.insert(list, id)
+	end
+	return list
+end
+
+function EnemyWorld.current(self: Internal, id: number): (CFrame?, Vector3?)
+	local handle = self.handles[id]
+	if handle == nil then
+		return nil, nil
+	end
+	return handle:bodyCFrame()
+end
+
+function EnemyWorld.onHit(self: Internal, id: number, reaction: string, hitTime: number, aimDir: Vector3)
+	local handle = self.handles[id]
+	if handle ~= nil then
+		handle:onHit(reaction, hitTime, aimDir)
+	end
 end
 
 function EnemyWorld.onKilled(self: Internal, id: number, _attacker: number?)

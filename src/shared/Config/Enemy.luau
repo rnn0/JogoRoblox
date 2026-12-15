@@ -26,5 +26,11 @@ return table.freeze({
 	extraFightersFrom = 2, -- a camp grows when MORE than this many players fight near it
 	killY = -100, -- studs: an enemy lower than this fell off the map and dies without reward
 	strikeFinishMargin = 0.1, -- seconds after the end of a warning before the enemy counts the strike as done
+	-- Reaction to a player's hit (GDD combate rule 5, story combate/007): a light hit
+	-- cancels the warning only while it is under lightCancelBelow; pushes in studs/s.
+	lightCancelBelow = 0.5,
+	pushLight = 6,
+	pushHeavyForward = 90,
+	pushHeavyUp = 40,
 	respawnBirthGuard = 1, -- seconds of invincibility after spawning (Combate applies it)
 })
