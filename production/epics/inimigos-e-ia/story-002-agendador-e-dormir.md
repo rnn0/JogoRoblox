@@ -1,12 +1,12 @@
 # Story 002: Agendador da IA, dormir e limite de 60 acordados
 
 > **Epic**: Inimigos e IA
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -55,11 +55,9 @@
 
 ## Files
 
-- `src/server/Enemy/EnemyScheduler.luau`
-- `src/server/Config/EnemyPerf.luau`
-- `tests/unit/enemy/EnemyScheduler.spec.luau`
-
----
+src/server/Enemy/EnemyScheduler.luau
+src/server/Config/EnemyPerf.luau
+tests/unit/enemy/EnemyScheduler.spec.luau
 
 ## QA Test Cases
 
@@ -73,7 +71,7 @@
 **Required evidence**:
 - Logic: `tests/unit/enemy/EnemyScheduler.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (14 testes; 281 ok no harness local)
 
 ---
 
@@ -81,3 +79,17 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (esqueleto Rojo e TestKit)
 - Unlocks: `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (testes de unidade)
+**Deviations**: ADVISORY — o agendador ainda não roda no laço do `Main.server` (sem inimigos até a história 007), e a medição no `PerfMonitor` fica para o épico de desempenho. `step` recebe o `dt` em vez do número do quadro do ADR, porque os turnos andam por tempo.
+**Test Evidence**: tests/unit/enemy/EnemyScheduler.spec.luau (14 testes); 281 ok no harness local; Studio ainda não rodado
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- O turno de cada inimigo é o que tem menos inimigos no momento do registro (balanceia), não rodízio (`EnemyScheduler.register`) · aguardando revisão
+- O chefe acorda além do limite de 60; quem fica a mais de `simRange` dorme sempre (`updateAwake`) · aguardando revisão
+- O atraso acumulado nunca passa de uma rodada (`thinkInterval`), para o servidor não rodar turnos em enxurrada depois de um quadro lento (`EnemyScheduler.step`) · aguardando revisão
+- A distância é até o jogador mais perto; sem nenhum jogador no servidor todos dormem (`nearest`) · aguardando revisão
+- O modo econômico (45 acordados, 0,4 s) fica só como números em `EnemyPerf`; quem liga é o `PerfMonitor`, em outra história (`src/server/Config/EnemyPerf.luau`) · aguardando revisão
