@@ -101,9 +101,9 @@ tests/unit/combat/CombatState.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- Exatamente 5,0 s depois do dano já está fora de combate (`inCombat` usa `<`) (`src/server/Combat/CombatState.luau`) · aguardando revisão
-- Quando o atordoamento acaba o estado volta a Free, no `step` do laço (`CombatState.step`) · aguardando revisão
-- Quem está Dead não é atordoado; outro estado que não Stunned encerra o atordoamento (`CombatState.applyStun`/`setState`) · aguardando revisão
-- Só Combat.M1, Combat.Ability e Combat.Dodge são recusados quando atordoado; ações de interface passam (`src/shared/NetSchema.luau`) · aguardando revisão
-- Motivo do Denied atordoado = `stunned` (`src/server/Net/RemoteGate.luau`) · aguardando revisão
-- Main guarda os modelos de todas as entidades num só `entityModels`, usado pelo espelho de vida e pelos atributos de estado (`src/server/Main.server.luau`) · aguardando revisão
+- Exatamente 5,0 s depois do dano já está fora de combate (`inCombat` usa `<`) (`src/server/Combat/CombatState.luau`) · kept 2026-12-15
+- Quando o atordoamento acaba o estado volta a Free, no `step` do laço (`CombatState.step`) · kept 2026-12-15
+- Quem está Dead não é atordoado; outro estado que não Stunned encerra o atordoamento (`CombatState.applyStun`/`setState`) · kept 2026-12-15
+- Só Combat.M1, Combat.Ability e Combat.Dodge são recusados quando atordoado; ações de interface passam (`src/shared/NetSchema.luau`) · kept 2026-12-15
+- Motivo do Denied atordoado = `stunned` (`src/server/Net/RemoteGate.luau`) · kept 2026-12-15
+- Main guarda os modelos de todas as entidades num só `entityModels`, usado pelo espelho de vida e pelos atributos de estado (`src/server/Main.server.luau`) · kept 2026-12-15

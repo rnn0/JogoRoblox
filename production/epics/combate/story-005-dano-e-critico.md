@@ -103,10 +103,10 @@ tests/unit/combat/Damage.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- Hits que não passam (morto, protegido, esquiva, contra-ataque) devolvem `applied = 0` e o motivo em `blocked`; `Returning` e vida 0 contam como `dead` (`src/server/Combat/Damage.luau`) · aguardando revisão
-- Arredondamento meio para cima (38 para 37,5), só no fim (`Damage.apply`) · aguardando revisão
-- Golpe de jogador atordoa o inimigo 0,3 s (leve) ou 0,6 s (pesado); golpe pesado de inimigo atordoa o jogador pelo `stunPlayerHeavy`; golpe leve de inimigo não atordoa o jogador (`src/shared/Config/Combat.luau` hitstunLight/hitstunHeavy) · aguardando revisão
-- Quem morre no golpe não é atordoado; a morte põe o estado Dead e chama `onKilled` uma vez (`Damage.apply`) · aguardando revisão
-- Passos de congelado e postura são ganchos opcionais (`onFrozen`, `onPosture`) até as histórias deles; escudo já usa o efeito `shield` do CombatState · aguardando revisão
-- Só golpe de jogador sorteia crítico e entra no crédito (`Damage.apply`) · aguardando revisão
-- Tipos `DamageHit`/`DamageOutcome` em `src/shared/Types/Combat.luau` · aguardando revisão
+- Hits que não passam (morto, protegido, esquiva, contra-ataque) devolvem `applied = 0` e o motivo em `blocked`; `Returning` e vida 0 contam como `dead` (`src/server/Combat/Damage.luau`) · kept 2026-12-15
+- Arredondamento meio para cima (38 para 37,5), só no fim (`Damage.apply`) · kept 2026-12-15
+- Golpe de jogador atordoa o inimigo 0,3 s (leve) ou 0,6 s (pesado); golpe pesado de inimigo atordoa o jogador pelo `stunPlayerHeavy`; golpe leve de inimigo não atordoa o jogador (`src/shared/Config/Combat.luau` hitstunLight/hitstunHeavy) · kept 2026-12-15
+- Quem morre no golpe não é atordoado; a morte põe o estado Dead e chama `onKilled` uma vez (`Damage.apply`) · kept 2026-12-15
+- Passos de congelado e postura são ganchos opcionais (`onFrozen`, `onPosture`) até as histórias deles; escudo já usa o efeito `shield` do CombatState · kept 2026-12-15
+- Só golpe de jogador sorteia crítico e entra no crédito (`Damage.apply`) · kept 2026-12-15
+- Tipos `DamageHit`/`DamageOutcome` em `src/shared/Types/Combat.luau` · kept 2026-12-15
