@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/efeitos-e-sons.md
 > **Architecture Module**: ver `docs/architecture/architecture.md`, Module Ownership (Efeitos e sons de combate)
 > **Status**: Ready
-> **Stories**: 6 stories (see table)
+> **Stories**: 8 stories (007 e 008 em Backlog) (see table)
 > **Manifest Version**: 2026-12-08
 
 ## Overview
@@ -38,6 +38,8 @@ Tudo que é efeito roda **no cliente**. O cliente do jogador que bateu mostra o 
 | 004 | [Efeitos dos outros jogadores pelo Fx](story-004-efeitos-dos-outros-jogadores.md) | Integration | Ready | ADR-0003 |
 | 005 | [Impactos e momentos clipáveis](story-005-impactos-e-momentos.md) | Visual/Feel | Ready | ADR-0003 |
 | 006 | [Playtest dos efeitos (enjoo e esquiva perfeita)](story-006-playtest-dos-efeitos.md) | Visual/Feel | Ready | ADR-0005 |
+| 007 | [Impacto estilo anime](story-007-impacto-estilo-anime.md) | Visual/Feel | Backlog | ADR-0006 |
+| 008 | [Receita de VFX do golpe pesado](story-008-receita-vfx-golpe-pesado.md) | Visual/Feel | Backlog | ADR-0006 |
 
 ## Definition of Done
 

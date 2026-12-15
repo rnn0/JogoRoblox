@@ -48,3 +48,7 @@ O jogador ganha recursos lutando (inimigos e chefes), cumprindo missões dos NPC
 - Every acceptance criterion of design/gdd/economia.md verified
 - Logic and Integration stories have passing tests in `tests/unit/` / `tests/integration/` (ADR-0006, TestKit)
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/` (a lead sign-off too for Visual/Feel)
+
+## Nota: Preço regional (Regional Pricing)
+
+Ideia do Renan (2026-12-15, vinda de um vídeo de dicas). Ao criar os Game Passes (Vertical Slice), ligar o **Managed pricing / Regional Pricing** no painel do Creator Hub (Monetização > Passes > item > Vendas), que ajusta o preço por país automaticamente. O vídeo cita até +52% de compradores; é número de terceiros, então conferir na documentação oficial do Roblox antes de contar com ele. É configuração no site, sem código. Também vale ler sobre **Creator Rewards**, o pagamento do Roblox por engajamento.
