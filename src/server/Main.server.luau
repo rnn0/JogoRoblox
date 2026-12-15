@@ -40,6 +40,8 @@ local Damage = require(script.Parent:WaitForChild("Combat"):WaitForChild("Damage
 local EnemyConfig = require(Shared:WaitForChild("Config"):WaitForChild("Enemy"))
 local EnemyPerf = require(script.Parent:WaitForChild("Config"):WaitForChild("EnemyPerf"))
 local DebugCamps = require(script.Parent:WaitForChild("Config"):WaitForChild("DebugCamps"))
+local PlayerEntities = require(script.Parent:WaitForChild("Character"):WaitForChild("PlayerEntities"))
+local RespawnQueue = require(script.Parent:WaitForChild("Character"):WaitForChild("RespawnQueue"))
 local EnemyWorld = require(script.Parent:WaitForChild("Enemy"):WaitForChild("EnemyWorld"))
 local EnemyBodies = require(script.Parent:WaitForChild("Enemy"):WaitForChild("EnemyBodies"))
 
@@ -205,6 +207,44 @@ local health = Health.new({
 	end,
 })
 
+-- Players' characters in the combat systems (personagem-e-controles/003): the game
+-- loads characters itself, through the respawn queue (first spawn due at once).
+Players.CharacterAutoLoads = false
+local playerEntities = PlayerEntities.new({
+	config = CombatConfig,
+	clock = function(): number
+		return workspace:GetServerTimeNow()
+	end,
+	health = health,
+	combatState = combatState,
+	maxHpFor = function(player: Player): number
+		local view = playerData:getView(player)
+		local level = if view ~= nil and type(view.level) == "number" then view.level else 1
+		return Health.maxHpForLevel(level, CombatConfig)
+	end,
+	bindModel = function(id: number, model: Instance?)
+		entityModels[id] = model :: any
+	end,
+	configureCharacter = function(character: Instance)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if humanoid ~= nil and humanoid:IsA("Humanoid") then
+			humanoid.BreakJointsOnDeath = false
+			humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+		end
+	end,
+})
+local respawnQueue = RespawnQueue.new({
+	loadCharacter = function(player: Player)
+		if player.Parent ~= nil then
+			player:LoadCharacterAsync()
+		end
+	end,
+	spawn = task.spawn,
+	onError = function(player: Player, message: string)
+		warn(`[Personagem] não consegui criar o personagem de {player.Name}: {message}`)
+	end,
+})
+
 -- Who hurt whom (combate/005-006): the credit book, the signals and the single path
 -- that takes HP away. A kill of an enemy (negative id) goes to the EnemyWorld.
 local creditLedger = CreditLedger.new({ config = CombatConfig })
@@ -222,8 +262,16 @@ local damage = Damage.new({
 		return random:NextNumber()
 	end,
 	onKilled = function(target: number, attacker: number?)
-		if target < 0 and enemyWorld ~= nil then
-			enemyWorld:onKilled(target, attacker)
+		if target < 0 then
+			if enemyWorld ~= nil then
+				enemyWorld:onKilled(target, attacker)
+			end
+			return
+		end
+		local player = Players:GetPlayerByUserId(target)
+		if player ~= nil then
+			combatEvents.PlayerDied:Fire(player)
+			respawnQueue:schedule(player, workspace:GetServerTimeNow() + CombatConfig.respawnTime)
 		end
 	end,
 })
@@ -315,13 +363,21 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local now = workspace:GetServerTimeNow()
 	health:stepRegen(now)
 	combatState:step(now)
+	respawnQueue:step(now)
 	if enemyWorld ~= nil then
 		enemyWorld:step(dt)
 	end
 end)
 
 local function onPlayerAdded(player: Player)
-	playerData:loadAsync(player)
+	player.CharacterAdded:Connect(function(character: Model)
+		playerEntities:onCharacter(player, character)
+	end)
+	local state = playerData:loadAsync(player)
+	-- Only a player whose data is there gets a body (a failed load was kicked).
+	if state == "Loaded" or state == "ReadOnly" then
+		respawnQueue:schedule(player, workspace:GetServerTimeNow())
+	end
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -332,9 +388,8 @@ Players.PlayerRemoving:Connect(function(player: Player)
 		enemyWorld.tokens:releaseAllFor(player.UserId)
 	end
 	suspicion:forget(player)
-	health:remove(player.UserId)
-	combatState:remove(player.UserId)
-	entityModels[player.UserId] = nil
+	respawnQueue:forget(player)
+	playerEntities:onLeaving(player)
 	playerData:release(player)
 end)
 for _, player in Players:GetPlayers() do
