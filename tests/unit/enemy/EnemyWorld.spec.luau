@@ -127,6 +127,7 @@ local function setup(slots: { string }, playerAt: Vector3?): Rig
 				setAwake = function(_self, awake: boolean)
 					fake.awake = awake
 				end,
+				push = function() end,
 			}
 			return {
 				body = body,
@@ -478,6 +479,30 @@ return function(t: TestKit.Kit)
 			rig.advance(0.1)
 			t.expect(rig.world:count()):toBe(0)
 			t.expect(EnemyTypes.fantasma == nil):toBe(true)
+		end)
+	end)
+
+	t.describe("EnemyWorld consulta e reação a golpe", function()
+		t.it("ids lista os vivos e current dá onde e o tamanho; id desconhecido dá nil", function()
+			local rig = setup({ "capanga", "arremessador" })
+			rig.advance(0.05)
+			local ids = rig.world:ids()
+			table.sort(ids)
+			t.expect(#ids):toBe(2)
+			t.expect(ids[1]):toBe(-2)
+			t.expect(ids[2]):toBe(-1)
+			local cframe, size = rig.world:current(-1)
+			t.expect(cframe ~= nil):toBe(true)
+			t.expect(size ~= nil):toBe(true)
+			local none = rig.world:current(-99)
+			t.expect(none):toBe(nil)
+		end)
+
+		t.it("onHit de id desconhecido não faz nada", function()
+			local rig = setup({ "capanga" })
+			rig.advance(0.05)
+			rig.world:onHit(-99, "pesado", 0, Vector3.new(1, 0, 0))
+			t.expect(rig.world:count()):toBe(1)
 		end)
 	end)
 end

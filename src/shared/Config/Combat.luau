@@ -23,6 +23,12 @@ local Combat = {
 	hitstunLight = 0.3,
 	hitstunHeavy = 0.6,
 
+	-- Awakened damage multiplier (GDD treino-e-despertar rule 6, Catálogo formula 1).
+	awakenMult = 1.5,
+
+	-- Strikes of one player waiting for their windup (story combate/007).
+	maxPendingStrikes = 3,
+
 	-- Kill credit (story combate/006): share of the target's max HP to earn the reward.
 	creditThreshold = 0.10,
 

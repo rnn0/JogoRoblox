@@ -32,6 +32,8 @@ export type Body = {
 	face: (self: Body, direction: Vector3) -> (),
 	--- Awake: the server simulates it. Asleep: frozen in place.
 	setAwake: (self: Body, awake: boolean) -> (),
+	--- Shoves the body: `horizontal` studs/s along `direction` (flat) and `up` studs/s.
+	push: (self: Body, direction: Vector3, horizontal: number, up: number) -> (),
 }
 
 --- What the enemy sees this turn, built by the world.
@@ -53,6 +55,11 @@ export type Strike = {
 
 export type Config = {
 	strikeFinishMargin: number,
+	--- A light hit cancels the warning only while its progress is under this (0-1).
+	lightCancelBelow: number,
+	pushLight: number,
+	pushHeavyForward: number,
+	pushHeavyUp: number,
 }
 
 export type Deps = {
@@ -93,6 +100,9 @@ export type EnemyHandle = {
 	think: (self: EnemyHandle, now: number) -> (),
 	--- The enemy was stunned or hit hard: the warning in progress is cancelled.
 	interrupt: (self: EnemyHandle, now: number) -> (),
+	--- A player's hit landed: stun is applied elsewhere; this cancels the warning (a light
+	--- hit only while it is under `lightCancelBelow`, a heavy one always) and shoves the body.
+	onHit: (self: EnemyHandle, reaction: string, hitTime: number, aimDir: Vector3) -> (),
 	--- The last strike started (kept until the next one, the defenders still judge it).
 	strike: (self: EnemyHandle) -> Strike?,
 	--- Brain mode, for the camp's alert and the specs.
@@ -104,6 +114,8 @@ export type EnemyHandle = {
 type Internal = EnemyHandle & {
 	deps: Deps,
 	winding: boolean,
+	--- A light hit past the cancel point landed during this warning: the strike goes out.
+	keepStrike: boolean,
 	lastStrike: Strike?,
 }
 
@@ -142,6 +154,7 @@ function EnemyHandle.new(deps: Deps): EnemyHandle
 		enemyType = deps.enemyType,
 		deps = deps,
 		winding = false,
+		keepStrike = false,
 		lastStrike = nil,
 	}
 	return setmetatable(self, EnemyHandle) :: any
@@ -172,11 +185,38 @@ function EnemyHandle.mode(self: Internal): EnemyBrain.Mode
 end
 
 function EnemyHandle.interrupt(self: Internal, now: number)
+	self.keepStrike = false
 	if self.winding then
 		self.winding = false
 		self.deps.telegraph:stop(self.deps.id)
 	end
 	self.deps.brain:interrupt(now)
+end
+
+--- A player's hit landed (see the type). Stun comes from Damage.apply.
+function EnemyHandle.onHit(self: Internal, reaction: string, hitTime: number, aimDir: Vector3)
+	local deps = self.deps
+	if reaction == "nenhuma" then
+		return
+	end
+	if self.winding then
+		local state = deps.telegraph:get(deps.id)
+		local heavy = reaction == "pesado"
+		if heavy or state == nil or Telegraph.progressAt(state, hitTime) < deps.config.lightCancelBelow then
+			EnemyHandle.interrupt(self, hitTime)
+		else
+			self.keepStrike = true
+		end
+	end
+	local flat = Vector3.new(aimDir.X, 0, aimDir.Z)
+	if flat.Magnitude > 1e-4 then
+		flat = flat.Unit
+		if reaction == "pesado" then
+			deps.body:push(flat, deps.config.pushHeavyForward, deps.config.pushHeavyUp)
+		else
+			deps.body:push(flat, deps.config.pushLight, 0)
+		end
+	end
 end
 
 local function startAttack(self: Internal, direction: Vector3, now: number)
@@ -194,6 +234,7 @@ local function startAttack(self: Internal, direction: Vector3, now: number)
 		reaction = attack.reaction,
 	}
 	self.winding = true
+	self.keepStrike = false
 	deps.telegraph:start(deps.id, {
 		shape = attack.shape.kind,
 		cframe = cframe,
@@ -228,7 +269,12 @@ function EnemyHandle.think(self: Internal, now: number)
 	local perception = deps.perceive(deps.id, position, now)
 
 	if perception.stunned then
-		EnemyHandle.interrupt(self, now)
+		-- A warning that survived the hit (light hit past the cancel point) still goes out.
+		if self.winding and self.keepStrike then
+			checkStrikeDone(self, now)
+		else
+			EnemyHandle.interrupt(self, now)
+		end
 		return
 	end
 
