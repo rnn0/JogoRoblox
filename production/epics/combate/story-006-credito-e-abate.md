@@ -91,8 +91,8 @@ tests/unit/shared/Signal.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- `KillInfo` segue a história (`targetId, kind, killerUserId, creditUserIds, position, at`), não o texto do ADR (`targetType, isBoss`) (`src/shared/Types/Combat.luau`) · aguardando revisão
-- A lista de crédito sai em ordem crescente de userId; 10% exatos contam (com folga de 1e-9) (`CreditLedger.creditList`) · aguardando revisão
-- O assassino é o autor do último golpe válido; dano NaN, 0 ou negativo é ignorado (`CreditLedger.add`) · aguardando revisão
-- Um ouvinte do sinal que dá erro não impede os outros; o erro vai para o log da rede (`Signal.Fire`) · aguardando revisão
-- Ouvinte ligado durante um `Fire` só é chamado no próximo; desligado durante o `Fire` é pulado (`Signal.Fire`) · aguardando revisão
+- `KillInfo` segue a história (`targetId, kind, killerUserId, creditUserIds, position, at`), não o texto do ADR (`targetType, isBoss`) (`src/shared/Types/Combat.luau`) · mantida 2026-12-15
+- A lista de crédito sai em ordem crescente de userId; 10% exatos contam (com folga de 1e-9) (`CreditLedger.creditList`) · mantida 2026-12-15
+- O assassino é o autor do último golpe válido; dano NaN, 0 ou negativo é ignorado (`CreditLedger.add`) · mantida 2026-12-15
+- Um ouvinte do sinal que dá erro não impede os outros; o erro vai para o log da rede (`Signal.Fire`) · mantida 2026-12-15
+- Ouvinte ligado durante um `Fire` só é chamado no próximo; desligado durante o `Fire` é pulado (`Signal.Fire`) · mantida 2026-12-15

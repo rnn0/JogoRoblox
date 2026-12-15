@@ -90,9 +90,9 @@ tests/unit/combat/DefenderQueue.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- A posição do jogador é conferida antes da esquiva: quem saiu da área não leva dano e não conta como perfeita (`DefenderQueue.decide`) · aguardando revisão
-- A posição é conferida no momento da decisão (T + espera), e o tempo do golpe usado na esquiva é o fim do aviso T (`DefenderQueue.decide`) · aguardando revisão
-- Vários golpes vencidos no mesmo passo saem na ordem do tempo, e em empate na ordem de chegada (`DefenderQueue.step`) · aguardando revisão
-- Reiniciar um aviso (`start` de novo) troca o anterior; `stop` limpa os atributos com `TelegraphEndsAt` -1; duração zero, negativa ou NaN não inicia nada (`Telegraph`) · aguardando revisão
-- Fator de ritmo NaN, negativo ou infinito é ignorado; aviso já terminado não muda (`Telegraph.setRate`) · aguardando revisão
-- Quem calcula a espera de cada jogador (`grace`) é injetado; o jogo usa `LagComp.defenderGrace` com o RTT dele (`DefenderQueue.Deps`) · aguardando revisão
+- A posição do jogador é conferida antes da esquiva: quem saiu da área não leva dano e não conta como perfeita (`DefenderQueue.decide`) · mantida 2026-12-15
+- A posição é conferida no momento da decisão (T + espera), e o tempo do golpe usado na esquiva é o fim do aviso T (`DefenderQueue.decide`) · mantida 2026-12-15
+- Vários golpes vencidos no mesmo passo saem na ordem do tempo, e em empate na ordem de chegada (`DefenderQueue.step`) · mantida 2026-12-15
+- Reiniciar um aviso (`start` de novo) troca o anterior; `stop` limpa os atributos com `TelegraphEndsAt` -1; duração zero, negativa ou NaN não inicia nada (`Telegraph`) · mantida 2026-12-15
+- Fator de ritmo NaN, negativo ou infinito é ignorado; aviso já terminado não muda (`Telegraph.setRate`) · mantida 2026-12-15
+- Quem calcula a espera de cada jogador (`grace`) é injetado; o jogo usa `LagComp.defenderGrace` com o RTT dele (`DefenderQueue.Deps`) · mantida 2026-12-15
