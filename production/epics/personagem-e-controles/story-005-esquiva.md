@@ -1,12 +1,12 @@
 # Story 005: Esquiva com folga do servidor
 
 > **Epic**: Personagem e controles
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -57,11 +57,11 @@
 ## Files
 
 - `src/client/Input/Dodge.luau`
+- `src/shared/Input/DodgeDirection.luau`
 - `src/server/Combat/DodgeHandler.luau`
-- `src/shared/Net/NetSchema.luau` (entrada `Combat.Dodge`)
+- `src/server/Main.server.luau`
 - `tests/unit/combat/DodgeHandler.spec.luau`
-
----
+- `tests/unit/input/ActionGate.spec.luau`
 
 ## QA Test Cases
 
@@ -75,7 +75,7 @@
 **Required evidence**:
 - Integration: `tests/unit/combat/DodgeHandler.spec.luau` passando + playtest no Studio documentado em `production/qa/evidence/personagem-story-005-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (462 testes ok no harness local; mutações checadas; falta o teste no Studio)
 
 ---
 
@@ -83,3 +83,16 @@
 
 - Depends on: `production/epics/personagem-e-controles/story-004-bloqueios-por-estado.md`; `production/epics/rede-e-validacao/story-002-frequencia-recarga-e-estado.md`; `production/epics/rede-e-validacao/story-004-checagem-de-movimento.md`; `production/epics/combate/story-001-relogio-e-compensacao.md`; `production/epics/combate/story-004-estados-de-combate.md`
 - Unlocks: `production/epics/personagem-e-controles/story-006-sentir-os-controles.md`, `production/epics/rede-e-validacao/story-005-teste-com-ping-alto.md`
+
+## Completion Notes
+**Completed**: aguardando o teste no Studio (production/qa/evidence/personagem-story-004-005-evidence.md)
+**Criteria**: 2/4 por testes (esquiva cobre golpe em t+0,35 e não em t+0,45: LagComp.dodgeCovers + DodgeHandler; recusa na recarga); 13 studs e parede só no Studio; o `MovementGuard` não corrige (ainda não existe)
+**Deviations**: sem `MovementGuard:grant`
+**Test Evidence**: tests/unit/combat/DodgeHandler.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Esquiva com `LinearVelocity` em modo Plane, força máxima 100000 (finita), vale só no plano horizontal · aguardando revisão
+- Esquiva negada devolve `Result("Denied", {action, reason="cooldown", cooldownEndsAt})`; o cliente não desfaz o impulso, só segura a recarga local · aguardando revisão
+- `MovementGuard:grant` ainda não existe: o impulso não tem folga no servidor (a guarda de movimento chega em outra história) · aguardando revisão
+- "Só uma esquiva por pulo" vale pela recarga de 1,2 s, sem regra extra no ar · aguardando revisão

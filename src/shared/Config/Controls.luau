@@ -17,6 +17,7 @@ local Controls = {
 	dodgeDuration = 0.22, -- seconds of the impulse
 	dodgeIFrames = 0.4, -- invulnerability, longer than the impulse on purpose
 	dodgeCooldown = 1.2,
+	m1WalkFactor = 0.5, -- walking share while a M1 hit is delivered (GDD state table)
 
 	camMinZoom = 10, -- studs
 	camMaxZoom = 28,

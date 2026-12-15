@@ -23,6 +23,10 @@ local Controls = require(Shared:WaitForChild("Config"):WaitForChild("Controls"))
 
 local net = NetClient.new(NetSchema)
 local M1Input = require(script.Parent:WaitForChild("Input"):WaitForChild("M1Input"))
+local Dodge = require(script.Parent:WaitForChild("Input"):WaitForChild("Dodge"))
+local CharacterController = require(script.Parent:WaitForChild("Input"):WaitForChild("CharacterController"))
+local ActionGate = require(Shared:WaitForChild("Input"):WaitForChild("ActionGate"))
+local CombatConfig = require(Shared:WaitForChild("Config"):WaitForChild("Combat"))
 local CatalogConfig = require(Shared:WaitForChild("Config"):WaitForChild("Catalog"))
 
 -- Camera limits, no Shift Lock, no reset button (personagem-e-controles/003).
@@ -35,10 +39,28 @@ pingRemote.OnClientEvent:Connect(function(serverTime: number)
 	pingRemote:FireServer(serverTime)
 end)
 
+-- What the character may do now: the server writes CombatState and StunEndsAt on it.
+local m1Input: M1Input.M1Input? = nil
+local function snapshot(): ActionGate.Snapshot
+	local character = Players.LocalPlayer.Character
+	local state = if character then character:GetAttribute("CombatState") else nil
+	local stunEndsAt = if character then character:GetAttribute("StunEndsAt") else nil
+	return {
+		combatState = if type(state) == "string" then state else "Free",
+		stunEndsAt = if type(stunEndsAt) == "number" then stunEndsAt else 0,
+		menuOpen = false, -- the roll and power screens arrive with the HUD epic
+		windupEndsAt = nil, -- abilities in preparation arrive with Habilidades
+		m1Active = m1Input ~= nil and m1Input:active(),
+	}
+end
+local function serverNow(): number
+	return workspace:GetServerTimeNow()
+end
+
 -- Left click = M1 (personagem-e-controles). The area drawn is the first power's, provisional.
 local m1Shape = CatalogConfig.powers[1].m1.shape
 local m1Remote = net:get("Combat.M1")
-M1Input.new({
+local m1 = M1Input.new({
 	player = Players.LocalPlayer,
 	mouse = Players.LocalPlayer:GetMouse(),
 	input = game:GetService("UserInputService"),
@@ -49,9 +71,36 @@ M1Input.new({
 	fire = function(aimDir: Vector3, origin: Vector3, pressTime: number)
 		m1Remote:FireServer(aimDir, origin, pressTime)
 	end,
-	now = function(): number
-		return workspace:GetServerTimeNow()
-	end,
+	now = serverNow,
 	config = Controls,
+	canStrike = function(): boolean
+		return ActionGate.can("m1", snapshot(), serverNow())
+	end,
 	areaBox = if m1Shape.kind == "caixa" then { size = m1Shape.size, offset = m1Shape.offset } else nil,
+})
+m1Input = m1
+m1:start()
+
+-- Shift = dodge: the impulse starts now, the server decides the invincibility.
+local dodgeRemote = net:get("Combat.Dodge")
+Dodge.new({
+	player = Players.LocalPlayer,
+	input = game:GetService("UserInputService"),
+	fire = function(moveDir: Vector3, pressTime: number)
+		dodgeRemote:FireServer(moveDir, pressTime)
+	end,
+	now = serverNow,
+	config = Controls,
+	canDodge = function(): boolean
+		return ActionGate.can("dodge", snapshot(), serverNow())
+	end,
+}):start()
+
+CharacterController.new({
+	player = Players.LocalPlayer,
+	run = game:GetService("RunService"),
+	now = serverNow,
+	walkSpeed = Controls.walkSpeed,
+	walk = { stunWalkFactor = CombatConfig.stunWalkFactor, m1WalkFactor = Controls.m1WalkFactor },
+	snapshot = snapshot,
 }):start()

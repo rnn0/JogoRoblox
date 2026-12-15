@@ -1,12 +1,12 @@
 # Story 004: Atordoado, menu e preparando no cliente
 
 > **Epic**: Personagem e controles
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -55,11 +55,11 @@
 
 ## Files
 
-- `src/client/Input/ActionGate.luau`
+- `src/shared/Input/ActionGate.luau`
 - `src/client/Input/CharacterController.luau`
+- `src/client/Main.client.luau`
 - `tests/unit/input/ActionGate.spec.luau`
-
----
+- `production/qa/evidence/personagem-story-004-005-evidence.md`
 
 ## QA Test Cases
 
@@ -73,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/input/ActionGate.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (462 testes ok no harness local; mutações checadas; falta o teste no Studio)
 
 ---
 
@@ -81,3 +81,15 @@
 
 - Depends on: `production/epics/personagem-e-controles/story-002-combo-e-fila.md`
 - Unlocks: `production/epics/personagem-e-controles/story-005-esquiva.md`
+
+## Completion Notes
+**Completed**: aguardando o teste no Studio (production/qa/evidence/personagem-story-004-005-evidence.md)
+**Criteria**: 3/3 por testes unitários (ActionGate); a velocidade e o bloqueio na tela só se veem no Studio
+**Deviations**: nenhuma
+**Test Evidence**: tests/unit/input/ActionGate.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- `ActionGate` mora em src/shared/Input (não em src/client) para os testes do servidor alcançarem · aguardando revisão
+- Bater anda a 50% (`m1WalkFactor` em Config/Controls) pelo tempo de `m1Cooldown` depois de cada golpe · aguardando revisão
+- `menuOpen` e `windupEndsAt` ficam fixos (falso/nil) até HUD e Habilidades; o bloqueio de habilidade em preparo está na lógica e testado · aguardando revisão
