@@ -37,6 +37,7 @@ local CombatState = require(script.Parent:WaitForChild("Combat"):WaitForChild("C
 local CreditLedger = require(script.Parent:WaitForChild("Combat"):WaitForChild("CreditLedger"))
 local CombatEvents = require(script.Parent:WaitForChild("Combat"):WaitForChild("CombatEvents"))
 local Damage = require(script.Parent:WaitForChild("Combat"):WaitForChild("Damage"))
+local DodgeHandler = require(script.Parent:WaitForChild("Combat"):WaitForChild("DodgeHandler"))
 local DebugMap = require(script.Parent:WaitForChild("World"):WaitForChild("DebugMap"))
 local HitQuery = require(script.Parent:WaitForChild("Combat"):WaitForChild("HitQuery"))
 local PlayerStrike = require(script.Parent:WaitForChild("Combat"):WaitForChild("PlayerStrike"))
@@ -325,6 +326,28 @@ local function lineOfSight(from: Vector3, to: Vector3): boolean
 	return workspace:Raycast(from, to - from, params) == nil
 end
 
+-- The dodge (personagem-e-controles/005): accepted time, cooldown, iframes; the enemies'
+-- defender queue reads the accepted time (ADR-0001 §3).
+local cooldowns = Cooldowns.new(NetConfig.cooldownGrace)
+local dodgeHandler = DodgeHandler.new({
+	lag = LagCompConfig,
+	cooldown = ControlsConfig.dodgeCooldown,
+	rtt = function(playerId: number): number
+		local player = Players:GetPlayerByUserId(playerId)
+		return if player then pingService:getRtt(player) else 0
+	end,
+	tryUse = function(playerId: number, key: string, cooldown: number, now: number)
+		local player = Players:GetPlayerByUserId(playerId)
+		if player == nil then
+			return false, now
+		end
+		return cooldowns:tryUse(player, key, cooldown, now)
+	end,
+	setIFrames = function(playerId: number, untilTime: number)
+		combatState:setEffect(playerId, "iframes", untilTime)
+	end,
+})
+
 -- The enemies of the world (inimigos-e-ia/007). Provisional camps until the map data.
 enemyWorld = EnemyWorld.new({
 	config = EnemyConfig,
@@ -360,8 +383,8 @@ enemyWorld = EnemyWorld.new({
 		local rtt = if player then pingService:getRtt(player) else 0
 		return LagComp.defenderGrace(rtt, LagCompConfig)
 	end,
-	dodgeTime = function(_playerId: number): number?
-		return nil -- the dodge arrives with personagem-e-controles
+	dodgeTime = function(playerId: number): number?
+		return dodgeHandler:dodgeTime(playerId)
 	end,
 	perfectDodge = function(_playerId: number) end,
 	playerSize = Vector3.new(2, 5, 2),
@@ -409,10 +432,24 @@ playerStrike = PlayerStrike.new({
 	end,
 })
 local strikes = playerStrike :: PlayerStrike.PlayerStrike
-local cooldowns = Cooldowns.new(NetConfig.cooldownGrace)
 local m1Combo = M1Combo.new(ControlsConfig)
 -- Provisional: the active power is the first loadout slot until the swap (personagem/004).
 local ACTIVE_SLOT = 1
+
+remoteGate:handle("Combat.Dodge", function(player: Player, _moveDir: Vector3, pressTime: number)
+	local result = dodgeHandler:handle(player.UserId, pressTime, workspace:GetServerTimeNow())
+	if not result.formatOk then
+		suspicion:add(player, NetConfig.formatInvalidPoints, "Combat.Dodge: pressTime fora do formato")
+	end
+	if not result.accepted then
+		-- The client already did the impulse; this tells it the cooldown (no suspicion: an honest refusal).
+		(remotes:WaitForChild("Result") :: RemoteEvent):FireClient(
+			player,
+			"Denied",
+			{ action = "Dodge", reason = "cooldown", cooldownEndsAt = result.cooldownEndsAt }
+		)
+	end
+end)
 
 -- Studio help: says once why a click did nothing.
 local droppedWarned: { [string]: boolean } = {}
@@ -506,6 +543,7 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	suspicion:forget(player)
 	strikes:forget(player.UserId)
 	cooldowns:forget(player)
+	dodgeHandler:forget(player.UserId)
 	m1Combo:forget(player.UserId)
 	respawnQueue:forget(player)
 	playerEntities:onLeaving(player)

@@ -19,20 +19,24 @@ export type Deps = {
 	now: () -> number,
 	config: { aimMinDist: number, m1Cooldown: number },
 	--- The box of the M1 area to draw (nil: draw nothing).
+	--- ActionGate says a hit may start.
+	canStrike: () -> boolean,
 	areaBox: { size: Vector3, offset: number }?,
 }
 
 export type M1Input = {
 	start: (self: M1Input) -> (),
+	--- The last hit is still being delivered (walking slows down).
+	active: (self: M1Input) -> boolean,
 }
 
-type Internal = M1Input & { deps: Deps, holding: boolean, nextAt: number }
+type Internal = M1Input & { deps: Deps, holding: boolean, nextAt: number, lastAt: number }
 
 local M1Input = {}
 M1Input.__index = M1Input
 
 function M1Input.new(deps: Deps): M1Input
-	return setmetatable({ deps = deps, holding = false, nextAt = 0 }, M1Input) :: any
+	return setmetatable({ deps = deps, holding = false, nextAt = 0, lastAt = -1000 }, M1Input) :: any
 end
 
 local function flash(deps: Deps, root: BasePart, aimDir: Vector3)
@@ -73,6 +77,10 @@ local function strike(self: Internal)
 	flash(deps, root, aimDir)
 end
 
+function M1Input.active(self: Internal): boolean
+	return self.deps.now() < self.lastAt + self.deps.config.m1Cooldown
+end
+
 --- Starts listening to the mouse.
 function M1Input.start(self: Internal)
 	local deps = self.deps
@@ -87,8 +95,9 @@ function M1Input.start(self: Internal)
 		end
 	end)
 	deps.run.RenderStepped:Connect(function()
-		if self.holding and deps.now() >= self.nextAt then
+		if self.holding and deps.now() >= self.nextAt and deps.canStrike() then
 			self.nextAt = deps.now() + deps.config.m1Cooldown
+			self.lastAt = deps.now()
 			strike(self)
 		end
 	end)
