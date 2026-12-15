@@ -19,6 +19,10 @@ local Combat = {
 	critChance = 0.05,
 	critMult = 1.5,
 
+	-- Hit reactions on enemies (GDD combate rule 5): short and heavy stun, seconds.
+	hitstunLight = 0.3,
+	hitstunHeavy = 0.6,
+
 	-- Kill credit (story combate/006): share of the target's max HP to earn the reward.
 	creditThreshold = 0.10,
 

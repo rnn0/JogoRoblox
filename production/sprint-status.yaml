@@ -93,11 +93,11 @@ stories:
     name: "Aplicar dano (Damage.apply) e crítico"
     file: "production/epics/combate/story-005-dano-e-critico.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-15"
   - id: "net-003"
     name: "Suspeita, queda no tempo e kick"
     file: "production/epics/rede-e-validacao/story-003-suspeita-e-kick.md"

@@ -1,12 +1,12 @@
 # Story 005: Aplicar dano (Damage.apply) e crítico
 
 > **Epic**: Combate
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -56,11 +56,10 @@
 
 ## Files
 
-- `src/server/Combat/Damage.luau`
-- `src/shared/Types/Combat.luau` (`DamageHit`, `DamageOutcome`)
-- `tests/unit/combat/Damage.spec.luau`
-
----
+src/server/Combat/Damage.luau
+src/shared/Types/Combat.luau
+src/shared/Config/Combat.luau
+tests/unit/combat/Damage.spec.luau
 
 ## QA Test Cases
 
@@ -87,7 +86,7 @@
 **Required evidence**:
 - Logic: `tests/unit/combat/Damage.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (12 testes; 177 ok no harness local; Studio ainda não rodado)
 
 ---
 
@@ -95,3 +94,19 @@
 
 - Depends on: `production/epics/combate/story-003-vida-e-regeneracao.md`; `production/epics/combate/story-004-estados-de-combate.md`; `production/epics/catalogo-de-poderes/story-002-formula-de-dano.md`
 - Unlocks: `production/epics/combate/story-006-credito-e-abate.md`, `production/epics/combate/story-007-golpe-do-jogador.md`, `production/epics/area-1-e-mundo/story-003-praca-segura.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 passing (testes de unidade)
+**Deviations**: ADVISORY — `Damage` não está ligado no `Main.server` ainda: não há chamador nem livro de crédito (combate 006) e a praça segura é da Área 1 003. Quem ligar (combate 006/007) cria o `Damage` com `health`, `state`, `credit`, `rng = Random.new():NextNumber`.
+**Test Evidence**: tests/unit/combat/Damage.spec.luau (12 testes); 177 ok no harness local; print do Studio ainda não enviado
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Hits que não passam (morto, protegido, esquiva, contra-ataque) devolvem `applied = 0` e o motivo em `blocked`; `Returning` e vida 0 contam como `dead` (`src/server/Combat/Damage.luau`) · aguardando revisão
+- Arredondamento meio para cima (38 para 37,5), só no fim (`Damage.apply`) · aguardando revisão
+- Golpe de jogador atordoa o inimigo 0,3 s (leve) ou 0,6 s (pesado); golpe pesado de inimigo atordoa o jogador pelo `stunPlayerHeavy`; golpe leve de inimigo não atordoa o jogador (`src/shared/Config/Combat.luau` hitstunLight/hitstunHeavy) · aguardando revisão
+- Quem morre no golpe não é atordoado; a morte põe o estado Dead e chama `onKilled` uma vez (`Damage.apply`) · aguardando revisão
+- Passos de congelado e postura são ganchos opcionais (`onFrozen`, `onPosture`) até as histórias deles; escudo já usa o efeito `shield` do CombatState · aguardando revisão
+- Só golpe de jogador sorteia crítico e entra no crédito (`Damage.apply`) · aguardando revisão
+- Tipos `DamageHit`/`DamageOutcome` em `src/shared/Types/Combat.luau` · aguardando revisão
