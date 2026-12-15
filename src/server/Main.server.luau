@@ -83,6 +83,9 @@ local playerData = PlayerData.new({
 	log = function(message: string)
 		warn(message)
 	end,
+	kick = function(player: Player, message: string)
+		player:Kick(message)
+	end,
 })
 
 -- Model of each combat entity (player character, enemy). Whoever registers an

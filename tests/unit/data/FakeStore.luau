@@ -17,6 +17,9 @@ export type FakeProfile = {
 	Save: (self: FakeProfile) -> (),
 	EndSession: (self: FakeProfile) -> (),
 	IsActive: (self: FakeProfile) -> boolean,
+	OnLastSave: { Connect: (self: any, listener: (string) -> ()) -> any },
+	--- Test helper: fires OnLastSave like ProfileStore does when the session ends.
+	fireLastSave: (self: FakeProfile, reason: string) -> (),
 }
 
 export type FakeStore = {
@@ -79,6 +82,18 @@ function FakeStore.new(template: { [string]: any }, saved: { [string]: any }?): 
 			saveCount = 0,
 			active = true,
 		} :: any
+		local lastSaveListeners: { (string) -> () } = {}
+		profile.OnLastSave = {
+			Connect = function(_, listener: (string) -> ())
+				table.insert(lastSaveListeners, listener)
+				return { Disconnect = function() end }
+			end,
+		}
+		function profile.fireLastSave(_: FakeProfile, reason: string)
+			for _, listener in lastSaveListeners do
+				listener(reason)
+			end
+		end
 		function profile.Reconcile(p: FakeProfile)
 			reconcile(p.Data, template)
 		end
