@@ -133,16 +133,18 @@ end)
 
 -- HP of every combat entity (combate/003, ADR-0007 §1). Players are registered
 -- when their character spawns (personagem/003); enemies by their own stories.
+-- Whoever registers an entity also puts its model here, so the mirror never mixes
+-- an enemy id with a player's UserId.
+local healthModels: { [number]: Model } = {}
 local health = Health.new({
 	config = CombatConfig,
 	clock = function(): number
 		return workspace:GetServerTimeNow()
 	end,
 	mirror = function(id: number, hp: number, maxHp: number)
-		local player = Players:GetPlayerByUserId(id)
-		local character = if player then player.Character else nil
-		if character ~= nil then
-			Health.writeMirror(character, character:FindFirstChildOfClass("Humanoid"), hp, maxHp)
+		local model: Model? = healthModels[id]
+		if model ~= nil then
+			Health.writeMirror(model, model:FindFirstChildOfClass("Humanoid"), hp, maxHp)
 		end
 	end,
 })
@@ -161,6 +163,8 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player: Player)
 	remoteGate:forget(player)
 	pingService:forget(player)
+	health:remove(player.UserId)
+	healthModels[player.UserId] = nil
 	playerData:release(player)
 end)
 for _, player in Players:GetPlayers() do

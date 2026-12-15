@@ -84,7 +84,7 @@ tests/unit/combat/Health.spec.luau
 **Required evidence**:
 - Logic: `tests/unit/combat/Health.spec.luau` — must exist and pass
 
-**Status**: [x] Criado (13 testes; 153 ok no harness local, aguardando Studio)
+**Status**: [x] Criado (16 testes; Studio 153 ok antes da revisão, 156 ok no harness local depois)
 
 ---
 
