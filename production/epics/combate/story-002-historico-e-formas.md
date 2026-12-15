@@ -1,12 +1,12 @@
 # Story 002: Histórico de posições, formas de acerto e linha de visão
 
 > **Epic**: Combate
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -55,14 +55,13 @@
 
 ## Files
 
-- `src/shared/HitShapes.luau`
-- `src/server/Combat/PositionHistory.luau`
-- `src/server/Combat/HitQuery.luau`
-- `tests/unit/combat/HitShapes.spec.luau`
-- `tests/unit/combat/PositionHistory.spec.luau`
-- `tests/unit/combat/HitQuery.spec.luau`
-
----
+src/shared/HitShapes.luau
+src/shared/Config/LagComp.luau
+src/server/Combat/PositionHistory.luau
+src/server/Combat/HitQuery.luau
+tests/unit/shared/HitShapes.spec.luau
+tests/unit/combat/PositionHistory.spec.luau
+tests/unit/combat/HitQuery.spec.luau
 
 ## QA Test Cases
 
@@ -76,7 +75,7 @@
 **Required evidence**:
 - Logic: os três specs acima — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (3 arquivos de teste; 223 ok no harness local)
 
 ---
 
@@ -84,3 +83,17 @@
 
 - Depends on: `production/epics/catalogo-de-poderes/story-001-carregar-catalogo-mvp.md` (formas de área do Catálogo)
 - Unlocks: `production/epics/combate/story-007-golpe-do-jogador.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (testes de unidade)
+**Deviations**: ADVISORY — o laço de gravação a 20 Hz (`PositionHistory:record` para todos os inimigos, dentro do `PerfMonitor`) e a criação dos históricos ficam para a história de inimigos no mundo (inimigos-e-ia 007); aqui só o buffer e a consulta. `HitShapes` e `HitQuery` ainda não estão ligados ao `Main.server` (a história combate/007 liga).
+**Test Evidence**: tests/unit/shared/HitShapes.spec.luau, tests/unit/combat/PositionHistory.spec.luau, tests/unit/combat/HitQuery.spec.luau; 223 ok no harness local (com CFrame/Vector3 simulados); Studio ainda não rodado
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Faixa `linha` tem altura fixa `lineHeight = 6` studs em `Config/LagComp`, porque o Catálogo só dá largura e comprimento (`src/shared/Config/LagComp.luau`) · aguardando revisão
+- `caixa`: o centro fica `offset` à frente da origem; `esfera`: raio em volta da origem, qualquer mira; `linha`: começa na origem (`HitShapes.overlaps`) · aguardando revisão
+- A mira ignora a altura; mira zero olha para -Z (`HitShapes.forwardBox`) · aguardando revisão
+- A linha de visão é conferida da origem até o centro do alvo, na posição que tocou a área (`HitQuery.query`) · aguardando revisão
+- Alvo sem posição nenhuma é pulado em silêncio; resultado na ordem dos candidatos, sem repetidos (`HitQuery.query`) · aguardando revisão
