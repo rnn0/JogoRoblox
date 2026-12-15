@@ -101,9 +101,9 @@ tests/unit/net/Suspicion.spec.luau
 **Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
 
 ## Calls beyond the design
-- Exatamente 20 de suspeita não desconecta; só passar de 20 (`src/server/Net/Suspicion.luau`) · aguardando revisão
-- O jogador é desconectado uma vez só; no Studio só vai para o log e não desconecta (`Suspicion.add`) · aguardando revisão
-- Acima de 10 (metade do limite) cada evento entra no log em detalhe; abaixo disso a suspeita não escreve nada (`Suspicion.add`) · aguardando revisão
-- Pontos NaN, zero ou negativos são ignorados (`Suspicion.add`) · aguardando revisão
-- A mensagem do kick, o limite, a queda (0,1 por segundo) e os 200 eventos do log ficam em `Config/Net` (`src/shared/Config/Net.luau`) · aguardando revisão
-- Todo log da rede (portão e suspeita) passa pelo mesmo buffer de 200 eventos e pelo `warn` (`src/server/Main.server.luau`) · aguardando revisão
+- Exatamente 20 de suspeita não desconecta; só passar de 20 (`src/server/Net/Suspicion.luau`) · kept 2026-12-15
+- O jogador é desconectado uma vez só; no Studio só vai para o log e não desconecta (`Suspicion.add`) · kept 2026-12-15
+- Acima de 10 (metade do limite) cada evento entra no log em detalhe; abaixo disso a suspeita não escreve nada (`Suspicion.add`) · kept 2026-12-15
+- Pontos NaN, zero ou negativos são ignorados (`Suspicion.add`) · kept 2026-12-15
+- A mensagem do kick, o limite, a queda (0,1 por segundo) e os 200 eventos do log ficam em `Config/Net` (`src/shared/Config/Net.luau`) · kept 2026-12-15
+- Todo log da rede (portão e suspeita) passa pelo mesmo buffer de 200 eventos e pelo `warn` (`src/server/Main.server.luau`) · kept 2026-12-15

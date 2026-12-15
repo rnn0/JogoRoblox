@@ -102,10 +102,10 @@ tests/unit/combat/Health.spec.luau
 **Closed by**: Claude, no modo automático pedido pelo Renan em 2026-12-15 (escolhas abaixo aguardam a revisão dele)
 
 ## Calls beyond the design
-- `subtract` grava o horário do dano; sem callback `inCombat` (`src/server/Combat/Health.luau`) · aguardando revisão
-- Só entidade registrada com `regenerates` (jogador) regenera (`Health.register`) · aguardando revisão
-- `heal` não cura vida 0 (renascer enche) (`Health.heal`) · aguardando revisão
-- Primeiro passo da regeneração só começa a contar (`Health.stepRegen`) · aguardando revisão
-- `dropLifetime` fora do CombatConfig, fica para a história do Coletar (`src/shared/Config/Combat.luau`) · aguardando revisão
-- Espelho mostra a vida arredondada para cima, só quando o inteiro muda; Humanoid mostra 1 com vida 0 (`Health.changed`/`writeMirror`) · aguardando revisão
-- Main já cria Health, roda `stepRegen` no laço e acha o modelo por `healthModels` (`src/server/Main.server.luau`) · aguardando revisão
+- `subtract` grava o horário do dano; sem callback `inCombat` (`src/server/Combat/Health.luau`) · kept 2026-12-15
+- Só entidade registrada com `regenerates` (jogador) regenera (`Health.register`) · kept 2026-12-15
+- `heal` não cura vida 0 (renascer enche) (`Health.heal`) · kept 2026-12-15
+- Primeiro passo da regeneração só começa a contar (`Health.stepRegen`) · kept 2026-12-15
+- `dropLifetime` fora do CombatConfig, fica para a história do Coletar (`src/shared/Config/Combat.luau`) · kept 2026-12-15
+- Espelho mostra a vida arredondada para cima, só quando o inteiro muda; Humanoid mostra 1 com vida 0 (`Health.changed`/`writeMirror`) · kept 2026-12-15
+- Main já cria Health, roda `stepRegen` no laço e acha o modelo por `healthModels` (`src/server/Main.server.luau`) · kept 2026-12-15
