@@ -21,6 +21,7 @@ export type ActionSpec = {
 	whenDead: boolean, -- accepted while the character is dead (interface actions only)
 	readOnlyOk: boolean, -- accepted while the player's data is Read-only (ADR-0002)
 	whenLoading: boolean?, -- accepted while the player's data is loading (default false)
+	refusedWhenStunned: boolean?, -- attacks and dodge: refused while Stunned (ADR-0007 §2)
 }
 
 export type ChannelKind = "reliable" | "unreliable"
@@ -47,18 +48,21 @@ local actions: { [string]: ActionSpec } = {
 		rate = rates.M1,
 		whenDead = false,
 		readOnlyOk = true,
+		refusedWhenStunned = true,
 	},
 	["Combat.Ability"] = {
 		args = { abilitySlot, V.unitVector, V.position, V.serverTime }, -- slot, aimDir, origin, pressTime
 		rate = rates.Ability,
 		whenDead = false,
 		readOnlyOk = true,
+		refusedWhenStunned = true,
 	},
 	["Combat.Dodge"] = {
 		args = { V.unitVector, V.serverTime }, -- moveDir, pressTime
 		rate = rates.Dodge,
 		whenDead = false,
 		readOnlyOk = true,
+		refusedWhenStunned = true,
 	},
 
 	-- Net: echo of the server's Ping (the same remote carries both directions)

@@ -47,6 +47,9 @@ export type Deps = {
 	--- Whether the character is alive. CombatState provides it (ADR-0007); until
 	--- then everyone counts as alive.
 	isAlive: ((player: Player) -> boolean)?,
+	--- Whether the character is Stunned (CombatState, ADR-0007 §2); actions marked
+	--- refusedWhenStunned are then denied.
+	isStunned: ((player: Player) -> boolean)?,
 	--- Sends Result("Denied", payload) to one player. `start` fills it in from the
 	--- Result remote when the composition root leaves it out.
 	sendResult: ((player: Player, kind: string, payload: any) -> ())?,
@@ -151,6 +154,10 @@ local function stateRefusal(self: Internal, player: Player, spec: NetSchema.Acti
 	local isAlive = self.deps.isAlive
 	if not spec.whenDead and isAlive ~= nil and not isAlive(player) then
 		return "dead"
+	end
+	local isStunned = self.deps.isStunned
+	if spec.refusedWhenStunned and isStunned ~= nil and isStunned(player) then
+		return "stunned"
 	end
 	return nil
 end

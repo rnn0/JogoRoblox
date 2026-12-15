@@ -30,6 +30,7 @@ local LagCompConfig = require(Shared:WaitForChild("Config"):WaitForChild("LagCom
 local PingService = require(script.Parent:WaitForChild("Combat"):WaitForChild("PingService"))
 local CombatConfig = require(Shared:WaitForChild("Config"):WaitForChild("Combat"))
 local Health = require(script.Parent:WaitForChild("Combat"):WaitForChild("Health"))
+local CombatState = require(script.Parent:WaitForChild("Combat"):WaitForChild("CombatState"))
 
 -- Power catalog (catalogo-de-poderes/001). A refused catalog shows in red in the
 -- Output; with no previous valid catalog the server cannot run.
@@ -82,6 +83,27 @@ local playerData = PlayerData.new({
 	end,
 })
 
+-- Model of each combat entity (player character, enemy). Whoever registers an
+-- entity in Health/CombatState also puts its model here, so the mirrors never mix
+-- an enemy id with a player's UserId.
+local entityModels: { [number]: Model } = {}
+
+-- Server-side combat state (combate/004, ADR-0007 §2): the gate asks it whether a
+-- player is alive or stunned; the client only reads the attributes.
+local combatState = CombatState.new({
+	config = CombatConfig,
+	clock = function(): number
+		return workspace:GetServerTimeNow()
+	end,
+	attrWriter = function(id: number, state: string, stunEndsAt: number)
+		local model: Model? = entityModels[id]
+		if model ~= nil then
+			model:SetAttribute("CombatState", state)
+			model:SetAttribute("StunEndsAt", stunEndsAt)
+		end
+	end,
+})
+
 -- Remotes and the request gate (rede-e-validacao/001-002): rate, format, state.
 -- Real suspicion and the kick come with story net-003; until then points only go
 -- to the Output.
@@ -101,6 +123,12 @@ local remoteGate = RemoteGate.new({
 	end,
 	getState = function(player: Player): string?
 		return playerData:getState(player)
+	end,
+	isAlive = function(player: Player): boolean
+		return combatState:isAlive(player)
+	end,
+	isStunned = function(player: Player): boolean
+		return combatState:isStunned(player)
 	end,
 })
 local remotes = remoteGate:start(ReplicatedStorage)
@@ -133,16 +161,13 @@ end)
 
 -- HP of every combat entity (combate/003, ADR-0007 §1). Players are registered
 -- when their character spawns (personagem/003); enemies by their own stories.
--- Whoever registers an entity also puts its model here, so the mirror never mixes
--- an enemy id with a player's UserId.
-local healthModels: { [number]: Model } = {}
 local health = Health.new({
 	config = CombatConfig,
 	clock = function(): number
 		return workspace:GetServerTimeNow()
 	end,
 	mirror = function(id: number, hp: number, maxHp: number)
-		local model: Model? = healthModels[id]
+		local model: Model? = entityModels[id]
 		if model ~= nil then
 			Health.writeMirror(model, model:FindFirstChildOfClass("Humanoid"), hp, maxHp)
 		end
@@ -152,7 +177,9 @@ local health = Health.new({
 -- The single server loop (ADR-0005). PerfMonitor:measure wraps it in a later story.
 RunService.Heartbeat:Connect(function()
 	pingService:step()
-	health:stepRegen(workspace:GetServerTimeNow())
+	local now = workspace:GetServerTimeNow()
+	health:stepRegen(now)
+	combatState:step(now)
 end)
 
 local function onPlayerAdded(player: Player)
@@ -164,7 +191,8 @@ Players.PlayerRemoving:Connect(function(player: Player)
 	remoteGate:forget(player)
 	pingService:forget(player)
 	health:remove(player.UserId)
-	healthModels[player.UserId] = nil
+	combatState:remove(player.UserId)
+	entityModels[player.UserId] = nil
 	playerData:release(player)
 end)
 for _, player in Players:GetPlayers() do

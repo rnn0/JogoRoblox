@@ -84,11 +84,11 @@ stories:
     name: "Estados de combate no servidor"
     file: "production/epics/combate/story-004-estados-de-combate.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 0.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-15"
   - id: "combat-005"
     name: "Aplicar dano (Damage.apply) e crítico"
     file: "production/epics/combate/story-005-dano-e-critico.md"
