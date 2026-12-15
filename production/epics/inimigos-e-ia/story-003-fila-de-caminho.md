@@ -1,12 +1,12 @@
 # Story 003: Fila de busca de caminho
 
 > **Epic**: Inimigos e IA
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -52,10 +52,9 @@
 
 ## Files
 
-- `src/server/Enemy/PathQueue.luau`
-- `tests/unit/enemy/PathQueue.spec.luau`
-
----
+src/server/Enemy/PathQueue.luau
+src/server/Config/EnemyPerf.luau
+tests/unit/enemy/PathQueue.spec.luau
 
 ## QA Test Cases
 
@@ -69,7 +68,7 @@
 **Required evidence**:
 - Logic: `tests/unit/enemy/PathQueue.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (13 testes; 292 ok no harness local)
 
 ---
 
@@ -77,3 +76,17 @@
 
 - Depends on: `production/epics/inimigos-e-ia/story-002-agendador-e-dormir.md`
 - Unlocks: `production/epics/inimigos-e-ia/story-004-cerebro-e-ameaca.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (testes de unidade)
+**Deviations**: ADVISORY — a `PathQueue` ainda não está criada no `Main.server` nem chama `PathfindingService` de verdade (`compute` e `spawn` são injetados): isso entra com o inimigo no mundo (história 007). O limite de 8 por segundo é uma janela deslizante de 1 s, não um relógio por segundo cheio.
+**Test Evidence**: tests/unit/enemy/PathQueue.spec.luau (13 testes); 292 ok no harness local; Studio ainda não rodado
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- A fila espera no máximo 16 pedidos (`maxPendingPaths`); o 17º recebe "full" e o inimigo segue em linha reta ou com o caminho velho (`PathQueue.request`) · aguardando revisão
+- Pedido parado na fila por mais de 3 s é descartado e o inimigo é avisado com "Stale" (`pathStaleAfter`) · aguardando revisão
+- Quem pede de novo enquanto ainda espera troca o destino pelo mais novo, sem duplicar (`PathQueue.request`) · aguardando revisão
+- Erro do cálculo, resultado sem pontos ou qualquer status que não seja `Success`/`NoPath` voltam como "Error", sem pontos (`PathQueue.start`) · aguardando revisão
+- Um cálculo já em andamento ainda responde ao inimigo mesmo depois de `forget`; quem recebe confere o próprio estado (`PathQueue.forget`) · aguardando revisão
