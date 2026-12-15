@@ -1,12 +1,12 @@
 # Story 004: Máquina de estados, ameaça e volta ao acampamento
 
 > **Epic**: Inimigos e IA
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: 2026-12-08
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -57,12 +57,11 @@
 
 ## Files
 
+- `src/shared/Config/Enemy.luau`
 - `src/server/Enemy/EnemyBrain.luau`
 - `src/server/Enemy/Threat.luau`
 - `tests/unit/enemy/EnemyBrain.spec.luau`
 - `tests/unit/enemy/Threat.spec.luau`
-
----
 
 ## QA Test Cases
 
@@ -76,7 +75,7 @@
 **Required evidence**:
 - Logic: `tests/unit/enemy/EnemyBrain.spec.luau` e `tests/unit/enemy/Threat.spec.luau` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Criado (333 testes ok no harness local; checagem de mutação feita)
 
 ---
 
@@ -84,3 +83,17 @@
 
 - Depends on: `production/epics/inimigos-e-ia/story-001-tipos-e-escala.md`; `production/epics/inimigos-e-ia/story-003-fila-de-caminho.md`; `production/epics/combate/story-004-estados-de-combate.md`
 - Unlocks: `production/epics/inimigos-e-ia/story-007-inimigo-no-mundo.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: todos atendidos por testes unitários (Threat.spec, EnemyBrain.spec)
+**Deviations**: o cérebro ainda não está ligado ao Main; as ações (moveTo, startAttack...) serão executadas pela história 007.
+**Test Evidence**: tests/unit/enemy/Threat.spec.luau, tests/unit/enemy/EnemyBrain.spec.luau
+**Reviewed by**: self, no independent review (modo automático pedido pelo Renan em 2026-12-15)
+
+## Calls beyond the design
+- Pede ficha de ataque quando o alvo está dentro do alcance + faixa de rondar (prowlMax 8) · aguardando revisão
+- Capanga/Brutamontes rondam a 6–8 studs antes de atacar (prowlMin/prowlMax em Config/Enemy) · aguardando revisão
+- Arremessador só ataca entre 10 e 22 studs e recua abaixo de 10 · aguardando revisão
+- Sem caminho por mais de 3 s volta ao acampamento, exceto o Arremessador que vê o alvo · aguardando revisão
+- Troca de alvo a cada 2 s, só se a ameaça nova for 1,3x maior · aguardando revisão
